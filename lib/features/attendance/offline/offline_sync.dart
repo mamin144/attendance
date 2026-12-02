@@ -240,7 +240,15 @@ class OfflineSyncService {
     }
     try {
       final queue = OfflineQueue(db);
-      final all = await queue.pendingForOwner(uid);
+      // Only events of the ACTIVE company are judged now: sites, profile
+      // and rules all belong to it. Events recorded in another company
+      // wait, untouched, until that company is active again (only the
+      // owner can switch). Pre-v5 rows (no company) belong to the active
+      // one.
+      final active = CompanyScope.currentId;
+      final all = (await queue.pendingForOwner(uid))
+          .where((e) => e.companyId == null || e.companyId == active)
+          .toList();
       if (all.isEmpty) {
         return const SyncBatchResult(ran: true);
       }

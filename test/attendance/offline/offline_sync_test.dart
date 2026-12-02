@@ -237,8 +237,16 @@ void main() {
       CompanyScope.set(id: 'A', name: 'Co A');
       final event = checkIn();
       await seedEvents(path, [event]);
+      // While another company is active the event waits untouched: its
+      // sites belong to A, so checking it against B would misjudge it.
       CompanyScope.set(id: 'B', name: 'Co B');
       final tx = MemoryTxStore();
+      await sync(path: path, tx: tx).synchronize();
+      expect(tx.writes, 0);
+      expect((await rows(path)).single.status, OfflineEventStatus.pending);
+
+      // Back in A it syncs into A.
+      CompanyScope.set(id: 'A', name: 'Co A');
       await sync(path: path, tx: tx).synchronize();
       expect(tx.companies[event.serverDocId], 'A');
     });
