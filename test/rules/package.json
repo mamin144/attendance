@@ -1,0 +1,13 @@
+{
+  "name": "attendance-firestore-rules-tests",
+  "private": true,
+  "type": "module",
+  "description": "Emulator tests for firestore.rules (items 4/5/6 hardening, 2026-11-30).",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-attendance-rules \"node --test firestore_rules_hardening.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0"
+  }
+}

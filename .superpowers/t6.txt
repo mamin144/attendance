@@ -1,0 +1,848 @@
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.77 (1.4.0 available)
+  archive 4.5.2 (4.7.1 available)
+  async 2.13.0 (2.13.1 available)
+  bloc 9.2.0 (9.2.2 available)
+  camera 0.10.6 (0.12.2 available)
+  camera_android 0.10.10+16 (0.10.13 available)
+  camera_avfoundation 0.9.23+2 (0.11.1 available)
+  camera_platform_interface 2.13.0 (2.15.1 available)
+  camera_web 0.3.5+3 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  cloud_firestore 6.10.0 (7.2.0 available)
+  cloud_firestore_platform_interface 8.0.7 (8.2.0 available)
+  cloud_firestore_web 5.7.3 (5.9.0 available)
+  code_assets 2.1.0 (2.2.0 available)
+  cross_file 0.3.5+2 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  csv_plus 1.12.0 (1.13.1 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dbus 0.8.0 (0.8.1 available)
+  dev_build 1.1.15 (1.2.2+1 available)
+  device_info_plus 11.5.0 (13.3.0 available)
+  device_info_plus_platform_interface 7.0.3 (8.1.0 available)
+  device_preview 1.3.1 (3.0.0 available)
+  equatable 2.0.8 (3.0.0 available)
+  excel_plus 2.29.0 (2.29.3 available)
+  file_selector_linux 0.9.4 (0.9.4+1 available)
+  file_selector_macos 0.9.5 (0.9.5+2 available)
+  file_selector_windows 0.9.3+5 (0.9.3+6 available)
+  firebase_app_check 0.4.8 (0.5.2 available)
+  firebase_app_check_platform_interface 0.4.2+1 (0.5.2+4 available)
+  firebase_app_check_web 0.2.6+1 (0.3.2+4 available)
+  firebase_auth 6.7.0 (7.1.0 available)
+  firebase_auth_platform_interface 9.1.0 (9.2.0 available)
+  firebase_auth_web 6.3.0 (6.4.0 available)
+  firebase_core 4.15.0 (5.2.0 available)
+  firebase_core_platform_interface 8.1.1 (8.2.0 available)
+  firebase_core_web 3.12.0 (4.2.0 available)
+  firebase_storage 13.6.0 (14.1.0 available)
+  firebase_storage_platform_interface 6.0.7 (6.1.0 available)
+  firebase_storage_web 3.11.13 (3.12.0 available)
+  flutter_bloc 9.1.1 (9.1.2 available)
+  flutter_plugin_android_lifecycle 2.0.34 (2.0.35 available)
+  flutter_svg 2.2.4 (2.5.1 available)
+  geolocator 9.0.2 (14.1.2 available)
+  geolocator_android 4.6.2 (5.2.1 available)
+  geolocator_apple 2.3.13 (2.4.4 available)
+  geolocator_platform_interface 4.2.6 (4.4.1 available)
+  geolocator_web 2.2.1 (4.1.4 available)
+  geolocator_windows 0.1.3 (0.2.5 available)
+  image 4.12.0 (4.13.1 available)
+  image_picker 1.2.1 (1.2.4 available)
+  image_picker_android 0.8.13+16 (0.8.13+25 available)
+  image_picker_ios 0.8.13+6 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  jni 1.1.0 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  json_annotation 4.11.0 (4.12.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  mime 2.0.0 (2.1.0 available)
+  native_toolchain_c 0.19.5 (0.19.6 available)
+  objective_c 9.6.2 (9.6.4 available)
+  path_provider_linux 2.2.1 (2.2.2 available)
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  petitparser 7.0.2 (7.1.0 available)
+  platform 3.1.6 (3.2.0 available)
+  posix 6.5.0 (6.5.4 available)
+  process_run 1.4.1 (1.4.4+1 available)
+  proj4dart 3.0.0 (3.0.1 available)
+  share_plus 12.0.2 (13.3.1 available)
+  share_plus_platform_interface 6.1.0 (7.2.0 available)
+  shared_preferences 2.5.5 (2.5.6 available)
+  shared_preferences_android 2.4.23 (2.5.5 available)
+  shared_preferences_foundation 2.5.6 (2.6.2 available)
+  sqflite 2.4.4+1 (2.4.6 available)
+  sqflite_android 2.4.4 (2.4.6 available)
+  sqflite_common 2.5.13+1 (2.5.17 available)
+  sqflite_common_ffi 2.4.3 (2.4.7 available)
+  sqflite_common_ffi_web 1.2.0 (1.3.1 available)
+  sqflite_darwin 2.4.4 (2.4.6 available)
+  sqflite_platform_interface 2.4.2 (2.4.4 available)
+  sqlite3 3.7.0 (3.9.2 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  stream_transform 2.1.1 (2.1.2 available)
+  synchronized 3.4.2 (3.6.1+1 available)
+  test_api 0.7.12 (0.7.15 available)
+  vector_graphics 1.1.21 (1.3.2 available)
+  vector_graphics_codec 1.1.13 (1.2.0 available)
+  vector_graphics_compiler 1.3.2 (1.3.8 available)
+  vector_math 2.4.3 (2.4.4 available)
+  vm_service 15.0.2 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  win32_registry 2.1.0 (3.0.3 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+94 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart
+00:00 +0: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +1: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +2: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +3: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +4: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +5: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +6: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +7: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +8: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +9: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +10: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +11: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +12: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: connectivity badge state isConnected is independent of clock-in state
+00:00 +13: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: AttendanceCubit refreshLocation sets matched site and distance
+00:00 +14: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: AttendanceCubit out-of-range position keeps nearest site for context
+00:00 +15: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: AttendanceCubit checkIn success stores record and message
+00:00 +16: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: AttendanceCubit out-of-range checkIn emits error with nearest info
+❌ CHECK-IN ERROR: Exception: You are outside the allowed range. Nearest site: Site A
+00:00 +17: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: AttendanceCubit duplicate checkIn emits error
+❌ CHECK-IN ERROR: Already checked in today at 11:02
+00:00 +18: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +19: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +20: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +21: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +22: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +23: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +24: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +25: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +26: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +27: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +28: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +28: D:/Default Project/attendance/test/attendance/clock_integrity_test.dart: ensureClockSane (on-device NTP guard) fails open when NTP is unreachable (rules stay the backstop)
+⚠️ Clock probe unreachable, continuing: SocketException: no network
+00:00 +29: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +30: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +30: D:/Default Project/attendance/test/attendance/attendance_cubit_test.dart: AttendanceCubit checkout without check-in emits error
+❌ CHECK-OUT ERROR: No check-in record found for today.
+00:00 +31: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:00 +32: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +33: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +34: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +35: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +36: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +37: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +38: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +39: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +40: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +41: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +42: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +43: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +44: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +45: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +46: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +47: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +48: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +49: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +50: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +51: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +52: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +53: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +54: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +55: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +56: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +57: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +58: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +59: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +60: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +61: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +62: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +63: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +64: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +65: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +66: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +67: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +68: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +69: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +70: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +71: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +72: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +73: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +74: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab shows nearest site name and distance
+00:01 +75: D:/Default Project/attendance/test/attendance/offline/attendance_review_queue_test.dart: OfflineQueue.applyAdminDecision (exactly once) applies one verdict and never changes the row status
+00:01 +76: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab out-of-range shows reason with site context
+00:01 +77: D:/Default Project/attendance/test/attendance/offline/attendance_review_queue_test.dart: OfflineQueue.applyAdminDecision (exactly once) a replayed verdict is alreadyDecided; nothing is overwritten
+00:01 +78: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab permission denied shows settings action
+00:01 +79: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab permission denied shows settings action
+00:01 +80: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab permission denied shows settings action
+00:01 +81: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab permission denied shows settings action
+00:01 +82: D:/Default Project/attendance/test/attendance/offline/attendance_review_queue_test.dart: OfflineQueue.markReviewRequestSubmitted (monotonic receipt) stamps an unstamped needs_review row
+00:01 +83: D:/Default Project/attendance/test/attendance/offline/attendance_routing_test.dart: online path preserved reachable Firebase uses the existing flow, writes no local row
+00:01 +84: D:/Default Project/attendance/test/attendance/offline/attendance_routing_test.dart: online path preserved reachable Firebase uses the existing flow, writes no local row
+00:01 +85: D:/Default Project/attendance/test/attendance/offline/attendance_routing_test.dart: online path preserved reachable Firebase uses the existing flow, writes no local row
+00:01 +86: D:/Default Project/attendance/test/attendance/offline/attendance_routing_test.dart: online path preserved reachable Firebase uses the existing flow, writes no local row
+00:01 +87: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +88: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +89: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +90: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +91: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +92: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +93: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +94: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +95: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +95: D:/Default Project/attendance/test/attendance/offline/attendance_routing_test.dart: offline branch permission-denied never falls back offline
+❌ CHECK-IN ERROR: [firestore/permission-denied] null
+00:01 +96: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in shows success feedback and state
+00:01 +97: D:/Default Project/attendance/test/attendance/offline/attendance_sync_suppression_test.dart: suppressed mode (override set) manual syncNow is inert: no engine call, no sync/error emission
+00:01 +98: D:/Default Project/attendance/test/attendance/offline/attendance_review_queue_test.dart: OfflineLocalSummary verdict counts counts approved / rejected / submitted / waiting over review rows
+00:01 +99: D:/Default Project/attendance/test/attendance/offline/attendance_review_queue_test.dart: OfflineLocalSummary verdict counts counts approved / rejected / submitted / waiting over review rows
+00:01 +100: D:/Default Project/attendance/test/attendance/offline/attendance_review_queue_test.dart: OfflineLocalSummary verdict counts counts approved / rejected / submitted / waiting over review rows
+00:01 +101: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in result card shows verdict and map action
+00:01 +102: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in result card shows verdict and map action
+00:01 +103: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in result card shows verdict and map action
+00:01 +104: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in result card shows verdict and map action
+00:01 +105: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in result card shows verdict and map action
+00:01 +106: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in result card shows verdict and map action
+00:01 +107: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab check-in result card shows verdict and map action
+00:01 +108: D:/Default Project/attendance/test/attendance/offline/attendance_sync_suppression_test.dart: suppressed mode (override set) connectivity-restoration trigger is suppressed too
+00:01 +109: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab result card opens the check-in result map
+00:01 +110: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab result card opens the check-in result map
+00:01 +111: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab result card opens the check-in result map
+00:01 +112: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab result card opens the check-in result map
+00:01 +113: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab result card opens the check-in result map
+  [1m[flutter_map][0m
+    We want to help keep OpenStreetMap available for everyone. Our examples
+    and demo app use the public tile servers, but they are NOT free to use by
+    everyone! Please review whether the OpenStreetMap tile servers are suitable
+    for your project.
+    See:
+      * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+      * https://docs.fleaflet.dev/osm-warn for more information about this warning
+00:02 +114: D:/Default Project/attendance/test/attendance/offline/offline_banner_test.dart: OfflineModeBanner shows the offline message with icon
+00:02 +114: D:/Default Project/attendance/test/attendance/attendance_tab_test.dart: AttendanceTab out-of-range check-in shows error feedback
+❌ CHECK-IN ERROR: Exception: You are outside the allowed range. Nearest site: Site A
+00:02 +115: D:/Default Project/attendance/test/attendance/offline/offline_banner_test.dart: OfflineModeBanner shows the offline message with icon
+00:02 +116: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: recordLoginSession persists the minimal snapshot after a validated login
+00:02 +117: D:/Default Project/attendance/test/attendance/offline/offline_banner_test.dart: OfflineModeBanner honors a custom message
+00:02 +118: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: recordLoginSession database failure returns false instead of throwing
+00:02 +119: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: recordLoginSession account switch replaces the single cached row
+00:02 +120: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache success atomically replaces the cache with timestamps
+00:02 +121: D:/Default Project/attendance/test/attendance/offline/offline_capture_test.dart: pure GPS policy clearly inside qualifies (d + a <= R)
+00:02 +122: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache network failure preserves the previous valid cache
+00:02 +123: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache network failure preserves the previous valid cache
+00:02 +124: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache network failure preserves the previous valid cache
+00:02 +125: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache network failure preserves the previous valid cache
+00:02 +126: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache network failure preserves the previous valid cache
+00:02 +127: D:/Default Project/attendance/test/attendance/offline/offline_capture_test.dart: pure GPS policy a single sample is inconclusive but accepted
+00:02 +128: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache permission-denied is classified, cache preserved
+00:02 +129: D:/Default Project/attendance/test/attendance/offline/offline_capture_test.dart: pure GPS policy a coarse fix still resolves to inside when it qualifies
+00:02 +130: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache empty server list is valid and cached (no active sites)
+00:02 +131: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache empty server list is valid and cached (no active sites)
+00:02 +132: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache empty server list is valid and cached (no active sites)
+00:02 +133: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache empty server list is valid and cached (no active sites)
+00:02 +134: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache empty server list is valid and cached (no active sites)
+00:02 +135: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: refreshSiteCache empty server list is valid and cached (no active sites)
+00:02 +136: D:/Default Project/attendance/test/attendance/offline/offline_capture_test.dart: captureCheckIn stores a pending row with frozen day identity
+00:02 +137: D:/Default Project/attendance/test/attendance/offline/offline_capture_test.dart: captureCheckIn stores a pending row with frozen day identity
+00:02 +138: D:/Default Project/attendance/test/attendance/offline/offline_capture_test.dart: captureCheckIn stores a pending row with frozen day identity
+00:02 +139: D:/Default Project/attendance/test/attendance/offline/offline_capture_test.dart: captureCheckIn stores a pending row with frozen day identity
+00:02 +140: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: evaluateStartup expired cache denies entry
+00:02 +141: D:/Default Project/attendance/test/attendance/offline/offline_capture_test.dart: captureCheckIn stale cache stamps immutable evidence
+00:02 +142: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +143: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +144: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +145: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +146: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +147: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +147: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: evaluateStartup unreadable device and corrupt rows fail closed
+[offline] local reads failed: type 'String' is not a subtype of type 'num' in type cast
+#0      new OfflineSession.fromMap (package:attendance/features/attendance/offline/offline_session_store.dart:61:38)
+#1      OfflineSessionStore.getSession (package:attendance/features/attendance/offline/offline_session_store.dart:98:27)
+<asynchronous suspension>
+#2      OfflineBootstrapService.evaluateStartup (package:attendance/features/attendance/offline/offline_bootstrap.dart:276:19)
+<asynchronous suspension>
+#3      main.<anonymous closure>.<anonymous closure> (file:///D:/Default%20Project/attendance/test/attendance/offline/offline_bootstrap_test.dart:383:24)
+<asynchronous suspension>
+#4      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#5      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#6      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+00:02 +148: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +148: D:/Default Project/attendance/test/attendance/offline/offline_bootstrap_test.dart: evaluateStartup database open failure denies entry
+[offline] database open failed: Bad state: disk gone
+#0      main.<anonymous closure>.<anonymous closure>.<anonymous closure> (file:///D:/Default%20Project/attendance/test/attendance/offline/offline_bootstrap_test.dart:390:29)
+#1      OfflineBootstrapService.evaluateStartup (package:attendance/features/attendance/offline/offline_bootstrap.dart:261:30)
+#2      main.<anonymous closure>.<anonymous closure> (file:///D:/Default%20Project/attendance/test/attendance/offline/offline_bootstrap_test.dart:393:38)
+#3      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#4      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#5      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+
+00:02 +149: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +150: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +151: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +152: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +153: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +154: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +155: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +156: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +157: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +158: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +159: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +160: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +161: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +162: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +163: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +164: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +165: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +166: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +167: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +168: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +169: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:02 +170: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +171: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +172: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +173: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +174: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +175: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +176: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +177: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +178: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +179: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +180: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +181: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +182: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +183: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +184: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab offline capture success shows device-saved notice with pending count
+00:03 +185: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup ineligible startup stays on login silently
+00:03 +186: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup ineligible startup stays on login silently
+00:03 +187: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup ineligible startup stays on login silently
+00:03 +188: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup ineligible startup stays on login silently
+00:03 +189: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup ineligible startup stays on login silently
+00:03 +190: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup ineligible startup stays on login silently
+00:03 +190: D:/Default Project/attendance/test/attendance/offline/offline_queue_test.dart: OfflineDatabase initialization missing migration step fails loudly instead of skipping
+error Bad state: Missing offline DB migration for target version 2 (upgrade 1 -> 3 refuses to skip). during open, closing...
+00:03 +191: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup ineligible startup stays on login silently
+00:03 +192: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup ineligible startup stays on login silently
+00:03 +193: D:/Default Project/attendance/test/attendance/offline/offline_queue_test.dart: OfflineDatabase initialization real v1 -> v2 upgrade adds cache_meta and preserves rows
+00:03 +194: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab sync UI Sync Now runs the bounded sync and reports
+00:03 +195: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab sync UI Sync Now runs the bounded sync and reports
+00:03 +196: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab sync UI Sync Now runs the bounded sync and reports
+00:03 +197: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab sync UI Sync Now runs the bounded sync and reports
+00:03 +198: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab sync UI Sync Now runs the bounded sync and reports
+00:03 +199: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab sync UI Sync Now runs the bounded sync and reports
+00:03 +200: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup eligible startup navigates once to the offline shell
+00:03 +201: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup eligible startup navigates once to the offline shell
+00:03 +202: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup eligible startup navigates once to the offline shell
+00:03 +203: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup eligible startup navigates once to the offline shell
+00:03 +204: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView offline startup eligible startup navigates once to the offline shell
+00:03 +205: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +206: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +207: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +208: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +209: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +210: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +211: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +212: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +213: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +214: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +215: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +216: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +217: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineCaptureService.discardEvent (real SQLite) discarded row leaves every upload/review input immediately
+00:03 +218: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab sync UI queue notice opens the on-device queue browser
+00:03 +219: D:/Default Project/attendance/test/attendance/offline/offline_capture_ui_test.dart: AttendanceTab sync UI queue notice opens the on-device queue browser
+00:03 +220: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +221: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +222: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +223: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +224: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +225: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +226: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +227: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +228: D:/Default Project/attendance/test/attendance/offline/offline_login_view_test.dart: LoginView session recording successful login records the session and goes online
+00:03 +229: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:03 +230: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +231: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +232: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +233: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +234: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +235: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +236: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +237: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +238: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +239: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +240: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +241: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +242: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +243: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +244: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +245: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +246: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +247: D:/Default Project/attendance/test/attendance/offline/offline_queue_ui_test.dart: OfflineQueueSheet lists every own pending and review row with its reason
+00:04 +248: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +249: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +250: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +251: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +252: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +253: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +254: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +255: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +256: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +257: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +258: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +259: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +260: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +261: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +262: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +263: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +264: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +265: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +266: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +267: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +268: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +269: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +270: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +271: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:04 +272: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: multi-company event with no company stays queued, never written
+00:05 +273: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: batch plumbing empty queue runs clean with zeros
+00:05 +274: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: batch plumbing no Firebase user does nothing
+00:05 +275: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: batch plumbing concurrent triggers: one runs, one reports busy
+00:05 +276: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +277: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +278: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +279: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +280: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +281: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +282: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +283: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +284: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +285: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +286: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +287: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure produces a real .xlsx with both sheets and the right names
+00:05 +288: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync fresh pending check-in creates one document
+00:05 +289: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync fresh pending check-in creates one document
+00:05 +290: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync fresh pending check-in creates one document
+00:05 +291: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure writes the type, range and generation stamp
+00:05 +292: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync replay after commit performs no rewrite
+00:05 +293: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync replay after commit performs no rewrite
+00:05 +294: D:/Default Project/attendance/test/attendance/reports/excel_export_test.dart: workbook structure RTL mode sets rightToLeft on the sheet view
+00:05 +295: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +296: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +297: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +298: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +299: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +300: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +301: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +302: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +303: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +304: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +305: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +306: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +307: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +308: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +309: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +310: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +311: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +312: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +313: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +314: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +315: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +316: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +317: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +318: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +319: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +320: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +321: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +322: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +323: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +324: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +325: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +326: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +327: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +328: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +329: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +330: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +331: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +332: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +333: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +334: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +335: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +336: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +337: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +338: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +339: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +340: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +341: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +342: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +343: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +344: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:05 +345: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +346: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +347: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +348: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +349: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +350: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +351: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +352: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +353: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +354: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +355: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +356: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +357: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +358: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +359: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +360: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +361: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +362: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +363: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +364: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +365: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +366: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +367: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +368: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +369: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +370: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync ambiguous commit converges on replay without rewrite
+00:06 +371: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView day period selector shows a single-date range
+00:06 +372: D:/Default Project/attendance/test/attendance/reports/report_export_service_test.dart: ReportExportService.export exports an empty report without throwing
+00:06 +373: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync different existing check-in is never overwritten
+00:06 +374: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync different existing check-in is never overwritten
+00:06 +375: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync different existing check-in is never overwritten
+00:06 +376: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync different existing check-in is never overwritten
+00:06 +377: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync different existing check-in is never overwritten
+00:06 +378: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync different existing check-in is never overwritten
+00:06 +379: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +380: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +381: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +382: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +383: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +384: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +385: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +386: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +387: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +388: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +389: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +390: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +391: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +392: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +393: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView summary cards show present/late/hours
+00:06 +394: D:/Default Project/attendance/test/attendance/reports/report_export_service_test.dart: scope is unchanged every role produces a file; scoping happens before export
+00:06 +395: D:/Default Project/attendance/test/attendance/reports/report_export_service_test.dart: scope is unchanged every role produces a file; scoping happens before export
+00:06 +396: D:/Default Project/attendance/test/attendance/reports/report_export_service_test.dart: scope is unchanged every role produces a file; scoping happens before export
+00:06 +397: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync retry cap sends the event to review after 10 attempts
+00:06 +398: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView details show times, sites, and status
+00:06 +399: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView details show times, sites, and status
+00:06 +400: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView details show times, sites, and status
+00:06 +401: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView details show times, sites, and status
+00:06 +402: D:/Default Project/attendance/test/attendance/reports/reports_view_test.dart: ReportsView details show times, sites, and status
+00:06 +403: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +404: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +405: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +406: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +407: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +408: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +409: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +410: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +411: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +412: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:06 +413: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +414: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +415: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +416: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +417: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +418: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +419: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +420: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +421: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +422: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +423: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +424: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +425: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +426: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +427: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +428: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +429: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +430: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +431: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +432: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +433: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +434: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +435: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +436: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +437: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +438: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +439: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +440: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +441: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +442: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +443: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +444: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:07 +445: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +446: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +447: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +448: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +449: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +450: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +451: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +452: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +453: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +454: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +455: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +456: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +457: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +458: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +459: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +460: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +461: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +462: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +462: D:/Default Project/attendance/test/attendance/tracking/tracking_view_test.dart: Tracking result map opens the same result map as check-in
+  [1m[flutter_map][0m
+    We want to help keep OpenStreetMap available for everyone. Our examples
+    and demo app use the public tile servers, but they are NOT free to use by
+    everyone! Please review whether the OpenStreetMap tile servers are suitable
+    for your project.
+    See:
+      * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+      * https://docs.fleaflet.dev/osm-warn for more information about this warning
+00:08 +463: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +463: D:/Default Project/attendance/test/attendance/tracking/tracking_view_test.dart: Tracking result map shows the fix when the company has no active site
+  [1m[flutter_map][0m
+    We want to help keep OpenStreetMap available for everyone. Our examples
+    and demo app use the public tile servers, but they are NOT free to use by
+    everyone! Please review whether the OpenStreetMap tile servers are suitable
+    for your project.
+    See:
+      * https://operations.osmfoundation.org/policies/tiles (OSM Tile Usage Policy)
+      * https://docs.fleaflet.dev/osm-warn for more information about this warning
+00:08 +464: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +465: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +466: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +467: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +468: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +469: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +470: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +471: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +472: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:08 +473: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +474: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +475: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +476: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +477: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +478: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +479: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +480: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +481: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +482: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +483: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +484: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +485: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +486: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +487: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +488: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +489: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +490: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +491: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +492: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +493: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +494: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +495: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +496: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +497: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +498: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +499: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +500: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +501: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +502: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +503: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +504: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +505: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +506: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +507: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +508: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +509: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +510: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +511: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +512: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +513: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +514: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +515: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +516: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +517: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +518: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +519: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +520: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +521: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +522: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +523: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +524: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +525: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +526: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +527: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +528: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +529: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:09 +530: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +530: D:/Default Project/attendance/test/auth/admin_users_view_test.dart: AdminUsersView titles are department-scoped and reset on department change
+
+Warning: A call to drag() with finder "Found 1 widget with type "Scrollable" (ignoring all but first): [
+  Scrollable(axisDirection: down, physics: AlwaysScrollableScrollPhysics, restorationId: null, dependencies: [InheritedCupertinoTheme, MediaQuery, ScrollConfiguration, UnmanagedRestorationScope, _InheritedTheme, _LocalizationsScope-[GlobalKey#99752]], state: ScrollableState#c1d6a(position: ScrollPositionWithSingleContext#7b098(offset: 0.0, range: 0.0..14.0, viewport: 544.0, ScrollableState, AlwaysScrollableScrollPhysics -> ClampingScrollPhysics -> RangeMaintainingScrollPhysics, IdleScrollActivity#c9109, ScrollDirection.idle), effective physics: AlwaysScrollableScrollPhysics -> ClampingScrollPhysics -> RangeMaintainingScrollPhysics)),
+]" derived an Offset (Offset(400.0, 328.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderClipRect#772cf relayoutBoundary=up5
+The hit test result at that offset is: HitTestResult(RenderPointerListener#b12fa@Offset(300.0, 312.0), RenderSemanticsGestureHandler#7d369@Offset(300.0, 312.0), RenderPointerListener#5b312@Offset(300.0, 312.0), _RenderScrollSemantics#593b0@Offset(300.0, 312.0), RenderClipRect#68be0@Offset(300.0, 312.0), RenderPadding#91146@Offset(300.0, 312.0), RenderPadding#3c2cf@Offset(320.0, 328.0), _RenderInkFeatures#932aa@Offset(320.0, 328.0), RenderCustomPaint#c6c25@Offset(320.0, 328.0), RenderPhysicalShape#d0a7d@Offset(320.0, 328.0), RenderConstrainedBox#c1505@Offset(320.0, 328.0), RenderPositionedBox#d1a1f@Offset(400.0, 328.0), RenderPointerListener#522b3@Offset(400.0, 328.0), _RenderBottomSheetLayoutWithSizeListener#1a490@Offset(400.0, 328.0), RenderClipRect#193cb@Offset(400.0, 328.0), RenderSemanticsAnnotations#7d4c6@Offset(400.0, 328.0), RenderPadding#f6a07@Offset(400.0, 328.0), RenderSemanticsAnnotations#2adda@Offset(400.0, 328.0), RenderRepaintBoundary#32b49@Offset(400.0, 328.0), RenderIgnorePointer#6d713@Offset(400.0, 328.0), RenderRepaintBoundary#834b7@Offset(400.0, 328.0), RenderSemanticsAnnotations#bbcd9@Offset(400.0, 328.0), RenderOffstage#33c19@Offset(400.0, 328.0), RenderSemanticsAnnotations#f3dcc@Offset(400.0, 328.0), _RenderTheater#4319b@Offset(400.0, 328.0), RenderAbsorbPointer#f8fc4@Offset(400.0, 328.0), RenderPointerListener#5e5cb@Offset(400.0, 328.0), RenderSemanticsAnnotations#00e6e@Offset(400.0, 328.0), RenderCustomPaint#f9309@Offset(400.0, 328.0), RenderSemanticsAnnotations#fbd8e@Offset(400.0, 328.0), RenderSemanticsAnnotations#43331@Offset(400.0, 328.0), RenderSemanticsAnnotations#5bf97@Offset(400.0, 328.0), RenderTapRegionSurface#c6b6b@Offset(400.0, 328.0), RenderSemanticsAnnotations#594de@Offset(400.0, 328.0), RenderSemanticsAnnotations#d7cb6@Offset(400.0, 328.0), HitTestEntry<HitTestTarget>#fe96b(_ReusableRenderView#95f3e), HitTestEntry<HitTestTarget>#92ffe(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.drag (package:flutter_test/src/controller.dart:1604:7)
+#3      main.<anonymous closure>.<anonymous closure> (file:///D:/Default%20Project/attendance/test/auth/admin_users_view_test.dart:240:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1953:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "drag()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:10 +531: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +532: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +533: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +534: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +535: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +536: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +537: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +538: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +539: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +540: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +541: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +542: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +543: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +544: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +545: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +546: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +547: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +548: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +549: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +550: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +551: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:10 +552: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +553: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +554: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +555: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +556: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +557: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +558: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +559: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +560: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +561: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +562: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +563: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +564: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +565: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +566: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +567: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +568: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +569: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +570: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +571: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +572: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +573: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:11 +574: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +575: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +576: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +577: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +578: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +579: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +580: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +581: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +582: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +583: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +584: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +585: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +586: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +587: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +588: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +589: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +590: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +591: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +592: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +593: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +594: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +595: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +596: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +597: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +598: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +599: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +600: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +601: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +602: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +603: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +604: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +605: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +606: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +607: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +608: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +609: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +610: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +611: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +612: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +613: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +614: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +615: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +616: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +617: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +618: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +619: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +620: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +621: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +622: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +623: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +624: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +625: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +626: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +627: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:12 +628: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:13 +629: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:13 +630: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:13 +631: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:13 +632: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-in sync denied writes stay pending until the cap, then review
+00:16 +633: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-out sync offline checkout after accepted offline check-in
+00:16 +634: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-out sync offline checkout after accepted online check-in
+00:16 +635: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-out sync checkout with no prior check-in goes to review
+00:17 +636: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: check-out sync existing online checkout conflicts without overwrite
+00:17 +637: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy inactive profile sends batch to review, blocks auth
+00:17 +638: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy missing profile sends batch to review
+00:17 +639: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy profile transient failure defers without attempts
+00:17 +640: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy binding mismatch defers without writes or attempts
+00:17 +641: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy stale site evidence goes to review without upload
+00:17 +642: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy changed site coordinates go to review
+00:17 +643: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy disabled site goes to review
+00:17 +644: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy too-old, future, and edge timestamps
+00:17 +645: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy cross-midnight checkout targets its own day document
+00:17 +646: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy other owners rows are never touched
+00:17 +647: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy photo upload failure keeps the event pending
+00:18 +648: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy photo uploads and local copy is removed on sync
+00:18 +649: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy review rows are excluded from later attempts
+00:18 +650: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: gates and policy interrupted uploading rows recover via reopen
+00:18 +651: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: P3.1 denial classification and clock evidence NTP-confirmed denial reviews immediately without blind retries
+00:18 +652: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: P3.1 denial classification and clock evidence large clock offset keeps denial pending as clock-suspect
+00:19 +653: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: P3.1 denial classification and clock evidence NTP-corrected window rejects device-clock-forged events
+00:19 +654: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: P3.1 denial classification and clock evidence each cycle burns exactly one attempt; requeue never resets
+00:22 +655: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: P3.1 denial classification and clock evidence day identity comes from the frozen document id
+00:22 +656: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: P3.1 verification honesty offline payloads never assert face verification
+00:22 +657: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: P3.1 verification honesty an uploaded photo URL does not imply verification
+00:22 +658: D:/Default Project/attendance/test/attendance/offline/offline_sync_test.dart: (tearDownAll)
+00:22 +658: All tests passed!
