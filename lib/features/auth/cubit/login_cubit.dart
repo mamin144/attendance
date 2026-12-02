@@ -40,7 +40,10 @@ class LoginCubit extends Cubit<LoginState> {
         password: password,
         rememberMe: rememberMe,
       );
-      switch (await resolveCompany(user)) {
+      final company = await resolveCompany(user);
+      // The login screen may have closed meanwhile (navigation, rebuild).
+      if (isClosed) return;
+      switch (company) {
         case CompanyReady():
           emit(LoginSuccess(user));
         case CompanyNeedsPicker():
@@ -49,9 +52,11 @@ class LoginCubit extends Cubit<LoginState> {
           try {
             await authService.signOut();
           } catch (_) {}
+          if (isClosed) return;
           emit(const LoginError(CompanySessionResolver.unlinkedMessage));
       }
     } catch (e) {
+      if (isClosed) return;
       emit(LoginError(friendlyErrorMessage(e)));
     }
   }
