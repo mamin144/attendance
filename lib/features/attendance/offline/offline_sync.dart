@@ -1,6 +1,7 @@
 ﻿import 'dart:async';
 import 'dart:convert';
 
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -122,7 +123,10 @@ class OfflineSyncService {
     Future<List<SiteModel>> Function()? readSites,
     AttendanceTxStore? txStore,
     int Function()? clockMs,
-    Future<String?> Function({required String ownerUid, required OfflineEvent event})?
+    Future<String?> Function({
+      required String ownerUid,
+      required OfflineEvent event,
+    })?
     uploadPhoto,
     Future<int?> Function()? ntpProbe,
   }) : openDatabase = openDatabase ?? OfflineDatabase.open,
@@ -169,7 +173,10 @@ class OfflineSyncService {
     final photoRef = event.photoLocalPath;
     if (photoRef == null) return null;
     final ref = FirebaseStorage.instance.ref(
-      'attendance/$ownerUid/offline/${event.eventId}.jpg',
+      companyStoragePath(
+        CompanyScope.requireId,
+        'attendance/$ownerUid/offline/${event.eventId}.jpg',
+      ),
     );
     // Byte-level upload through the shared photo gateway: on native
     // targets the reference is a file beside the offline database, on
@@ -470,7 +477,7 @@ class OfflineSyncService {
         event.eventId,
         e.kind == TxStoreFailure.denied
             ? 'Server refused the write — possible device clock '
-                'difference. Will retry automatically.'
+                  'difference. Will retry automatically.'
             : 'Upload failed — will retry automatically.',
       );
       return _CycleOutcome.transient;

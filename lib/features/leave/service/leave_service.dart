@@ -1,3 +1,4 @@
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
 import 'package:attendance/features/leave/model/leave_request.dart';
@@ -12,7 +13,7 @@ class LeaveService {
 
   Stream<List<LeaveRequest>> watchForUser(String userId) {
     return _firestore
-        .collection('leave_requests')
+        .companyCollection('leave_requests')
         .where('userId', isEqualTo: userId)
         .snapshots()
         .map((s) {
@@ -24,7 +25,7 @@ class LeaveService {
 
   Stream<List<LeaveRequest>> watchPending() {
     return _firestore
-        .collection('leave_requests')
+        .companyCollection('leave_requests')
         .where('status', isEqualTo: LeaveStatus.pending)
         .snapshots()
         .map((s) {
@@ -36,7 +37,7 @@ class LeaveService {
 
   Stream<List<LeaveRequest>> watchAll() {
     return _firestore
-        .collection('leave_requests')
+        .companyCollection('leave_requests')
         .snapshots()
         .map((s) {
           final list = s.docs.map(LeaveRequest.fromFirestore).toList();
@@ -55,7 +56,7 @@ class LeaveService {
   }) async {
     final days = endDate.difference(startDate).inDays + 1;
     final now = DateTime.now();
-    final doc = _firestore.collection('leave_requests').doc();
+    final doc = _firestore.companyCollection('leave_requests').doc();
     final req = LeaveRequest(
       id: doc.id,
       userId: user.uid,
@@ -83,7 +84,7 @@ class LeaveService {
     required String status, // approved/rejected
     String? note,
   }) async {
-    await _firestore.collection('leave_requests').doc(id).update({
+    await _firestore.companyCollection('leave_requests').doc(id).update({
       'status': status,
       'reviewedBy': reviewerUid,
       'reviewedAt': FieldValue.serverTimestamp(),

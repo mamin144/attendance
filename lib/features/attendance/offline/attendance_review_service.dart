@@ -1,4 +1,5 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:attendance/features/attendance/offline/attendance_sync_suppression.dart';
@@ -85,8 +86,8 @@ class AttendanceReviewService {
     // upload never touches dart:io file APIs, so the review push works
     // in the browser exactly as on devices.
     final bytes = await OfflinePhotoStore().read(photoRef);
-    final ref = FirebaseStorage.instance.ref(
-      'attendance/$ownerUid/offline/${event.eventId}.jpg',
+    final ref = FirebaseStorage.instance.ref(companyStoragePath(CompanyScope.requireId, 
+      'attendance/$ownerUid/offline/${event.eventId}.jpg',)
     );
     await ref.putData(bytes);
     return ref.getDownloadURL();

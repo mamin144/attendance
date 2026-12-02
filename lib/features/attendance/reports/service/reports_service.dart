@@ -1,4 +1,5 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/core/config/constants.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/attendance/model/attendance_record.dart';
@@ -139,7 +140,7 @@ class ReportsService {
       department: department,
     );
     try {
-      Query query = _firestore.collection(AppConstants.attendanceCollection);
+      Query query = _firestore.companyCollection(AppConstants.attendanceCollection);
       if (scope.userId != null) {
         // Single equality filter: no composite index, bounded.
         query = query

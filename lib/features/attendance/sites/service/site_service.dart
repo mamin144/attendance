@@ -1,4 +1,5 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:attendance/core/config/constants.dart';
@@ -128,7 +129,7 @@ class SiteService {
       _firestoreOverride ?? FirebaseFirestore.instance;
 
   CollectionReference get _sites =>
-      _firestore.collection(AppConstants.sitesCollection);
+      _firestore.companyCollection(AppConstants.sitesCollection);
 
   /// Real-time stream of active sites only, sorted by name client-side
   /// (avoids a composite index on isActive+name).

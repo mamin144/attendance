@@ -1,3 +1,4 @@
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:attendance/core/config/constants.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
@@ -27,7 +28,7 @@ class MockAlertService {
       _firestoreOverride ?? FirebaseFirestore.instance;
 
   CollectionReference get _alerts =>
-      _firestore.collection(AppConstants.mockAlertsCollection);
+      _firestore.companyCollection(AppConstants.mockAlertsCollection);
 
   /// Records one fraud attempt. Fire-and-forget by contract: callers
   /// `unawaited` this and never branch on the outcome.

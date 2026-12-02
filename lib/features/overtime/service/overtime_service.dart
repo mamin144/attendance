@@ -1,3 +1,4 @@
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
@@ -21,7 +22,7 @@ class OvertimeService {
 
   Stream<List<OvertimeSession>> watchForUser(String userId) {
     return _firestore
-        .collection('overtime_sessions')
+        .companyCollection('overtime_sessions')
         .where('userId', isEqualTo: userId)
         .snapshots()
         .map((s) {
@@ -33,7 +34,7 @@ class OvertimeService {
 
   Stream<List<OvertimeSession>> watchAll() {
     return _firestore
-        .collection('overtime_sessions')
+        .companyCollection('overtime_sessions')
         .snapshots()
         .map((s) {
           final list = s.docs.map(OvertimeSession.fromFirestore).toList();
@@ -64,7 +65,7 @@ class OvertimeService {
     required String reason,
   }) async {
     final now = DateTime.now();
-    final doc = _firestore.collection('overtime_sessions').doc();
+    final doc = _firestore.companyCollection('overtime_sessions').doc();
     final session = OvertimeSession(
       id: doc.id,
       userId: user.uid,
@@ -96,7 +97,7 @@ class OvertimeService {
   }) async {
     final now = DateTime.now();
     final hours = now.difference(session.startTime).inMinutes / 60.0;
-    await _firestore.collection('overtime_sessions').doc(session.id).update({
+    await _firestore.companyCollection('overtime_sessions').doc(session.id).update({
       'endTime': FieldValue.serverTimestamp(),
       'hours': hours < 0 ? 0 : hours,
       'status': OvertimeStatus.pending,
@@ -118,7 +119,7 @@ class OvertimeService {
     required String status,
     String? note,
   }) async {
-    await _firestore.collection('overtime_sessions').doc(id).update({
+    await _firestore.companyCollection('overtime_sessions').doc(id).update({
       'status': status,
       'reviewedBy': reviewerUid,
       'reviewedAt': FieldValue.serverTimestamp(),

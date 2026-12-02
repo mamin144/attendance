@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
@@ -481,7 +482,7 @@ class AttendanceService {
       );
       if (!_useMockOnly) {
         final ref = _firestore
-            .collection(AppConstants.attendanceCollection)
+            .companyCollection(AppConstants.attendanceCollection)
             .doc(record.id);
         await ref.set(checkInWriteMap(record), SetOptions(merge: true));
         print('✅ Saved to Firestore successfully');
@@ -595,7 +596,7 @@ class AttendanceService {
       );
       if (!_useMockOnly) {
         final ref = _firestore
-            .collection(AppConstants.attendanceCollection)
+            .companyCollection(AppConstants.attendanceCollection)
             .doc(current.id);
         // Minimal map: only the check-out fields (see [checkOutWriteKeys]).
         // Sending the whole record here would touch checkInTime/date and be
@@ -660,7 +661,7 @@ class AttendanceService {
     final todayString = today.toIso8601String().split('T')[0];
 
     return _firestore
-        .collection(AppConstants.attendanceCollection)
+        .companyCollection(AppConstants.attendanceCollection)
         .where('userId', isEqualTo: userId)
         .limit(50)
         .snapshots()
@@ -701,7 +702,7 @@ class AttendanceService {
       final todayString = today.toIso8601String().split('T')[0];
 
       final snap = await _firestore
-          .collection(AppConstants.attendanceCollection)
+          .companyCollection(AppConstants.attendanceCollection)
           .where('userId', isEqualTo: userId)
           .limit(50)
           .get();
@@ -729,8 +730,8 @@ class AttendanceService {
   ) async {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final ref = _storage.ref().child(
-        'attendance/$userId/${_normalizeDate(DateTime.now()).toIso8601String()}/${type}_$timestamp.jpg',
+      final ref = _storage.ref().child(companyStoragePath(CompanyScope.requireId, 
+        'attendance/$userId/${_normalizeDate(DateTime.now()).toIso8601String()}/${type}_$timestamp.jpg',)
       );
 
       await ref.putData(photoBytes);

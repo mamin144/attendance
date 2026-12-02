@@ -1,4 +1,5 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/core/config/constants.dart';
 import 'package:attendance/core/update/client_build.dart';
 import 'package:attendance/features/attendance/offline/offline_tx.dart';
@@ -63,7 +64,7 @@ class FirestoreAttendanceTxStore implements AttendanceTxStore {
     : firestore = firestore ?? FirebaseFirestore.instance;
 
   CollectionReference get _attendance =>
-      firestore.collection(AppConstants.attendanceCollection);
+      firestore.companyCollection(AppConstants.attendanceCollection);
 
   static bool _isDenied(Object e) {
     final text = e.toString().toLowerCase();

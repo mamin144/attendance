@@ -1,4 +1,5 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/core/config/constants.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/attendance/sites/model/site_match.dart';
@@ -26,7 +27,7 @@ class TrackingService {
       _firestoreOverride ?? FirebaseFirestore.instance;
 
   DocumentReference _doc(String employeeId) => _firestore
-      .collection(AppConstants.locationRequestsCollection)
+      .companyCollection(AppConstants.locationRequestsCollection)
       .doc(employeeId);
 
   /// One-shot read of an employee's live request (null when none).

@@ -1,3 +1,4 @@
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 import 'package:attendance/core/config/constants.dart';
@@ -91,13 +92,12 @@ class AttendanceReviewStore {
 
   /// Lazily-created default Firestore handle (production only).
   FirebaseFirestore get _firestore =>
-      _injectedFirestore ??
-      (_resolvedFirestore ??= FirebaseFirestore.instance);
+      _injectedFirestore ?? (_resolvedFirestore ??= FirebaseFirestore.instance);
 
   static String collectionPath = AttendanceReviewCollection.name;
 
   DocumentReference<Map<String, Object?>> _ref(String eventId) {
-    return _firestore.collection(collectionPath).doc(eventId);
+    return _firestore.companyCollection(collectionPath).doc(eventId);
   }
 
   /// Publishes [request] as a NEW document whose id is the immutable
@@ -121,8 +121,7 @@ class AttendanceReviewStore {
         ...request.toCreateMap(),
         AttendanceReviewCollection.fStatus:
             AttendanceReviewStatus.pending.storageValue,
-        AttendanceReviewCollection.fRequestedAt:
-            FieldValue.serverTimestamp(),
+        AttendanceReviewCollection.fRequestedAt: FieldValue.serverTimestamp(),
       });
     } on FirebaseException {
       // A racing retry may have created the document between the read
@@ -159,7 +158,10 @@ class AttendanceReviewStore {
         if (decision != null) decisions[eventId] = decision;
       } on FirebaseException catch (e) {
         failures.add(
-          ReviewOperationFailure(eventId: eventId, message: e.message ?? e.code),
+          ReviewOperationFailure(
+            eventId: eventId,
+            message: e.message ?? e.code,
+          ),
         );
       } catch (e) {
         failures.add(ReviewOperationFailure(eventId: eventId, message: '$e'));
@@ -176,7 +178,7 @@ class AttendanceReviewStore {
   /// known event id.
   Future<List<AttendanceReviewRequest>> listPending({int limit = 100}) async {
     final snap = await _firestore
-        .collection(collectionPath)
+        .companyCollection(collectionPath)
         .where(
           AttendanceReviewCollection.fStatus,
           isEqualTo: AttendanceReviewStatus.pending.storageValue,
@@ -186,8 +188,7 @@ class AttendanceReviewStore {
     final requests = snap.docs.map((doc) {
       _assertMatches(doc.id, doc.data());
       return AttendanceReviewRequest.fromServerDoc(doc.data(), id: doc.id);
-    }).toList()
-      ..sort((a, b) => b.deviceEventTime.compareTo(a.deviceEventTime));
+    }).toList()..sort((a, b) => b.deviceEventTime.compareTo(a.deviceEventTime));
     return requests;
   }
 
@@ -243,7 +244,7 @@ class AttendanceReviewStore {
       final data = snap.data()!;
       final current =
           (data[AttendanceReviewCollection.fStatus] as String?) ??
-              AttendanceReviewStatus.pending.storageValue;
+          AttendanceReviewStatus.pending.storageValue;
       if (current != AttendanceReviewStatus.pending.storageValue) {
         return ReviewDecisionOutcome.alreadyDecided;
       }
@@ -256,10 +257,9 @@ class AttendanceReviewStore {
 
       // Approval: the official write and the decision in one txn.
       final request = AttendanceReviewRequest.fromServerDoc(data, id: snap.id);
-      final attendanceRef =
-          _firestore.collection(AppConstants.attendanceCollection).doc(
-                request.serverDocId,
-              );
+      final attendanceRef = _firestore
+          .companyCollection(AppConstants.attendanceCollection)
+          .doc(request.serverDocId);
       final plan = ReviewApplyPlanner.plan(
         kind: request.kind,
         request: request,
@@ -318,10 +318,7 @@ class ReviewDecisionBatch extends Equatable {
   final Map<String, AttendanceReviewDecision> decisions;
   final List<ReviewOperationFailure> failures;
 
-  const ReviewDecisionBatch({
-    required this.decisions,
-    required this.failures,
-  });
+  const ReviewDecisionBatch({required this.decisions, required this.failures});
 
   @override
   List<Object?> get props => [decisions, failures];
