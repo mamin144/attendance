@@ -18,6 +18,8 @@ import 'package:attendance/features/auth/view/admin_devices_view.dart';
 import 'package:attendance/features/auth/view/admin_users_view.dart';
 import 'package:attendance/features/dev_tools/location_probe/probe_gate.dart';
 import 'package:attendance/features/dev_tools/location_probe/view/location_probe_view.dart';
+import 'package:attendance/features/company/view/companies_admin_view.dart';
+import 'package:attendance/features/company/view/company_picker_view.dart';
 
 abstract class AppRouter {
   /// The app's single navigator.
@@ -56,6 +58,10 @@ abstract class AppRouter {
   /// client renders. Hiding a route that would otherwise always fail
   /// simply avoids a dead end (and avoids leaking the screen shape).
   static bool redirectsNonAdmin(UserModel? user) => user?.isAdmin != true;
+
+  /// Owner guard for the company picker and companies admin (same
+  /// defence-in-depth role as [redirectsNonAdmin]; rules enforce it).
+  static bool redirectsNonOwner(UserModel? user) => user?.isOwner != true;
 
   /// Non-admin / unauthenticated diversion target for privileged routes.
   static MaterialPageRoute _homeRoute(UserModel user) {
@@ -101,6 +107,24 @@ abstract class AppRouter {
         return MaterialPageRoute(
           builder: (_) =>
               AppShell(user: args.user, offlineMode: args.offlineMode),
+        );
+
+      case RouteName.companyPicker:
+        final pickerUser = setting.arguments;
+        if (pickerUser is! UserModel || redirectsNonOwner(pickerUser)) {
+          return _loginRoute();
+        }
+        return MaterialPageRoute(
+          builder: (_) => CompanyPickerView(user: pickerUser),
+        );
+
+      case RouteName.companiesAdmin:
+        final adminUser = setting.arguments;
+        if (adminUser is! UserModel || redirectsNonOwner(adminUser)) {
+          return _loginRoute();
+        }
+        return MaterialPageRoute(
+          builder: (_) => CompaniesAdminView(user: adminUser),
         );
 
       case RouteName.adminSites:

@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:attendance/core/company/company_scope.dart';
+import 'package:attendance/core/config/constants.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/core/theme/app_radius.dart';
 import 'package:attendance/core/theme/app_spacing.dart';
@@ -41,7 +44,6 @@ Widget buildDrawer(
 }) {
   final canCreate = user.isAdmin || user.isManager;
   final l = AppLocalizations.of(context)!;
-  final chatService = ChatService();
   // Captured before the builder below shadows `user` with a live copy.
   final drawerUser = user;
 
@@ -52,7 +54,7 @@ Widget buildDrawer(
       child: Column(
         children: [
           StreamBuilder<List<UserModel>>(
-            stream: chatService.watchUsersByIds([user.uid]),
+            stream: _watchSelf(user.uid),
             builder: (context, snapshot) {
               final currentUser = snapshot.data?.isNotEmpty == true
                   ? snapshot.data!.first
@@ -67,7 +69,7 @@ Widget buildDrawer(
             // showed ADMIN up top while every admin card stayed hidden.
             // `user` shadows the parameter so every gate below is live.
             child: StreamBuilder<List<UserModel>>(
-              stream: chatService.watchUsersByIds([user.uid]),
+              stream: _watchSelf(user.uid),
               builder: (context, snapshot) {
                 final user = snapshot.data?.isNotEmpty == true
                     ? snapshot.data!.first
@@ -80,6 +82,41 @@ Widget buildDrawer(
                     AppSpacing.xl,
                   ),
                   children: [
+                    if (CompanyScope.currentName != null) ...[
+                      _CompanyChip(name: CompanyScope.currentName!),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    if (!offlineMode && user.isOwner) ...[
+                      const SectionHeader(title: 'المالك'),
+                      const SizedBox(height: AppSpacing.sm),
+                      _NavRow(
+                        icon: Icons.swap_horiz_rounded,
+                        title: 'تبديل الشركة',
+                        subtitle: 'اختار شركة تانية تشتغل عليها',
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(
+                            context,
+                            RouteName.companyPicker,
+                            arguments: user,
+                          );
+                        },
+                      ),
+                      _NavRow(
+                        icon: Icons.business_rounded,
+                        title: 'الشركات',
+                        subtitle: 'إضافة شركة وإدارة أدمنز كل شركة',
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.pushNamed(
+                            context,
+                            RouteName.companiesAdmin,
+                            arguments: user,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                     // Restricted offline mode: no live-server destinations.
                     // Router guards mirror this (defense in depth); the
                     // drawer simply offers nothing to tap.
@@ -853,4 +890,55 @@ void _showCreateGroupSheet(BuildContext context) {
       ),
     ),
   );
+}
+
+/// The signed-in user's own profile, live. A single-document read (not a
+/// list query), so the company rules allow it for every role.
+Stream<List<UserModel>> _watchSelf(String uid) => FirebaseFirestore.instance
+    .collection(AppConstants.usersCollection)
+    .doc(uid)
+    .snapshots()
+    .map((d) => d.exists ? [UserModel.fromFirestore(d)] : const <UserModel>[]);
+
+/// Which company the app is working in right now.
+class _CompanyChip extends StatelessWidget {
+  const _CompanyChip({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.business_rounded,
+            size: 18,
+            color: scheme.onPrimaryContainer,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              name,
+              key: const Key('drawerCompanyName'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: scheme.onPrimaryContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

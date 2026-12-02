@@ -460,6 +460,39 @@ class AuthService {
   /// New users start active and unbound; first login runs the existing
   /// device binding. Auth and profile stay consistent: if the profile
   /// write fails, the orphan Auth user is deleted before reporting.
+  /// The profile a managed user is created with. It always belongs to the
+  /// active company (never chosen in the UI), and the owner role can never
+  /// be created from the app.
+  static UserModel buildManagedProfile({
+    required String uid,
+    required String name,
+    required String email,
+    required String phoneNumber,
+    required String title,
+    required String department,
+    required String role,
+    required String? employeeId,
+    List<String> assignedSiteIds = const [],
+  }) {
+    if (role == UserRole.owner) {
+      throw AppException(message: "The owner role can't be assigned.");
+    }
+    return UserModel(
+      uid: uid,
+      name: name.trim(),
+      email: email,
+      phoneNumber: phoneNumber.trim(),
+      title: title,
+      department: department,
+      role: role,
+      status: UserModel.statusActive,
+      employeeId: employeeId,
+      assignedSiteIds: assignedSiteIds,
+      companyId: CompanyScope.requireId,
+      createdAt: Timestamp.now(),
+    );
+  }
+
   Future<UserModel> provisionManagedUser({
     required String name,
     required String email,
@@ -475,6 +508,18 @@ class AuthService {
     if (emailError != null) {
       throw AppException(message: emailError);
     }
+    // Fail before creating any Auth account when the role or company is
+    // wrong (owner role / no active company).
+    buildManagedProfile(
+      uid: '-',
+      name: name,
+      email: cleanEmail,
+      phoneNumber: phoneNumber,
+      title: title,
+      department: department,
+      role: role,
+      employeeId: null,
+    );
     final eid = employeeId?.trim();
     final cleanEid = (eid == null || eid.isEmpty) ? null : eid;
     if (cleanEid != null && await isEmployeeIdTaken(cleanEid)) {
@@ -491,18 +536,16 @@ class AuthService {
       throw AppException.fromFirebaseException(e);
     }
 
-    final profile = UserModel(
+    final profile = buildManagedProfile(
       uid: uid,
-      name: name.trim(),
+      name: name,
       email: cleanEmail,
-      phoneNumber: phoneNumber.trim(),
+      phoneNumber: phoneNumber,
       title: title,
       department: department,
       role: role,
-      status: UserModel.statusActive,
       employeeId: cleanEid,
       assignedSiteIds: assignedSiteIds,
-      createdAt: Timestamp.now(),
     );
     try {
       await _firestore.collection(AppConstants.usersCollection).doc(uid).set({
@@ -548,6 +591,9 @@ class AuthService {
     bool clearEmployeeId = false,
     List<String>? assignedSiteIds,
   }) async {
+    if (role == UserRole.owner) {
+      throw AppException(message: "The owner role can't be assigned.");
+    }
     final data = <String, dynamic>{
       if (name != null) 'name': name.trim(),
       if (phoneNumber != null) 'phoneNumber': phoneNumber.trim(),
