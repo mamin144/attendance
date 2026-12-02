@@ -166,9 +166,9 @@ void main() {
       expect(fn, contains("get('forceUpdate', true) == false"));
     });
 
-    test('app_version is admin-write only', () {
-      final system = block('match /system/{docId}', 'match /posts/{docId}');
-      expect(system, contains("docId != 'app_version' || isAdmin()"));
+    test('app_version is owner-write only (it gates every company)', () {
+      final system = block('match /system/{docId}', 'match /tasks/{docId}');
+      expect(system, contains("allow write: if docId == 'app_version' && isOwner();"));
       expect(system, isNot(contains('allow read, write: if isSignedIn();')));
     });
 
