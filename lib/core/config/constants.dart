@@ -2,6 +2,7 @@
 class AppConstants {
   // Firestore collections
   static const String usersCollection = 'users';
+  static const String companiesCollection = 'companies';
   static const String postsCollection = 'posts';
   static const String tasksCollection = 'tasks';
   static const String commentsSubcollection = 'comments';
@@ -72,6 +73,9 @@ class AppConstants {
 
 /// User roles
 class UserRole {
+  /// Above all companies. Created from the Firebase console only; never
+  /// assignable from the app, so it is not part of [all].
+  static const String owner = 'owner';
   static const String admin = 'admin';
   static const String ceo = 'ceo';
   static const String hr = 'hr';
