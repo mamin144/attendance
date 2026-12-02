@@ -30,9 +30,11 @@ void main() {
     ReportRange? range,
     bool queryTruncated = false,
     bool rightToLeft = false,
+    String? companyName,
   }) {
     final resolved = range ?? ReportRange.dayOf(DateTime(2026, 3, 4));
     final bytes = ExcelReportWriter.write(
+      companyName: companyName,
       report: ReportBuilder.build(
         records: records,
         range: resolved,
@@ -134,6 +136,14 @@ void main() {
       // The two audit columns follow, and are clearly labelled as such.
       expect(headers[8], 'Status');
       expect(headers[9], 'Review Notes');
+    });
+
+    test('title carries the company name on both sheets', () {
+      final workbook = decode([testRecord(id: 'r1')], companyName: 'Co A');
+      final details = workbook[ExcelReportWriter.detailsSheetName].rows;
+      final summary = workbook[ExcelReportWriter.summarySheetName].rows;
+      expect(text(details[0][0]), 'Co A — Attendance Report');
+      expect(text(summary[0][0]), 'Co A — Attendance Report Summary');
     });
 
     test('writes the type, range and generation stamp', () {

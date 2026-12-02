@@ -1,4 +1,5 @@
-﻿import 'package:attendance/core/utils/app_exceptions.dart';
+﻿import 'package:attendance/core/company/company_scope.dart';
+import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/attendance/reports/export/excel_report_writer.dart';
 import 'package:attendance/features/attendance/reports/export/report_export_gateway.dart';
 import 'package:attendance/features/attendance/reports/export/report_export_naming.dart';
@@ -59,6 +60,7 @@ class ReportExportService {
         report: report,
         generatedAt: generatedAt ?? DateTime.now(),
         rightToLeft: rightToLeft,
+        companyName: CompanyScope.currentName,
       );
     } on AppException {
       rethrow;

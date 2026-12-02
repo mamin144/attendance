@@ -76,6 +76,12 @@ class ExcelReportWriter {
   static const int _headerRow = 6;
 
   static const String _title = 'Attendance Report';
+
+  /// `"<company> — Attendance Report"`; the plain title without a company.
+  static String _titled(String base, String? companyName) {
+    final name = companyName?.trim();
+    return (name == null || name.isEmpty) ? base : '$name — $base';
+  }
   static const double _minutesPerDay = 1440.0;
 
   /// Builds the workbook bytes.
@@ -88,6 +94,7 @@ class ExcelReportWriter {
     required AttendanceReport report,
     required DateTime generatedAt,
     bool rightToLeft = false,
+    String? companyName,
   }) {
     // createExcel() seeds a default sheet. Rename it instead of leaving an
     // empty "Sheet1" behind: the workbook must contain exactly the two
@@ -98,8 +105,9 @@ class ExcelReportWriter {
     details.isRTL = rightToLeft;
     summary.isRTL = rightToLeft;
 
-    _writeDetails(details, report, generatedAt);
-    _writeSummary(summary, report, generatedAt);
+    final title = _titled(_title, companyName);
+    _writeDetails(details, report, generatedAt, title);
+    _writeSummary(summary, report, generatedAt, title);
     excel.setDefaultSheet(detailsSheetName);
 
     final bytes = excel.save();
@@ -117,13 +125,14 @@ class ExcelReportWriter {
     Sheet sheet,
     AttendanceReport report,
     DateTime generatedAt,
+    String title,
   ) {
     final s = _DetailStyles();
 
     _banner(
       sheet,
       _titleRow,
-      TextCellValue(_title),
+      TextCellValue(title),
       s.title,
       lastColumn: detailHeaders.length - 1,
     );
@@ -242,6 +251,7 @@ class ExcelReportWriter {
     Sheet sheet,
     AttendanceReport report,
     DateTime generatedAt,
+    String title,
   ) {
     final s = report.summary;
     final styles = _SummaryStyles();
@@ -249,7 +259,7 @@ class ExcelReportWriter {
     _banner(
       sheet,
       0,
-      TextCellValue('Attendance Report Summary'),
+      TextCellValue('$title Summary'),
       styles.title,
       lastColumn: 1,
     );
