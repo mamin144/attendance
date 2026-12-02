@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Storage Security Rules — Attendance (multi-company).
+//
+// Objects live under companies/{companyId}/attendance/{uid}/... (online
+// check-in photos and offline evidence photos). A user reaches only their
+// own company (users/{uid}.companyId in Firestore); the owner reaches every
+// company. Photos are evidence: only their owner writes them, nobody
+// deletes them. Anything else is closed.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function requester() {
+      return firestore.get(
+        /databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function inCompany(companyId) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && requester().get('status', 'active') == 'active'
+        && (requester().role == 'owner'
+          || requester().get('companyId', null) == companyId);
+    }
+
+    match /companies/{companyId}/attendance/{uid}/{rest=**} {
+      // Members of the company (admins reviewing evidence included).
+      allow read: if inCompany(companyId);
+
+      // Only the photo's owner, into their own folder, bounded size.
+      // Update covers an offline retry re-uploading the same event photo.
+      allow create, update: if inCompany(companyId)
+        && uid == request.auth.uid
+        && request.resource.size < 10 * 1024 * 1024;
+
+      allow delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

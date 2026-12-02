@@ -1,47 +1,19 @@
 rules_version = '2';
 
-// Firestore Security Rules — Attendance (Phase 1: Attendance Sites + role protection).
+// Firestore Security Rules — Attendance (multi-company).
 //
-// DEPLOYED to project attendance-c4f81 on 2026-10-06 from this exact file
-// (clock guards + serverTimestamp enforcement included). This file is the
-// source of truth: any console edit must be mirrored here, and any edit
-// here needs an explicit redeploy (`firebase deploy --only firestore`).
-// - The very first admin account MUST be created by setting role='admin' on the
-//   user document directly in the Firebase console (there is no other way to
-//   bootstrap the first admin, by design).
+// Every company's data lives under companies/{companyId}/...; a user
+// reaches only their own company (users/{uid}.companyId), the owner
+// reaches every company. users/{uid} and system/{docId} stay top-level
+// (sign-in needs the user before the company is known; system holds
+// the app-wide update floor).
 //
-// DEPLOYED 2026-11-16 — owner-approved release of the 2026-10-21 candidate
-// (bound-device gate, requesterIsActive gates, attendance_review_requests,
-// mockLocationAlerts) PLUS one owner-bug fix:
-// - validSiteData() now falls back a MISSING zoneType to 'circle' so
-//   legacy Phase-1 site documents (which predate zoneType) remain
-//   editable/deactivatable by admins (owner bug 2026-11-16: deactivating
-//   a legacy site returned PERMISSION_DENIED even for a true admin,
-//   because the check ran against the MERGED post-update document).
-//   A PRESENT but invalid zoneType still fails.
-//
-// OWNER APPROVED 2026-10-21 — this file is now the deploy candidate. It adds:
-// - PHASE-WEB bound-device gate for app-originated writes:
-//     new helper `requesterIsBound()` + marked DRAFT touch points 1/3..3/3.
-//     Non-admin attendance create / owner check-out update / review create
-//     now additionally require the requester's user doc to carry a
-//     boundDeviceId. Admins keep the legacy exempt path. Browser-id
-//     mismatch (cleared localStorage) is handled client-side by
-//     binding_watch + auth_session_gate, NOT by these rules.
-// - P4.1 requesterIsActive() gates + attendance_review_requests block
-//     (written below, going live with this deploy).
-// ROLLBACK: revert only the marked DRAFT touch points + helper, redeploy.
-
-// CANDIDATE 2026-11-30 (NOT deployed — needs owner approval + emulator run):
-// - users: assignedSiteIds is admin-managed (create/update allowlists) and
-//   protected from self-edit, including inside the first-binding write,
-//   which may now touch ONLY the three binding keys.
-// - system/app_version: admin-write only (other system docs unchanged).
-// - attendance: employee writes must carry checkInClientBuild /
-//   checkOutClientBuild >= system/app_version.minimumBuild (clientBuildOk).
-// - overtime_sessions: strict in_progress -> pending -> approved|rejected
-//   workflow; no self-approval; department pinned to the requester.
-// ROLLBACK: restore firestore.rules.backup-20261130 and redeploy.
+// This file is the source of truth: any console edit must be mirrored
+// here, and any edit needs an explicit redeploy
+// (`firebase deploy --only firestore:rules --project attendance-c4f81`).
+// - The OWNER account MUST be created in the Firebase console (Auth user +
+//   users/{uid} with role='owner' and no companyId). The app can never
+//   assign the owner role. The owner creates companies and their admins.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -70,7 +42,18 @@ service cloud.firestore {
     // CEO carries identical authority — distinct label only.
     function isAdmin() {
       return isSignedIn() && requesterExists()
-        && requesterData().role in ['admin', 'ceo'];
+        && requesterData().role in ['admin', 'ceo', 'owner'];
+    }
+
+    // The owner works above all companies; inside a company the owner
+    // has full admin rights (isAdmin above includes it).
+    function isOwner() {
+      return isSignedIn() && requesterExists()
+        && requesterData().role == 'owner';
+    }
+
+    function myCompany() {
+      return requesterData().get('companyId', null);
     }
 
     // Active-account gate for writes. Missing `status` on old documents
@@ -139,7 +122,8 @@ service cloud.firestore {
         || ('boundDeviceAt' in changed)
         // Item 5 site binding is an access control (which sites a punch
         // may use). Clearing it means "anywhere", so it is admin-only.
-        || ('assignedSiteIds' in changed);
+        || ('assignedSiteIds' in changed)
+        || ('companyId' in changed);
     }
 
     // Shape of the per-user site binding (Item 5). An empty list means
@@ -160,8 +144,10 @@ service cloud.firestore {
       return d.keys().hasOnly(
           ['name', 'email', 'phoneNumber', 'title', 'department',
            'role', 'status', 'employeeId', 'createdAt',
-           'isOnline', 'lastSeenAt', 'assignedSiteIds'])
+           'isOnline', 'lastSeenAt', 'assignedSiteIds', 'companyId'])
         && validAssignedSiteIds(d)
+        && d.get('companyId', null) is string
+        && d.get('companyId', '').size() > 0
         && d.get('name', null) is string
         && d.get('name', '').size() > 0
         && d.get('email', null) is string
@@ -218,6 +204,7 @@ service cloud.firestore {
         && newId is string && newId.size() > 0 && newId.size() < 256
         && after.get('role', null) == before.get('role', null)
         && after.get('department', null) == before.get('department', null)
+        && after.get('companyId', null) == before.get('companyId', null)
         && after.get('boundDeviceLabel', '') is string
         && after.get('boundDeviceAt', null) == request.time;
     }
@@ -320,357 +307,18 @@ service cloud.firestore {
         && after.get('respondedAt', null) == request.time;
     }
 
-    // ---------------- attendance clock guards ----------------
-    // The OS date/time setting is user-writable, so NOTHING the device says
-    // about time is trusted here. checkInTime/checkOutTime are written with
-    // FieldValue.serverTimestamp(), which Firestore resolves to request.time;
-    // a client that sends an explicit Timestamp instead must still sit within
-    // minutes of request.time. Either way the authoritative clock is ours.
-
-    function withinServerSkew(t) {
-      return (request.time - t) < duration.value(5, 'm')
-        && (t - request.time) < duration.value(2, 'm');
-    }
-
-    // `date` is the local day bucket (midnight of the claimed day). Requiring
-    // it to start at or before checkInTime and to be less than 24h earlier
-    // pins it to the day request.time falls in — no timezone maths needed, and
-    // a device clock shifted forward or back past midnight fails this check.
-    function attendanceDayOk() {
-      let day = request.resource.data.get('date', null);
-      let ci = request.resource.data.get('checkInTime', null);
-      return day is timestamp
-        && ci is timestamp
-        && day <= ci
-        && (ci - day) < duration.value(24, 'h');
-    }
-
-    function attendanceCreateOk() {
-      let d = request.resource.data;
-      return d.get('userId', null) is string
-        && d.get('date', null) is timestamp
-        // Server-stamped, and attendanceUpdateOk() never allows it to move.
-        && d.get('createdAt', null) == request.time
-        // A fresh check-in cannot already be checked out.
-        && d.get('checkOutTime', null) == null
-        && d.get('status', null) in ['present', 'late']
-        && d.get('checkInVerified', null) is bool
-        && withinServerSkew(d.get('checkInTime', null))
-        && attendanceDayOk();
-    }
-
-    // A check-out may touch ONLY the check-out fields. Everything that says
-    // WHEN and WHICH DAY (checkInTime, date, createdAt) is therefore frozen
-    // after the fact, the record cannot be re-checked-out, and the new answer
-    // must itself be server time at or after the (already trusted) check-in.
-    function attendanceUpdateOk() {
-      let before = resource.data;
-      let after = request.resource.data;
-      let changed = after.diff(before).affectedKeys();
-      return changed.hasOnly(
-          ['checkOutTime', 'checkOutLocation', 'checkOutPhotoUrl',
-           'checkOutSiteId', 'checkOutSiteName', 'checkOutVerified',
-           'checkOutClientBuild'])
-        && 'checkOutTime' in changed
-        && before.get('checkInTime', null) is timestamp
-        && before.get('checkOutTime', null) == null
-        && withinServerSkew(after.get('checkOutTime', null))
-        && after.get('checkOutTime', null)
-          >= before.get('checkInTime', null);
-    }
-
-    // ---------------- offline attendance (Phase 7 / P3) ----------------
-    // Delayed client-recorded events. A device timestamp is NEVER trusted
-    // wall-clock proof: it is accepted only inside a narrow window around
-    // request.time, pinned to the claimed day bucket, and only for the
-    // caller's own daily document. createdAt stays the server receipt
-    // time. Clients converge retries via read-first / read-back; the
-    // rules only ever permit genuine first-time transitions, never
-    // rewrites (an identical re-set matches no branch and is denied,
-    // which is the safe direction).
-
-    // Offline payload markers: origin tag plus a non-empty client event
-    // id for the check-in side.
-    function offlineOriginOk() {
-      let d = request.resource.data;
-      return d.get('origin', null) == 'offline'
-        && d.get('deviceCheckInEventId', null) is string
-        && d.get('deviceCheckInEventId', '').size() > 0
-        && d.get('deviceCheckInEventId', '').size() < 256;
-    }
-
-    // Delayed-event window: not older than 7 days, not more than 2
-    // minutes in the future (clock-skew tolerance, matching the online
-    // +2 minute bound). Both bounds are strict.
-    function withinOfflineWindow(t) {
-      return t is timestamp
-        && (request.time - t) < duration.value(7, 'd')
-        && (t - request.time) < duration.value(2, 'm');
-    }
-
-    // Day pin anchored to the DEVICE event time (not request.time): the
-    // stored day must be the local-midnight bucket of the claimed event.
-    function attendanceOfflineDayOk() {
-      let day = request.resource.data.get('date', null);
-      let ev = request.resource.data.get('deviceEventTime', null);
-      return day is timestamp
-        && ev is timestamp
-        && day <= ev
-        && (ev - day) < duration.value(24, 'h');
-    }
-
-    // Document id must be the caller's own daily id: "<uid>_<digits>".
-    // Firebase Auth UIDs are alphanumeric, so embedding the requester
-    // uid in the pattern is regex-safe.
-    function offlineDocIdOk(recordId) {
-      return recordId.matches(requesterUid() + '_[0-9]+');
-    }
-
-    // Offline check-in create: the daily document must be absent
-    // (create only fires then), carry no checkout, and pin every clock
-    // claim inside the offline window. checkInTime IS the explicit
-    // device claim (no serverTimestamp on event times: a retry must
-    // resend identical values, which is what makes retries idempotent
-    // at the data level).
-    function attendanceOfflineCreateOk(recordId) {
-      let d = request.resource.data;
-      return offlineDocIdOk(recordId)
-        && d.get('userId', null) == requesterUid()
-        && d.get('date', null) is timestamp
-        && d.get('createdAt', null) == request.time
-        && d.get('checkOutTime', null) == null
-        && d.get('deviceCheckOutEventId', null) == null
-        && d.get('status', null) in ['present', 'late']
-        && d.get('checkInVerified', null) is bool
-        && d.get('checkInTime', null) == d.get('deviceEventTime', null)
-        && withinOfflineWindow(d.get('deviceEventTime', null))
-        && attendanceOfflineDayOk()
-        && d.get('checkInLocation', null) is latlng
-        && d.get('checkInSiteId', null) is string
-        && d.get('checkInSiteName', null) is string
-        && offlineOriginOk();
-    }
-
-    // Offline check-out update: only the check-out fields may move, and
-    // only onto a record that has a trusted check-in and no checkout
-    // yet. The checkout time is the explicit device claim, validated
-    // against the window and against the already-trusted check-in.
-    // Frozen history (checkInTime, date, createdAt, event markers) can
-    // never move through this branch.
-    function attendanceOfflineUpdateOk(recordId) {
-      let before = resource.data;
-      let after = request.resource.data;
-      let changed = after.diff(before).affectedKeys();
-      return offlineDocIdOk(recordId)
-        && after.get('userId', null) == before.get('userId', null)
-        && changed.hasOnly(
-          ['checkOutTime', 'checkOutLocation', 'checkOutPhotoUrl',
-           'checkOutSiteId', 'checkOutSiteName', 'checkOutVerified',
-           'deviceCheckOutEventId', 'deviceCheckOutTime',
-           'checkOutClientBuild'])
-        && 'checkOutTime' in changed
-        && 'deviceCheckOutEventId' in changed
-        && before.get('checkInTime', null) is timestamp
-        && before.get('checkOutTime', null) == null
-        && before.get('deviceCheckOutEventId', null) == null
-        && after.get('checkOutTime', null)
-          == after.get('deviceCheckOutTime', null)
-        && withinOfflineWindow(after.get('deviceCheckOutTime', null))
-        && after.get('deviceCheckOutTime', null)
-          >= before.get('checkInTime', null)
-        && after.get('checkOutLocation', null) is latlng
-        && after.get('checkOutSiteId', null) is string
-        && after.get('checkOutSiteName', null) is string
-        && after.get('deviceCheckOutEventId', null) is string
-        && after.get('deviceCheckOutEventId', '').size() > 0
-        && after.get('deviceCheckOutEventId', '').size() < 256;
-    }
-
-    // ---------------- applying approved review requests (P7-Review.1) ----------------
-    // Completing the offline review loop: an ACTIVE ADMIN records the
-    // verdict AND applies approved evidence to the official daily record
-    // in ONE atomic client transaction. The Rules make that atomicity
-    // provable here, with no backend code:
-    //
-    // - `getAfter()` returns a document's state AS THE WHOLE TRANSACTION
-    //   WILL COMMIT IT. A decision written inside this very transaction is
-    //   therefore visible to the attendance-side guards, and an attendance
-    //   write is visible to the decision-side guard. Either write alone
-    //   fails; both writes together, and only both, commit.
-    // - `decidedAt == request.time` additionally pins the binding to THIS
-    //   transaction: an earlier decision's `decidedAt` can never equal a
-    //   later write's `request.time`, so an approved request can never be
-    //   REPLAYED to (re)write attendance a second time.
-    // - The payload must MIRROR the request's frozen evidence field by
-    //   field (owner, day bucket, device time, coordinates, site, photo),
-    //   so the deciding admin cannot inject data the employee never
-    //   submitted. Device/event times are copied verbatim: approval never
-    //   edits history, it only endorses it.
-    // - Accepted checkout state is still never overwritten and no record
-    //   is created beside an accepted check-in; those guards mirror
-    //   attendanceUpdateOk()/attendanceOfflineUpdateOk().
-    // - Two new audit keys per side (`checkInApprovedBy/At`,
-    //   `checkOutApprovedBy/At`) attribute the applied event to the
-    //   deciding admin. They are accepted ONLY on this branch: an
-    //   employee write carrying them is refused.
-    //
-    // NOTE (unchanged pre-existing posture, not weakened or widened here):
-    // attendanceCreateOk() has always allowed an active admin to create a
-    // server-skew "online-shaped" record with another userId, and admins
-    // could always update check-out fields in server-skew shape. Those
-    // legacy admin capabilities are outside this phase's scope.
-
-    // The request document as the WHOLE transaction will commit it.
-    // A missing request document is an evaluation error -> DENIED.
-    function reviewApplyReq(eventId) {
-      return getAfter(
-        /databases/$(database)/documents/attendance_review_requests/$(eventId),
-      ).data;
-    }
-
-    // Shell guard so a malformed id can never reach a getAfter() path.
-    function reviewApplyEventIdOk(ev) {
-      return ev is string
-        && ev.size() > 0
-        && ev.size() < 256;
-    }
-
-    // Exactly the offline check-in create payload plus the two approved
-    // audit keys: nothing more, nothing less.
-    function reviewApplyCheckInKeys() {
-      return ['userId', 'userName', 'department', 'date', 'checkInTime',
-        'checkOutTime', 'checkInLocation', 'checkOutLocation',
-        'checkInPhotoUrl', 'checkOutPhotoUrl', 'checkInSiteId',
-        'checkInSiteName', 'checkOutSiteId', 'checkOutSiteName', 'status',
-        'checkInVerified', 'checkOutVerified', 'createdAt', 'origin',
-        'deviceCheckInEventId', 'deviceEventTime', 'deviceCheckOutEventId',
-        'deviceCheckOutTime', 'checkInApprovedBy', 'checkInApprovedAt'];
-    }
-
-    // Binding of a check-in application to its approved request.
-    function reviewApplyCreateBindOk(ev, recordId) {
-      let r = reviewApplyReq(ev);
-      let d = request.resource.data;
-      return r.get('status', '') == 'approved'
-        && r.get('kind', '') == 'in'
-        && r.get('eventId', '') == ev
-        && r.get('serverDocId', '') == recordId
-        && r.get('decidedBy', '') == requesterUid()
-        && r.get('decidedAt', null) == request.time
-        && d.get('userId', null) == r.get('ownerUid', null)
-        && d.get('userName', null) == r.get('ownerName', null)
-        && d.get('department', null) == r.get('department', null)
-        && d.get('date', null) == r.get('dayBucket', null)
-        && d.get('checkInTime', null) == r.get('deviceEventTime', null)
-        && d.get('deviceEventTime', null) == r.get('deviceEventTime', null)
-        && d.get('deviceCheckInEventId', null) == r.get('eventId', null)
-        && d.get('checkInSiteId', null) == r.get('siteId', null)
-        && d.get('checkInSiteName', null) == r.get('siteName', null)
-        // NOTE: latlng has no component accessor in rules (CEL type
-        // limitation), so the exact coordinate mirror is bound by the
-        // siteId/siteName equality below plus the type check here; the
-        // planner copies the frozen numbers into the GeoPoint client-side.
-        && d.get('checkInLocation', null) is latlng
-        && d.get('checkInPhotoUrl', null) == r.get('photoUrl', null)
-        && d.get('checkInApprovedBy', null) == r.get('decidedBy', null)
-        && d.get('checkInApprovedAt', null) == request.time;
-    }
-
-    // Admin approval of a CHECK IN: create the daily record, but ONLY
-    // when the official record truly does not exist (create fires only
-    // then), no accepted check-in can be overwritten, and every written
-    // value mirrors the frozen evidence of the request being approved.
-    function reviewApplyCreateOk(recordId) {
-      let d = request.resource.data;
-      let ev = d.get('deviceCheckInEventId', null);
-      return reviewApplyEventIdOk(ev)
-        && offlineOriginOk()
-        && d.keys().hasOnly(reviewApplyCheckInKeys())
-        && d.get('userId', null) is string
-        && d.get('userName', null) is string
-        && d.get('department', null) is string
-        && d.get('date', null) is timestamp
-        && d.get('status', null) in ['present', 'late']
-        && d.get('checkInVerified', null) is bool
-        && d.get('checkInVerified', null) == false
-        && d.get('checkOutVerified', null) == false
-        && d.get('checkOutTime', null) == null
-        && d.get('checkOutLocation', null) == null
-        && d.get('checkOutPhotoUrl', null) == null
-        && d.get('checkOutSiteId', null) == null
-        && d.get('checkOutSiteName', null) == null
-        && d.get('deviceCheckOutEventId', null) == null
-        && d.get('deviceCheckOutTime', null) == null
-        && d.get('createdAt', null) == request.time
-        && attendanceOfflineDayOk()
-        && reviewApplyCreateBindOk(ev, recordId);
-    }
-
-    // Exactly the offline check-out update payload (checkout-only keys)
-    // plus the two approved audit keys.
-    function reviewApplyCheckOutKeys() {
-      return ['checkOutTime', 'checkOutLocation', 'checkOutPhotoUrl',
-        'checkOutSiteId', 'checkOutSiteName', 'checkOutVerified',
-        'deviceCheckOutEventId', 'deviceCheckOutTime',
-        'checkOutApprovedBy', 'checkOutApprovedAt'];
-    }
-
-    // Binding of a checkout application to its approved request.
-    function reviewApplyUpdateBindOk(ev, recordId) {
-      let r = reviewApplyReq(ev);
-      let after = request.resource.data;
-      return r.get('status', '') == 'approved'
-        && r.get('kind', '') == 'out'
-        && r.get('eventId', '') == ev
-        && r.get('serverDocId', '') == recordId
-        && r.get('decidedBy', '') == requesterUid()
-        && r.get('decidedAt', null) == request.time
-        && resource.data.get('userId', null) == r.get('ownerUid', null)
-        && after.get('checkOutTime', null) == r.get('deviceEventTime', null)
-        && after.get('deviceCheckOutTime', null)
-          == r.get('deviceEventTime', null)
-        && after.get('checkOutSiteId', null) == r.get('siteId', null)
-        && after.get('checkOutSiteName', null) == r.get('siteName', null)
-        // Same latlng accessor limitation as the create binding above.
-        && after.get('checkOutLocation', null) is latlng
-        && after.get('checkOutPhotoUrl', null) == r.get('photoUrl', null)
-        && after.get('checkOutApprovedBy', null) == r.get('decidedBy', null)
-        && after.get('checkOutApprovedAt', null) == request.time;
-    }
-
-    // Admin approval of a CHECK OUT: checkout keys only, onto a record
-    // that has a trusted check-in and NO checkout yet (an accepted
-    // checkout is never overwritten; a missing check-in is refused).
-    function reviewApplyUpdateOk(recordId) {
-      let after = request.resource.data;
-      let changed = after.diff(resource.data).affectedKeys();
-      let ev = after.get('deviceCheckOutEventId', null);
-      return reviewApplyEventIdOk(ev)
-        && changed.hasOnly(reviewApplyCheckOutKeys())
-        && 'checkOutTime' in changed
-        && 'deviceCheckOutEventId' in changed
-        && 'checkOutApprovedBy' in changed
-        && 'checkOutApprovedAt' in changed
-        && after.get('checkOutLocation', null) is latlng
-        && after.get('checkOutSiteId', null) is string
-        && after.get('checkOutSiteName', null) is string
-        && after.get('checkOutVerified', null) == false
-        && resource.data.get('checkOutTime', null) == null
-        && resource.data.get('deviceCheckOutEventId', null) == null
-        && resource.data.get('checkInTime', null) is timestamp
-        && after.get('checkOutTime', null) == after.get('deviceCheckOutTime', null)
-        && resource.data.get('checkInTime', null)
-          <= after.get('checkOutTime', null)
-        && reviewApplyUpdateBindOk(ev, recordId);
-    }
-
     // ---------------- users ----------------
-    // Reads intentionally stay authenticated-only in Phase 1: chat/tasks screens
-    // list the user directory today, and restricting them is out of scope.
+    // Reads are limited to the requester's company (owner: all).
     // Writes are strictly hardened (P0: privilege escalation prevention).
 
     match /users/{uid} {
-      allow read: if isSignedIn();
+      // Own profile, the owner, or someone from the same company. List
+      // queries must filter on companyId for this to be provable.
+      allow read: if isSignedIn()
+        && (requesterUid() == uid
+          || isOwner()
+          || (myCompany() != null
+            && resource.data.get('companyId', null) == myCompany()));
 
       // Admin-only creation. The old public self-registration branch was
       // removed with public signup: no legitimate client self-create path
@@ -678,14 +326,19 @@ service cloud.firestore {
       // rejected at the endpoint, not just hidden in UI.
       allow create: if isSignedIn()
         && isAdmin()
-        && validUserCreate();
+        && validUserCreate()
+        && (isOwner() || request.resource.data.companyId == myCompany());
 
       // Admins manage approved fields (see adminUserUpdateOk); first-device
       // binding keeps its narrow branch; everyone else may only touch
       // non-protected fields (presence). Managers get no user-management
       // branch at all.
       allow update: if isSignedIn()
-        && ((isAdmin() && adminUserUpdateOk())
+        && ((isAdmin() && adminUserUpdateOk()
+            && (isOwner()
+              || (myCompany() != null
+                && resource.data.get('companyId', null) == myCompany()
+                && resource.data.get('role', '') != 'owner')))
           || firstBindingAllowed(uid)
           || (requesterUid() == uid && !touchesProtectedUserFields()));
 
@@ -693,539 +346,922 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // ---------------- attendance_sites (Phase 1) ----------------
+    // ================= company data =================
+    // Everything below lives under companies/{companyId}. inCompany()
+    // gates every rule: members of this company, or the owner.
+    match /companies/{companyId} {
+      function inCompany() {
+        return isSignedIn() && requesterExists()
+          && (isOwner() || myCompany() == companyId);
+      }
 
-    match /attendance_sites/{siteId} {
-      // Admins read everything; everyone else reads active sites only.
-      allow read: if isSignedIn()
-        && (isAdmin() || resource.data.isActive == true);
+      function targetInCompany(uid) {
+        return get(/databases/$(database)/documents/users/$(uid))
+          .data.get('companyId', null) == companyId;
+      }
 
-      allow create: if isAdmin()
-        && validSiteData()
-        && request.resource.data.createdBy == requesterUid()
-        && request.resource.data.createdAt == request.time;
-
-      // Admin may edit fields and (de)activate, but never rewrite history
-      // (createdBy/createdAt are immutable) and never hard-delete (see below).
-      allow update: if isAdmin()
-        && validSiteData()
-        && request.resource.data.createdBy == resource.data.createdBy
-        && request.resource.data.createdAt == resource.data.createdAt;
-
-      // Hard delete is forbidden for everyone, including admins.
-      // Deactivation (isActive=false) is the only removal path.
+      // The company document: members read it, only the owner writes.
+      allow read: if isOwner() || (isSignedIn() && myCompany() == companyId);
+      allow create, update: if isOwner()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
       allow delete: if false;
-    }
 
-    // ---------------- attendance ----------------
-    // Owner + admin + same-department manager, enforced at rule level.
-    // Every write additionally goes through the clock guards above: no code
-    // path in the app writes attendance with an admin role, so the guards
-    // apply uniformly.
+      // ---------------- attendance clock guards ----------------
+      // The OS date/time setting is user-writable, so NOTHING the device says
+      // about time is trusted here. checkInTime/checkOutTime are written with
+      // FieldValue.serverTimestamp(), which Firestore resolves to request.time;
+      // a client that sends an explicit Timestamp instead must still sit within
+      // minutes of request.time. Either way the authoritative clock is ours.
 
-    match /attendance/{recordId} {
-      allow read: if isSignedIn()
-        && (isAdmin()
-          || resource.data.userId == requesterUid()
-          || (requesterExists()
-            && resource.data.department != ''
-            && resource.data.department == requesterDepartment()));
-
-      // DRAFT touch point 1/3 — non-admin creates require a bound device.
-      allow create: if isSignedIn()
-        && requesterIsActive()
-        && (isAdmin() || (requesterIsBound()
-          && request.resource.data.userId == requesterUid()
-          && clientBuildOk('checkInClientBuild')))
-        && (attendanceCreateOk()
-          || attendanceOfflineCreateOk(recordId)
-          || (isAdmin() && reviewApplyCreateOk(recordId)));
-
-      // Owners may only check themselves out; admins follow the same rule
-      // because attendanceUpdateOk() is what makes check-in/day immutable.
-      // Active accounts only: a disabled account's live session cannot
-      // write attendance anymore (reads are unaffected).
-      // DRAFT touch point 2/3 — non-admin owner updates require a bound device.
-      allow update: if isSignedIn()
-        && requesterIsActive()
-        && (isAdmin() || (requesterIsBound()
-          && resource.data.userId == requesterUid()
-          && clientBuildOk('checkOutClientBuild')))
-        && (attendanceUpdateOk()
-          || attendanceOfflineUpdateOk(recordId)
-          || (isAdmin() && reviewApplyUpdateOk(recordId)));
-
-      // Attendance is evidence: only a live, active administrator may
-      // destroy a record, and never through a revoked session.
-      allow delete: if isSignedIn()
-        && requesterIsActive()
-        && isAdmin();
-    }
-
-    // ---------------- location_requests (Phase 4) ----------------
-    // One live document per employee. No collection-wide reads anywhere
-    // (list is denied); every read is a per-document get, every write is
-    // tied to an explicit action. Authorization is enforced here, never
-    // by UI filtering.
-
-    match /location_requests/{userId} {
-      allow get: if isSignedIn()
-        && (isAdmin()
-          || requesterUid() == userId
-          || (isManager()
-            && targetUserDepartment(userId) != ''
-            && targetUserDepartment(userId) == requesterDepartment()));
-      allow list: if false;
-
-      allow create: if isSignedIn()
-        && canManageTarget(userId)
-        && validPendingWrite();
-
-      allow update: if isSignedIn()
-        && ((canManageTarget(userId)
-            && (validPendingWrite() || staffExpireOk()))
-          || employeeResponseOk(userId));
-
-      // Request history is intentionally never stored: no deletes needed,
-      // and none permitted.
-      allow delete: if false;
-    }
-
-    // ---------------- Admin review of offline events (P7-review) ----------------
-    //
-    // An offline `needs_review` event lives ONLY in the employee's local
-    // SQLite, so no admin could ever see it. `attendance_review_requests`
-    // publishes a frozen copy of that evidence, keyed by the IMMUTABLE
-    // local event id, so an admin can inspect it and record a verdict.
-    //
-    // Hard properties, all enforced HERE (a route hidden in a menu is not
-    // a control):
-    // - Only the OWNER may submit, only their own event, and only as a
-    //   NEW document. `create` never fires on an existing document, and an
-    //   employee may not `update`, so a retry can never rewrite evidence
-    //   and can never erase a decision.
-    // - Only an ACTIVE ADMIN may list, read someone else's request, or
-    //   decide. The owner may `get` their own document by a known event id
-    //   (to read the verdict back) but may not `list`.
-    // - A decision is made EXACTLY ONCE, only from 'pending', and may only
-    //   touch the decision fields: the submitted evidence is immutable.
-    // - The DECISION and the OFFICIAL ATTENDANCE WRITE travel together:
-    //   approving REQUIRES the matching attendance mutation in the same
-    //   transaction (P7-Review.1: `getAfter` on the daily record must show
-    //   the applied event, attributed to this very decision), and the
-    //   attendance side ACCEPTS an admin's write only for this request in
-    //   this transaction (see "applying approved review requests" above).
-    //   A rejection touches nothing but the decision fields: evidence is
-    //   preserved for audit, `attendance/` is never created or modified
-    //   from a rejection.
-    // - Nobody deletes.
-    match /attendance_review_requests/{eventId} {
-      // ALL permitted document keys: the 16 evidence fields below, the
-      // pinned status, and the server receipt. (CEL has no list `+`,
-      // so the union is written out explicitly.)
-      function reviewCreateKeys() {
-        return ['eventId', 'ownerUid', 'ownerName', 'department', 'kind',
-                'serverDocId', 'dayBucket', 'deviceEventTime', 'latitude',
-                'longitude', 'siteId', 'siteName', 'siteRadiusMeters',
-                'photoUrl', 'reviewReason', 'attempts', 'status',
-                'requestedAt'];
+      function withinServerSkew(t) {
+        return (request.time - t) < duration.value(5, 'm')
+          && (t - request.time) < duration.value(2, 'm');
       }
 
-      function reviewDecisionKeys() {
-        return ['status', 'decidedBy', 'decidedByName', 'decidedAt',
-                'decisionNote'];
+      // `date` is the local day bucket (midnight of the claimed day). Requiring
+      // it to start at or before checkInTime and to be less than 24h earlier
+      // pins it to the day request.time falls in — no timezone maths needed, and
+      // a device clock shifted forward or back past midnight fails this check.
+      function attendanceDayOk() {
+        let day = request.resource.data.get('date', null);
+        let ci = request.resource.data.get('checkInTime', null);
+        return day is timestamp
+          && ci is timestamp
+          && day <= ci
+          && (ci - day) < duration.value(24, 'h');
       }
 
-      // Structural + semantic contract of a submission. Uses only
-      // request.resource: `create` has no before-state by definition.
-      function reviewCreateOk() {
+      function attendanceCreateOk() {
         let d = request.resource.data;
-        return d.keys().hasOnly(reviewCreateKeys())
-          // The document id IS the immutable local event id, echoed back.
-          && d.get('eventId', '') == eventId
-          // Ownership is the caller's own uid: never claimed for others.
-          && d.get('ownerUid', '') == requesterUid()
-          && d.get('ownerName', '') is string
-          && d.get('ownerName', '').size() > 0
-          && d.get('department', '') is string
-          && d.get('department', '').size() > 0
-          && d.get('kind', '') in ['in', 'out']
-          && d.get('serverDocId', '') is string
-          && d.get('serverDocId', '').size() > 0
-          && d.get('latitude', 0) is number
-          && d.get('latitude', 0) >= -90 && d.get('latitude', 0) <= 90
-          && d.get('longitude', 0) is number
-          && d.get('longitude', 0) >= -180 && d.get('longitude', 0) <= 180
-          && d.get('siteId', '') is string
-          && d.get('siteId', '').size() > 0
-          && d.get('siteName', '') is string
-          && d.get('siteName', '').size() > 0
-          && d.get('siteRadiusMeters', 0) is number
-          && d.get('siteRadiusMeters', 0) > 0
-          && d.get('reviewReason', '') is string
-          && d.get('reviewReason', '').size() > 0
-          && d.get('attempts', 0) is number
-          && d.get('attempts', 0) >= 0
-          && (d.get('photoUrl', null) == null
-              || (d.get('photoUrl', null) is string
-                  && d.get('photoUrl', '').size() < 2048))
-          // Status is pinned to 'pending' and the receipt is server
-          // stamped: a client can claim neither.
-          && d.get('status', '') == 'pending'
-          && d.get('requestedAt', null) == request.time
-          && reviewDayOk()
-          && reviewEventTimeOk();
+        return d.get('userId', null) is string
+          && d.get('date', null) is timestamp
+          // Server-stamped, and attendanceUpdateOk() never allows it to move.
+          && d.get('createdAt', null) == request.time
+          // A fresh check-in cannot already be checked out.
+          && d.get('checkOutTime', null) == null
+          && d.get('status', null) in ['present', 'late']
+          && d.get('checkInVerified', null) is bool
+          && withinServerSkew(d.get('checkInTime', null))
+          && attendanceDayOk();
       }
 
-      // Day bucket must be the device-local midnight of the claimed
-      // event, mirroring attendanceOfflineDayOk().
-      function reviewDayOk() {
+      // A check-out may touch ONLY the check-out fields. Everything that says
+      // WHEN and WHICH DAY (checkInTime, date, createdAt) is therefore frozen
+      // after the fact, the record cannot be re-checked-out, and the new answer
+      // must itself be server time at or after the (already trusted) check-in.
+      function attendanceUpdateOk() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let changed = after.diff(before).affectedKeys();
+        return changed.hasOnly(
+            ['checkOutTime', 'checkOutLocation', 'checkOutPhotoUrl',
+             'checkOutSiteId', 'checkOutSiteName', 'checkOutVerified',
+             'checkOutClientBuild'])
+          && 'checkOutTime' in changed
+          && before.get('checkInTime', null) is timestamp
+          && before.get('checkOutTime', null) == null
+          && withinServerSkew(after.get('checkOutTime', null))
+          && after.get('checkOutTime', null)
+            >= before.get('checkInTime', null);
+      }
+
+      // ---------------- offline attendance (Phase 7 / P3) ----------------
+      // Delayed client-recorded events. A device timestamp is NEVER trusted
+      // wall-clock proof: it is accepted only inside a narrow window around
+      // request.time, pinned to the claimed day bucket, and only for the
+      // caller's own daily document. createdAt stays the server receipt
+      // time. Clients converge retries via read-first / read-back; the
+      // rules only ever permit genuine first-time transitions, never
+      // rewrites (an identical re-set matches no branch and is denied,
+      // which is the safe direction).
+
+      // Offline payload markers: origin tag plus a non-empty client event
+      // id for the check-in side.
+      function offlineOriginOk() {
         let d = request.resource.data;
-        let day = d.get('dayBucket', null);
-        let ev = d.get('deviceEventTime', null);
+        return d.get('origin', null) == 'offline'
+          && d.get('deviceCheckInEventId', null) is string
+          && d.get('deviceCheckInEventId', '').size() > 0
+          && d.get('deviceCheckInEventId', '').size() < 256;
+      }
+
+      // Delayed-event window: not older than 7 days, not more than 2
+      // minutes in the future (clock-skew tolerance, matching the online
+      // +2 minute bound). Both bounds are strict.
+      function withinOfflineWindow(t) {
+        return t is timestamp
+          && (request.time - t) < duration.value(7, 'd')
+          && (t - request.time) < duration.value(2, 'm');
+      }
+
+      // Day pin anchored to the DEVICE event time (not request.time): the
+      // stored day must be the local-midnight bucket of the claimed event.
+      function attendanceOfflineDayOk() {
+        let day = request.resource.data.get('date', null);
+        let ev = request.resource.data.get('deviceEventTime', null);
         return day is timestamp
           && ev is timestamp
           && day <= ev
           && (ev - day) < duration.value(24, 'h');
       }
 
-      // A request must describe a real, recent event: at most ~9 days old
-      // (the 7-day offline validity plus submission delay) and never in
-      // the future beyond the tolerated clock skew.
-      function reviewEventTimeOk() {
-        let ev = request.resource.data.get('deviceEventTime', null);
-        return ev is timestamp
-          && (request.time - ev) < duration.value(216, 'h')
-          && (ev - request.time) < duration.value(5, 'm');
+      // Document id must be the caller's own daily id: "<uid>_<digits>".
+      // Firebase Auth UIDs are alphanumeric, so embedding the requester
+      // uid in the pattern is regex-safe.
+      function offlineDocIdOk(recordId) {
+        return recordId.matches(requesterUid() + '_[0-9]+');
       }
 
-      // Exactly-once decision: from 'pending' only, decision fields only,
-      // stamped by the server, attributed to the deciding admin. For an
-      // APPROVAL, the matching official-attendance mutation must be part
-      // of the SAME transaction (P7-Review.1): getAfter() on the daily
-      // record must show the applied event already attributed to this
-      // decision. Rejections are decision-only by design.
-      function reviewDecisionOk() {
+      // Offline check-in create: the daily document must be absent
+      // (create only fires then), carry no checkout, and pin every clock
+      // claim inside the offline window. checkInTime IS the explicit
+      // device claim (no serverTimestamp on event times: a retry must
+      // resend identical values, which is what makes retries idempotent
+      // at the data level).
+      function attendanceOfflineCreateOk(recordId) {
+        let d = request.resource.data;
+        return offlineDocIdOk(recordId)
+          && d.get('userId', null) == requesterUid()
+          && d.get('date', null) is timestamp
+          && d.get('createdAt', null) == request.time
+          && d.get('checkOutTime', null) == null
+          && d.get('deviceCheckOutEventId', null) == null
+          && d.get('status', null) in ['present', 'late']
+          && d.get('checkInVerified', null) is bool
+          && d.get('checkInTime', null) == d.get('deviceEventTime', null)
+          && withinOfflineWindow(d.get('deviceEventTime', null))
+          && attendanceOfflineDayOk()
+          && d.get('checkInLocation', null) is latlng
+          && d.get('checkInSiteId', null) is string
+          && d.get('checkInSiteName', null) is string
+          && offlineOriginOk();
+      }
+
+      // Offline check-out update: only the check-out fields may move, and
+      // only onto a record that has a trusted check-in and no checkout
+      // yet. The checkout time is the explicit device claim, validated
+      // against the window and against the already-trusted check-in.
+      // Frozen history (checkInTime, date, createdAt, event markers) can
+      // never move through this branch.
+      function attendanceOfflineUpdateOk(recordId) {
         let before = resource.data;
         let after = request.resource.data;
         let changed = after.diff(before).affectedKeys();
-        return before.get('status', null) == 'pending'
-          && after.get('status', null) in ['approved', 'rejected']
-          && changed.hasOnly(reviewDecisionKeys())
-          && after.get('decidedBy', '') == requesterUid()
-          && after.get('decidedAt', null) == request.time
-          && after.get('decidedByName', '') is string
-          && after.get('decisionNote', '') is string
-          && after.get('decisionNote', '').size() <= 200
-          && reviewDecisionAttendanceOk(after);
+        return offlineDocIdOk(recordId)
+          && after.get('userId', null) == before.get('userId', null)
+          && changed.hasOnly(
+            ['checkOutTime', 'checkOutLocation', 'checkOutPhotoUrl',
+             'checkOutSiteId', 'checkOutSiteName', 'checkOutVerified',
+             'deviceCheckOutEventId', 'deviceCheckOutTime',
+             'checkOutClientBuild'])
+          && 'checkOutTime' in changed
+          && 'deviceCheckOutEventId' in changed
+          && before.get('checkInTime', null) is timestamp
+          && before.get('checkOutTime', null) == null
+          && before.get('deviceCheckOutEventId', null) == null
+          && after.get('checkOutTime', null)
+            == after.get('deviceCheckOutTime', null)
+          && withinOfflineWindow(after.get('deviceCheckOutTime', null))
+          && after.get('deviceCheckOutTime', null)
+            >= before.get('checkInTime', null)
+          && after.get('checkOutLocation', null) is latlng
+          && after.get('checkOutSiteId', null) is string
+          && after.get('checkOutSiteName', null) is string
+          && after.get('deviceCheckOutEventId', null) is string
+          && after.get('deviceCheckOutEventId', '').size() > 0
+          && after.get('deviceCheckOutEventId', '').size() < 256;
       }
 
-      function reviewDecisionAttendanceOk(after) {
-        return after.get('status', null) == 'rejected'
-          || reviewApprovedAttendanceOk(after);
-      }
+      // ---------------- applying approved review requests (P7-Review.1) ----------------
+      // Completing the offline review loop: an ACTIVE ADMIN records the
+      // verdict AND applies approved evidence to the official daily record
+      // in ONE atomic client transaction. The Rules make that atomicity
+      // provable here, with no backend code:
+      //
+      // - `getAfter()` returns a document's state AS THE WHOLE TRANSACTION
+      //   WILL COMMIT IT. A decision written inside this very transaction is
+      //   therefore visible to the attendance-side guards, and an attendance
+      //   write is visible to the decision-side guard. Either write alone
+      //   fails; both writes together, and only both, commit.
+      // - `decidedAt == request.time` additionally pins the binding to THIS
+      //   transaction: an earlier decision's `decidedAt` can never equal a
+      //   later write's `request.time`, so an approved request can never be
+      //   REPLAYED to (re)write attendance a second time.
+      // - The payload must MIRROR the request's frozen evidence field by
+      //   field (owner, day bucket, device time, coordinates, site, photo),
+      //   so the deciding admin cannot inject data the employee never
+      //   submitted. Device/event times are copied verbatim: approval never
+      //   edits history, it only endorses it.
+      // - Accepted checkout state is still never overwritten and no record
+      //   is created beside an accepted check-in; those guards mirror
+      //   attendanceUpdateOk()/attendanceOfflineUpdateOk().
+      // - Two new audit keys per side (`checkInApprovedBy/At`,
+      //   `checkOutApprovedBy/At`) attribute the applied event to the
+      //   deciding admin. They are accepted ONLY on this branch: an
+      //   employee write carrying them is refused.
+      //
+      // NOTE (unchanged pre-existing posture, not weakened or widened here):
+      // attendanceCreateOk() has always allowed an active admin to create a
+      // server-skew "online-shaped" record with another userId, and admins
+      // could always update check-out fields in server-skew shape. Those
+      // legacy admin capabilities are outside this phase's scope.
 
-      // The daily record keyed by the request's own frozen server doc id
-      // MUST already carry the applied event, attributed to this very
-      // decision write. A missing daily record is an evaluation error ->
-      // DENIED (an approval can never commit without the application).
-      function reviewApprovedAttendanceOk(after) {
-        let ev = after.get('eventId', null);
-        let docId = after.get('serverDocId', null);
-        return reviewApplyEventIdOk(ev)
-          && docId is string
-          && docId.size() > 0
-          && reviewApprovedAttendanceBindOk(docId, ev, after);
-      }
-
-      function reviewApprovedAttendanceBindOk(docId, ev, after) {
-        let att = getAfter(
-          /databases/$(database)/documents/attendance/$(docId),
+      // The request document as the WHOLE transaction will commit it.
+      // A missing request document is an evaluation error -> DENIED.
+      function reviewApplyReq(eventId) {
+        return getAfter(
+          /databases/$(database)/documents/companies/$(companyId)/attendance_review_requests/$(eventId),
         ).data;
-        return after.get('kind', null) == 'in'
-          ? att.get('deviceCheckInEventId', null) == ev
-            && att.get('checkInApprovedBy', null)
-              == after.get('decidedBy', null)
-            && att.get('checkInApprovedAt', null) == request.time
-            && att.get('userId', null) == after.get('ownerUid', null)
-            && att.get('date', null) == after.get('dayBucket', null)
-            && att.get('checkInTime', null)
-              == after.get('deviceEventTime', null)
-          : att.get('deviceCheckOutEventId', null) == ev
-            && att.get('checkOutApprovedBy', null)
-              == after.get('decidedBy', null)
-            && att.get('checkOutApprovedAt', null) == request.time
-            && att.get('checkOutTime', null)
-              == after.get('deviceEventTime', null);
       }
 
-      // The owner may read their own request by a KNOWN event id (to pull
-      // the verdict). They may not `list`: enumeration would expose other
-      // people's rows, and the client already owns its own event ids.
-      allow get: if isAdmin() || resource.data.ownerUid == requesterUid();
-
-      // Listing the review queue is an admin capability, full stop.
-      allow list: if isAdmin();
-
-      // Create-only submission of the caller's own event.
-      // DRAFT touch point 3/3 — submissions require a bound device
-      // (admins keep the exempt path; submissions are owner-only anyway).
-      allow create: if isSignedIn()
-        && requesterIsActive()
-        && (isAdmin() || requesterIsBound())
-        && reviewCreateOk();
-
-      allow update: if isAdmin() && reviewDecisionOk();
-
-      allow delete: if false;
-    }
-
-    // ---------------- Existing features (unchanged posture, Phase 1) ----------------
-    // These collections keep their current authenticated behavior. They are NOT
-    // hardened here on purpose: hardening them is out of Phase 1 scope, and
-    // silent restriction could break the existing app. Each is marked for later.
-    // TODO(security-later): per-owner/department rules for tasks.
-    // TODO(security-later): per-reporter/department rules for tickets.
-    // TODO(security-later): author-only write rules for posts/comments.
-    // TODO(security-later): member-only rules for channels/messages/typing.
-
-    match /tasks/{docId} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /tickets/{docId} {
-      allow read, write: if isSignedIn();
-    }
-
-    // system/app_version drives the mandatory-update floor (client gate +
-    // clientBuildOk above), so only admins may write it: otherwise any
-    // employee could lock everyone out, switch the floor off, or point
-    // updateUrl at a foreign APK. Other system docs (ticketCounter, written
-    // by every ticket creator in a transaction) keep their behavior.
-    // A separate `match /system/app_version` would NOT work: overlapping
-    // matches are OR-ed, so the wildcard would still grant the write.
-    match /system/{docId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn()
-        && (docId != 'app_version' || isAdmin());
-    }
-
-    match /posts/{docId} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /posts/{postId}/comments/{commentId} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /channels/{docId} {
-      allow read, write: if isSignedIn();
-    }
-
-    match /channels/{channelId}/{subcollection}/{docId} {
-      allow read, write: if isSignedIn();
-    }
-
-    // ---------------- overtime_sessions (Step 2) ----------------
-    // Employee starts/ends their own session (server-stamped). Admins and
-    // same-department managers review (approve/reject) pending sessions.
-    // Non-admin owner writes require a bound device (consistent with
-    // attendance). Hardened 2026-11-30 (Item 6): the owner can no longer
-    // change status freely (self-approval), and no reviewer may decide
-    // their own session.
-    match /overtime_sessions/{docId} {
-      // Read is permissive for signed-in users (matches tasks/tickets trust
-      // model). Firestore list-query safety requires the rule to allow every
-      // document the query could return; the OR-with-isAdmin form blocks
-      // unfiltered admin queries. UI gates visibility by role instead.
-      allow read: if isSignedIn();
-
-      // ---- Workflow (Item 6): in_progress -> pending -> approved|rejected.
-      // Each step is a separate, narrow branch; nothing else can move.
-
-      // Fields OvertimeSession.toFirestore() writes on start.
-      function overtimeCreateKeys() {
-        return ['userId', 'userName', 'department', 'date', 'startTime',
-                'endTime', 'hours', 'reason', 'status', 'startLocation',
-                'startSiteName', 'endLocation', 'endSiteName', 'reviewedBy',
-                'reviewedAt', 'reviewNote', 'createdAt'];
+      // Shell guard so a malformed id can never reach a getAfter() path.
+      function reviewApplyEventIdOk(ev) {
+        return ev is string
+          && ev.size() > 0
+          && ev.size() < 256;
       }
 
-      // Start: always a fresh in_progress session, server-stamped, with no
-      // end or review data riding along. `department` must be the
-      // requester's real department because it decides which manager may
-      // review (a forged department would route approval elsewhere).
-      function overtimeCreateOk() {
+      // Exactly the offline check-in create payload plus the two approved
+      // audit keys: nothing more, nothing less.
+      function reviewApplyCheckInKeys() {
+        return ['userId', 'userName', 'department', 'date', 'checkInTime',
+          'checkOutTime', 'checkInLocation', 'checkOutLocation',
+          'checkInPhotoUrl', 'checkOutPhotoUrl', 'checkInSiteId',
+          'checkInSiteName', 'checkOutSiteId', 'checkOutSiteName', 'status',
+          'checkInVerified', 'checkOutVerified', 'createdAt', 'origin',
+          'deviceCheckInEventId', 'deviceEventTime', 'deviceCheckOutEventId',
+          'deviceCheckOutTime', 'checkInApprovedBy', 'checkInApprovedAt'];
+      }
+
+      // Binding of a check-in application to its approved request.
+      function reviewApplyCreateBindOk(ev, recordId) {
+        let r = reviewApplyReq(ev);
         let d = request.resource.data;
-        return d.keys().hasOnly(overtimeCreateKeys())
-          && d.userId == requesterUid()
-          && d.get('department', null) == requesterDepartment()
+        return r.get('status', '') == 'approved'
+          && r.get('kind', '') == 'in'
+          && r.get('eventId', '') == ev
+          && r.get('serverDocId', '') == recordId
+          && r.get('decidedBy', '') == requesterUid()
+          && r.get('decidedAt', null) == request.time
+          && d.get('userId', null) == r.get('ownerUid', null)
+          && d.get('userName', null) == r.get('ownerName', null)
+          && d.get('department', null) == r.get('department', null)
+          && d.get('date', null) == r.get('dayBucket', null)
+          && d.get('checkInTime', null) == r.get('deviceEventTime', null)
+          && d.get('deviceEventTime', null) == r.get('deviceEventTime', null)
+          && d.get('deviceCheckInEventId', null) == r.get('eventId', null)
+          && d.get('checkInSiteId', null) == r.get('siteId', null)
+          && d.get('checkInSiteName', null) == r.get('siteName', null)
+          // NOTE: latlng has no component accessor in rules (CEL type
+          // limitation), so the exact coordinate mirror is bound by the
+          // siteId/siteName equality below plus the type check here; the
+          // planner copies the frozen numbers into the GeoPoint client-side.
+          && d.get('checkInLocation', null) is latlng
+          && d.get('checkInPhotoUrl', null) == r.get('photoUrl', null)
+          && d.get('checkInApprovedBy', null) == r.get('decidedBy', null)
+          && d.get('checkInApprovedAt', null) == request.time;
+      }
+
+      // Admin approval of a CHECK IN: create the daily record, but ONLY
+      // when the official record truly does not exist (create fires only
+      // then), no accepted check-in can be overwritten, and every written
+      // value mirrors the frozen evidence of the request being approved.
+      function reviewApplyCreateOk(recordId) {
+        let d = request.resource.data;
+        let ev = d.get('deviceCheckInEventId', null);
+        return reviewApplyEventIdOk(ev)
+          && offlineOriginOk()
+          && d.keys().hasOnly(reviewApplyCheckInKeys())
+          && d.get('userId', null) is string
           && d.get('userName', null) is string
-          && d.get('userName', '').size() <= 200
-          && d.get('reason', null) is string
-          && d.get('reason', '').size() <= 1000
+          && d.get('department', null) is string
           && d.get('date', null) is timestamp
-          && d.status == 'in_progress'
-          && d.get('hours', 0) == 0
-          && d.get('startTime', null) == request.time
+          && d.get('status', null) in ['present', 'late']
+          && d.get('checkInVerified', null) is bool
+          && d.get('checkInVerified', null) == false
+          && d.get('checkOutVerified', null) == false
+          && d.get('checkOutTime', null) == null
+          && d.get('checkOutLocation', null) == null
+          && d.get('checkOutPhotoUrl', null) == null
+          && d.get('checkOutSiteId', null) == null
+          && d.get('checkOutSiteName', null) == null
+          && d.get('deviceCheckOutEventId', null) == null
+          && d.get('deviceCheckOutTime', null) == null
           && d.get('createdAt', null) == request.time
-          && d.get('endTime', null) == null
-          && d.get('reviewedBy', null) == null
-          && d.get('reviewedAt', null) == null
-          && d.get('reviewNote', null) == null
-          && (d.get('startLocation', null) == null
-            || d.startLocation is latlng)
-          && (d.get('startSiteName', null) == null
-            || (d.startSiteName is string && d.startSiteName.size() <= 200));
+          && attendanceOfflineDayOk()
+          && reviewApplyCreateBindOk(ev, recordId);
       }
 
-      // End (owner only): in_progress -> pending, end fields only.
-      // endTime is server time and hours cannot exceed the real elapsed
-      // time since the server-stamped start (+15 min slack for the
-      // device-computed value). Status can never jump to approved here.
-      function overtimeOwnerEndOk() {
-        let before = resource.data;
-        let after = request.resource.data;
-        return before.userId == requesterUid()
-          && before.status == 'in_progress'
-          && after.status == 'pending'
-          && after.diff(before).affectedKeys().hasOnly(
-            ['endTime', 'hours', 'status', 'endLocation', 'endSiteName'])
-          && after.get('endTime', null) == request.time
-          && before.get('startTime', null) is timestamp
-          && after.get('hours', null) is number
-          && after.hours >= 0
-          && after.hours <= (request.time - before.startTime).seconds() / 3600.0 + 0.25
-          && (after.get('endLocation', null) == null
-            || after.endLocation is latlng)
-          && (after.get('endSiteName', null) == null
-            || (after.endSiteName is string && after.endSiteName.size() <= 200));
+      // Exactly the offline check-out update payload (checkout-only keys)
+      // plus the two approved audit keys.
+      function reviewApplyCheckOutKeys() {
+        return ['checkOutTime', 'checkOutLocation', 'checkOutPhotoUrl',
+          'checkOutSiteId', 'checkOutSiteName', 'checkOutVerified',
+          'deviceCheckOutEventId', 'deviceCheckOutTime',
+          'checkOutApprovedBy', 'checkOutApprovedAt'];
       }
 
-      // Review (admin, or manager of the same department): pending ->
-      // approved|rejected exactly once, decision fields only, attributed to
-      // the reviewer at server time. Managers may not decide their own
-      // request; admins may (owner decision 2026-11-30).
-      function overtimeReviewOk() {
-        let before = resource.data;
+      // Binding of a checkout application to its approved request.
+      function reviewApplyUpdateBindOk(ev, recordId) {
+        let r = reviewApplyReq(ev);
         let after = request.resource.data;
-        return (isAdmin()
+        return r.get('status', '') == 'approved'
+          && r.get('kind', '') == 'out'
+          && r.get('eventId', '') == ev
+          && r.get('serverDocId', '') == recordId
+          && r.get('decidedBy', '') == requesterUid()
+          && r.get('decidedAt', null) == request.time
+          && resource.data.get('userId', null) == r.get('ownerUid', null)
+          && after.get('checkOutTime', null) == r.get('deviceEventTime', null)
+          && after.get('deviceCheckOutTime', null)
+            == r.get('deviceEventTime', null)
+          && after.get('checkOutSiteId', null) == r.get('siteId', null)
+          && after.get('checkOutSiteName', null) == r.get('siteName', null)
+          // Same latlng accessor limitation as the create binding above.
+          && after.get('checkOutLocation', null) is latlng
+          && after.get('checkOutPhotoUrl', null) == r.get('photoUrl', null)
+          && after.get('checkOutApprovedBy', null) == r.get('decidedBy', null)
+          && after.get('checkOutApprovedAt', null) == request.time;
+      }
+
+      // Admin approval of a CHECK OUT: checkout keys only, onto a record
+      // that has a trusted check-in and NO checkout yet (an accepted
+      // checkout is never overwritten; a missing check-in is refused).
+      function reviewApplyUpdateOk(recordId) {
+        let after = request.resource.data;
+        let changed = after.diff(resource.data).affectedKeys();
+        let ev = after.get('deviceCheckOutEventId', null);
+        return reviewApplyEventIdOk(ev)
+          && changed.hasOnly(reviewApplyCheckOutKeys())
+          && 'checkOutTime' in changed
+          && 'deviceCheckOutEventId' in changed
+          && 'checkOutApprovedBy' in changed
+          && 'checkOutApprovedAt' in changed
+          && after.get('checkOutLocation', null) is latlng
+          && after.get('checkOutSiteId', null) is string
+          && after.get('checkOutSiteName', null) is string
+          && after.get('checkOutVerified', null) == false
+          && resource.data.get('checkOutTime', null) == null
+          && resource.data.get('deviceCheckOutEventId', null) == null
+          && resource.data.get('checkInTime', null) is timestamp
+          && after.get('checkOutTime', null) == after.get('deviceCheckOutTime', null)
+          && resource.data.get('checkInTime', null)
+            <= after.get('checkOutTime', null)
+          && reviewApplyUpdateBindOk(ev, recordId);
+      }
+
+      // ---------------- attendance_sites (Phase 1) ----------------
+
+      match /attendance_sites/{siteId} {
+        // Admins read everything; everyone else reads active sites only.
+        allow read: if inCompany()
+          && (isSignedIn()
+          && (isAdmin() || resource.data.isActive == true));
+
+        allow create: if inCompany()
+          && (isAdmin()
+          && validSiteData()
+          && request.resource.data.createdBy == requesterUid()
+          && request.resource.data.createdAt == request.time);
+
+        // Admin may edit fields and (de)activate, but never rewrite history
+        // (createdBy/createdAt are immutable) and never hard-delete (see below).
+        allow update: if inCompany()
+          && (isAdmin()
+          && validSiteData()
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.createdAt == resource.data.createdAt);
+
+        // Hard delete is forbidden for everyone, including admins.
+        // Deactivation (isActive=false) is the only removal path.
+        allow delete: if false;
+      }
+
+      // ---------------- attendance ----------------
+      // Owner + admin + same-department manager, enforced at rule level.
+      // Every write additionally goes through the clock guards above: no code
+      // path in the app writes attendance with an admin role, so the guards
+      // apply uniformly.
+
+      match /attendance/{recordId} {
+        allow read: if inCompany()
+          && (isSignedIn()
+          && (isAdmin()
+            || resource.data.userId == requesterUid()
+            || (requesterExists()
+              && resource.data.department != ''
+              && resource.data.department == requesterDepartment())));
+
+        // DRAFT touch point 1/3 — non-admin creates require a bound device.
+        allow create: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && (isAdmin() || (requesterIsBound()
+            && request.resource.data.userId == requesterUid()
+            && clientBuildOk('checkInClientBuild')))
+          && (attendanceCreateOk()
+            || attendanceOfflineCreateOk(recordId)
+            || (isAdmin() && reviewApplyCreateOk(recordId))));
+
+        // Owners may only check themselves out; admins follow the same rule
+        // because attendanceUpdateOk() is what makes check-in/day immutable.
+        // Active accounts only: a disabled account's live session cannot
+        // write attendance anymore (reads are unaffected).
+        // DRAFT touch point 2/3 — non-admin owner updates require a bound device.
+        allow update: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && (isAdmin() || (requesterIsBound()
+            && resource.data.userId == requesterUid()
+            && clientBuildOk('checkOutClientBuild')))
+          && (attendanceUpdateOk()
+            || attendanceOfflineUpdateOk(recordId)
+            || (isAdmin() && reviewApplyUpdateOk(recordId))));
+
+        // Attendance is evidence: only a live, active administrator may
+        // destroy a record, and never through a revoked session.
+        allow delete: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && isAdmin());
+      }
+
+      // ---------------- location_requests (Phase 4) ----------------
+      // One live document per employee. No collection-wide reads anywhere
+      // (list is denied); every read is a per-document get, every write is
+      // tied to an explicit action. Authorization is enforced here, never
+      // by UI filtering.
+
+      match /location_requests/{userId} {
+        allow get: if inCompany()
+          && (isSignedIn()
+          && (isAdmin()
+            || requesterUid() == userId
+            || (isManager()
+              && targetUserDepartment(userId) != ''
+              && targetUserDepartment(userId) == requesterDepartment())));
+        allow list: if false;
+
+        allow create: if inCompany()
+          && (isSignedIn()
+          && (targetInCompany(userId) && canManageTarget(userId))
+          && validPendingWrite());
+
+        allow update: if inCompany()
+          && (isSignedIn()
+          && (((targetInCompany(userId) && canManageTarget(userId))
+              && (validPendingWrite() || staffExpireOk()))
+            || employeeResponseOk(userId)));
+
+        // Request history is intentionally never stored: no deletes needed,
+        // and none permitted.
+        allow delete: if false;
+      }
+
+      // ---------------- Admin review of offline events (P7-review) ----------------
+      //
+      // An offline `needs_review` event lives ONLY in the employee's local
+      // SQLite, so no admin could ever see it. `attendance_review_requests`
+      // publishes a frozen copy of that evidence, keyed by the IMMUTABLE
+      // local event id, so an admin can inspect it and record a verdict.
+      //
+      // Hard properties, all enforced HERE (a route hidden in a menu is not
+      // a control):
+      // - Only the OWNER may submit, only their own event, and only as a
+      //   NEW document. `create` never fires on an existing document, and an
+      //   employee may not `update`, so a retry can never rewrite evidence
+      //   and can never erase a decision.
+      // - Only an ACTIVE ADMIN may list, read someone else's request, or
+      //   decide. The owner may `get` their own document by a known event id
+      //   (to read the verdict back) but may not `list`.
+      // - A decision is made EXACTLY ONCE, only from 'pending', and may only
+      //   touch the decision fields: the submitted evidence is immutable.
+      // - The DECISION and the OFFICIAL ATTENDANCE WRITE travel together:
+      //   approving REQUIRES the matching attendance mutation in the same
+      //   transaction (P7-Review.1: `getAfter` on the daily record must show
+      //   the applied event, attributed to this very decision), and the
+      //   attendance side ACCEPTS an admin's write only for this request in
+      //   this transaction (see "applying approved review requests" above).
+      //   A rejection touches nothing but the decision fields: evidence is
+      //   preserved for audit, `attendance/` is never created or modified
+      //   from a rejection.
+      // - Nobody deletes.
+      match /attendance_review_requests/{eventId} {
+        // ALL permitted document keys: the 16 evidence fields below, the
+        // pinned status, and the server receipt. (CEL has no list `+`,
+        // so the union is written out explicitly.)
+        function reviewCreateKeys() {
+          return ['eventId', 'ownerUid', 'ownerName', 'department', 'kind',
+                  'serverDocId', 'dayBucket', 'deviceEventTime', 'latitude',
+                  'longitude', 'siteId', 'siteName', 'siteRadiusMeters',
+                  'photoUrl', 'reviewReason', 'attempts', 'status',
+                  'requestedAt'];
+        }
+
+        function reviewDecisionKeys() {
+          return ['status', 'decidedBy', 'decidedByName', 'decidedAt',
+                  'decisionNote'];
+        }
+
+        // Structural + semantic contract of a submission. Uses only
+        // request.resource: `create` has no before-state by definition.
+        function reviewCreateOk() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(reviewCreateKeys())
+            // The document id IS the immutable local event id, echoed back.
+            && d.get('eventId', '') == eventId
+            // Ownership is the caller's own uid: never claimed for others.
+            && d.get('ownerUid', '') == requesterUid()
+            && d.get('ownerName', '') is string
+            && d.get('ownerName', '').size() > 0
+            && d.get('department', '') is string
+            && d.get('department', '').size() > 0
+            && d.get('kind', '') in ['in', 'out']
+            && d.get('serverDocId', '') is string
+            && d.get('serverDocId', '').size() > 0
+            && d.get('latitude', 0) is number
+            && d.get('latitude', 0) >= -90 && d.get('latitude', 0) <= 90
+            && d.get('longitude', 0) is number
+            && d.get('longitude', 0) >= -180 && d.get('longitude', 0) <= 180
+            && d.get('siteId', '') is string
+            && d.get('siteId', '').size() > 0
+            && d.get('siteName', '') is string
+            && d.get('siteName', '').size() > 0
+            && d.get('siteRadiusMeters', 0) is number
+            && d.get('siteRadiusMeters', 0) > 0
+            && d.get('reviewReason', '') is string
+            && d.get('reviewReason', '').size() > 0
+            && d.get('attempts', 0) is number
+            && d.get('attempts', 0) >= 0
+            && (d.get('photoUrl', null) == null
+                || (d.get('photoUrl', null) is string
+                    && d.get('photoUrl', '').size() < 2048))
+            // Status is pinned to 'pending' and the receipt is server
+            // stamped: a client can claim neither.
+            && d.get('status', '') == 'pending'
+            && d.get('requestedAt', null) == request.time
+            && reviewDayOk()
+            && reviewEventTimeOk();
+        }
+
+        // Day bucket must be the device-local midnight of the claimed
+        // event, mirroring attendanceOfflineDayOk().
+        function reviewDayOk() {
+          let d = request.resource.data;
+          let day = d.get('dayBucket', null);
+          let ev = d.get('deviceEventTime', null);
+          return day is timestamp
+            && ev is timestamp
+            && day <= ev
+            && (ev - day) < duration.value(24, 'h');
+        }
+
+        // A request must describe a real, recent event: at most ~9 days old
+        // (the 7-day offline validity plus submission delay) and never in
+        // the future beyond the tolerated clock skew.
+        function reviewEventTimeOk() {
+          let ev = request.resource.data.get('deviceEventTime', null);
+          return ev is timestamp
+            && (request.time - ev) < duration.value(216, 'h')
+            && (ev - request.time) < duration.value(5, 'm');
+        }
+
+        // Exactly-once decision: from 'pending' only, decision fields only,
+        // stamped by the server, attributed to the deciding admin. For an
+        // APPROVAL, the matching official-attendance mutation must be part
+        // of the SAME transaction (P7-Review.1): getAfter() on the daily
+        // record must show the applied event already attributed to this
+        // decision. Rejections are decision-only by design.
+        function reviewDecisionOk() {
+          let before = resource.data;
+          let after = request.resource.data;
+          let changed = after.diff(before).affectedKeys();
+          return before.get('status', null) == 'pending'
+            && after.get('status', null) in ['approved', 'rejected']
+            && changed.hasOnly(reviewDecisionKeys())
+            && after.get('decidedBy', '') == requesterUid()
+            && after.get('decidedAt', null) == request.time
+            && after.get('decidedByName', '') is string
+            && after.get('decisionNote', '') is string
+            && after.get('decisionNote', '').size() <= 200
+            && reviewDecisionAttendanceOk(after);
+        }
+
+        function reviewDecisionAttendanceOk(after) {
+          return after.get('status', null) == 'rejected'
+            || reviewApprovedAttendanceOk(after);
+        }
+
+        // The daily record keyed by the request's own frozen server doc id
+        // MUST already carry the applied event, attributed to this very
+        // decision write. A missing daily record is an evaluation error ->
+        // DENIED (an approval can never commit without the application).
+        function reviewApprovedAttendanceOk(after) {
+          let ev = after.get('eventId', null);
+          let docId = after.get('serverDocId', null);
+          return reviewApplyEventIdOk(ev)
+            && docId is string
+            && docId.size() > 0
+            && reviewApprovedAttendanceBindOk(docId, ev, after);
+        }
+
+        function reviewApprovedAttendanceBindOk(docId, ev, after) {
+          let att = getAfter(
+            /databases/$(database)/documents/companies/$(companyId)/attendance/$(docId),
+          ).data;
+          return after.get('kind', null) == 'in'
+            ? att.get('deviceCheckInEventId', null) == ev
+              && att.get('checkInApprovedBy', null)
+                == after.get('decidedBy', null)
+              && att.get('checkInApprovedAt', null) == request.time
+              && att.get('userId', null) == after.get('ownerUid', null)
+              && att.get('date', null) == after.get('dayBucket', null)
+              && att.get('checkInTime', null)
+                == after.get('deviceEventTime', null)
+            : att.get('deviceCheckOutEventId', null) == ev
+              && att.get('checkOutApprovedBy', null)
+                == after.get('decidedBy', null)
+              && att.get('checkOutApprovedAt', null) == request.time
+              && att.get('checkOutTime', null)
+                == after.get('deviceEventTime', null);
+        }
+
+        // The owner may read their own request by a KNOWN event id (to pull
+        // the verdict). They may not `list`: enumeration would expose other
+        // people's rows, and the client already owns its own event ids.
+        allow get: if inCompany()
+          && (isAdmin() || resource.data.ownerUid == requesterUid());
+
+        // Listing the review queue is an admin capability, full stop.
+        allow list: if inCompany()
+          && (isAdmin());
+
+        // Create-only submission of the caller's own event.
+        // DRAFT touch point 3/3 — submissions require a bound device
+        // (admins keep the exempt path; submissions are owner-only anyway).
+        allow create: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && (isAdmin() || requesterIsBound())
+          && reviewCreateOk());
+
+        allow update: if inCompany()
+          && (isAdmin() && reviewDecisionOk());
+
+        allow delete: if false;
+      }
+
+      // ---------------- overtime_sessions (Step 2) ----------------
+      // Employee starts/ends their own session (server-stamped). Admins and
+      // same-department managers review (approve/reject) pending sessions.
+      // Non-admin owner writes require a bound device (consistent with
+      // attendance). Hardened 2026-11-30 (Item 6): the owner can no longer
+      // change status freely (self-approval), and no reviewer may decide
+      // their own session.
+      match /overtime_sessions/{docId} {
+        // Read is permissive for signed-in users (matches tasks/tickets trust
+        // model). Firestore list-query safety requires the rule to allow every
+        // document the query could return; the OR-with-isAdmin form blocks
+        // unfiltered admin queries. UI gates visibility by role instead.
+        allow read: if inCompany()
+          && (isSignedIn());
+
+        // ---- Workflow (Item 6): in_progress -> pending -> approved|rejected.
+        // Each step is a separate, narrow branch; nothing else can move.
+
+        // Fields OvertimeSession.toFirestore() writes on start.
+        function overtimeCreateKeys() {
+          return ['userId', 'userName', 'department', 'date', 'startTime',
+                  'endTime', 'hours', 'reason', 'status', 'startLocation',
+                  'startSiteName', 'endLocation', 'endSiteName', 'reviewedBy',
+                  'reviewedAt', 'reviewNote', 'createdAt'];
+        }
+
+        // Start: always a fresh in_progress session, server-stamped, with no
+        // end or review data riding along. `department` must be the
+        // requester's real department because it decides which manager may
+        // review (a forged department would route approval elsewhere).
+        function overtimeCreateOk() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(overtimeCreateKeys())
+            && d.userId == requesterUid()
+            && d.get('department', null) == requesterDepartment()
+            && d.get('userName', null) is string
+            && d.get('userName', '').size() <= 200
+            && d.get('reason', null) is string
+            && d.get('reason', '').size() <= 1000
+            && d.get('date', null) is timestamp
+            && d.status == 'in_progress'
+            && d.get('hours', 0) == 0
+            && d.get('startTime', null) == request.time
+            && d.get('createdAt', null) == request.time
+            && d.get('endTime', null) == null
+            && d.get('reviewedBy', null) == null
+            && d.get('reviewedAt', null) == null
+            && d.get('reviewNote', null) == null
+            && (d.get('startLocation', null) == null
+              || d.startLocation is latlng)
+            && (d.get('startSiteName', null) == null
+              || (d.startSiteName is string && d.startSiteName.size() <= 200));
+        }
+
+        // End (owner only): in_progress -> pending, end fields only.
+        // endTime is server time and hours cannot exceed the real elapsed
+        // time since the server-stamped start (+15 min slack for the
+        // device-computed value). Status can never jump to approved here.
+        function overtimeOwnerEndOk() {
+          let before = resource.data;
+          let after = request.resource.data;
+          return before.userId == requesterUid()
+            && before.status == 'in_progress'
+            && after.status == 'pending'
+            && after.diff(before).affectedKeys().hasOnly(
+              ['endTime', 'hours', 'status', 'endLocation', 'endSiteName'])
+            && after.get('endTime', null) == request.time
+            && before.get('startTime', null) is timestamp
+            && after.get('hours', null) is number
+            && after.hours >= 0
+            && after.hours <= (request.time - before.startTime).seconds() / 3600.0 + 0.25
+            && (after.get('endLocation', null) == null
+              || after.endLocation is latlng)
+            && (after.get('endSiteName', null) == null
+              || (after.endSiteName is string && after.endSiteName.size() <= 200));
+        }
+
+        // Review (admin, or manager of the same department): pending ->
+        // approved|rejected exactly once, decision fields only, attributed to
+        // the reviewer at server time. Managers may not decide their own
+        // request; admins may (owner decision 2026-11-30).
+        function overtimeReviewOk() {
+          let before = resource.data;
+          let after = request.resource.data;
+          return (isAdmin()
+              || (isManager()
+                && requesterDepartment() != ''
+                && requesterDepartment() == before.department
+                && before.userId != requesterUid()))
+            && before.status == 'pending'
+            && after.status in ['approved', 'rejected']
+            && after.diff(before).affectedKeys().hasOnly(
+              ['status', 'reviewedBy', 'reviewedAt', 'reviewNote'])
+            && after.get('reviewedBy', null) == requesterUid()
+            && after.get('reviewedAt', null) == request.time
+            && (after.get('reviewNote', null) == null
+              || (after.reviewNote is string && after.reviewNote.size() <= 1000));
+        }
+
+        allow create: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && (isAdmin() || requesterIsBound())
+          && overtimeCreateOk());
+
+        allow update: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && request.resource.data.userId == resource.data.userId
+          && ((overtimeOwnerEndOk() && (isAdmin() || requesterIsBound()))
+            || overtimeReviewOk()));
+
+        allow delete: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && isAdmin());
+      }
+
+      // ---------------- leave_requests (Step 2) ----------------
+      match /leave_requests/{docId} {
+        allow read: if inCompany()
+          && (isSignedIn());
+
+        allow create: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && request.resource.data.userId == requesterUid()
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time
+          && (isAdmin() || requesterIsBound()));
+
+        allow update: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && (isAdmin()
             || (isManager()
               && requesterDepartment() != ''
-              && requesterDepartment() == before.department
-              && before.userId != requesterUid()))
-          && before.status == 'pending'
-          && after.status in ['approved', 'rejected']
-          && after.diff(before).affectedKeys().hasOnly(
-            ['status', 'reviewedBy', 'reviewedAt', 'reviewNote'])
-          && after.get('reviewedBy', null) == requesterUid()
-          && after.get('reviewedAt', null) == request.time
-          && (after.get('reviewNote', null) == null
-            || (after.reviewNote is string && after.reviewNote.size() <= 1000));
+              && requesterDepartment() == resource.data.department))
+          && request.resource.data.userId == resource.data.userId);
+
+        allow delete: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          && isAdmin());
       }
 
-      allow create: if isSignedIn()
-        && requesterIsActive()
-        && (isAdmin() || requesterIsBound())
-        && overtimeCreateOk();
+      // faceProfiles is declared in app constants but unused by current code.
+      // Deny by default until a feature legitimately needs it.
+      // ---------------- Mock-location fraud alerts (Item 3) ----------------
+      //
+      // `mockLocationAlerts` is immutable audit evidence: one document per
+      // positively-flagged simulated-location attempt. The employee's own
+      // device logs the attempt about THEMSELVES (never claimable for
+      // others); only admins may read it; nobody may ever update or delete
+      // a filed alert. This is best-effort on the client — a failed write
+      // never blocks the rejection the employee sees — but the rules here
+      // are the real gate.
+      match /mockLocationAlerts/{alertId} {
+        // The full permitted document key set. `reportedAt` is
+        // server-stamped (the client writes the sentinel, Firestore
+        // resolves it to request.time).
+        function alertCreateKeys() {
+          return ['uid', 'name', 'email', 'department', 'jobTitle',
+                  'latitude', 'longitude', 'accuracy', 'isCheckIn',
+                  'reportedAt'];
+        }
 
-      allow update: if isSignedIn()
-        && requesterIsActive()
-        && request.resource.data.userId == resource.data.userId
-        && ((overtimeOwnerEndOk() && (isAdmin() || requesterIsBound()))
-          || overtimeReviewOk());
+        allow get: if false;
 
-      allow delete: if isSignedIn()
-        && requesterIsActive()
-        && isAdmin();
+        allow list: if inCompany()
+          && (isAdmin());
+
+        allow create: if inCompany()
+          && (isSignedIn()
+          && requesterIsActive()
+          // Self-report only: an alert is always about the signed-in
+          // employee's own attempt.
+          && request.resource.data.get('uid', '') == requesterUid()
+          && request.resource.data.keys().hasOnly(alertCreateKeys())
+          && request.resource.data.get('name', '') is string
+          && request.resource.data.get('name', '').size() > 0
+          && request.resource.data.get('email', '') is string
+          && request.resource.data.get('email', '').size() > 0
+          && request.resource.data.get('department', '') is string
+          && request.resource.data.get('department', '').size() > 0
+          && request.resource.data.get('jobTitle', '') is string
+          && request.resource.data.get('jobTitle', '').size() > 0
+          && request.resource.data.get('latitude', 0) is number
+          && request.resource.data.get('latitude', 0) >= -90
+          && request.resource.data.get('latitude', 0) <= 90
+          && request.resource.data.get('longitude', 0) is number
+          && request.resource.data.get('longitude', 0) >= -180
+          && request.resource.data.get('longitude', 0) <= 180
+          // Accuracy may be omitted by the client, but if present it is a
+          // sane non-negative number.
+          && (!('accuracy' in request.resource.data)
+              || request.resource.data.get('accuracy', 0) is number
+                && request.resource.data.get('accuracy', 0) >= 0
+                && request.resource.data.get('accuracy', 0) <= 5000)
+          && request.resource.data.get('isCheckIn', true) is bool
+          // Server clock only: the employee cannot choose the timestamp.
+          && request.resource.data.get('reportedAt', null) == request.time);
+
+        // Audit evidence is immutable and irremovable, by anyone.
+        allow update: if false;
+        allow delete: if false;
+      }
     }
 
-    // ---------------- leave_requests (Step 2) ----------------
-    match /leave_requests/{docId} {
+    // ---------------- App-wide config ----------------
+    // system/app_version drives the mandatory-update floor for EVERY
+    // company, so only the owner may write it (a company admin must not
+    // be able to lock the other company out). Other system docs are
+    // unused (tickets are dead code) and closed.
+    match /system/{docId} {
       allow read: if isSignedIn();
-
-      allow create: if isSignedIn()
-        && requesterIsActive()
-        && request.resource.data.userId == requesterUid()
-        && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt == request.time
-        && (isAdmin() || requesterIsBound());
-
-      allow update: if isSignedIn()
-        && requesterIsActive()
-        && (isAdmin()
-          || (isManager()
-            && requesterDepartment() != ''
-            && requesterDepartment() == resource.data.department))
-        && request.resource.data.userId == resource.data.userId;
-
-      allow delete: if isSignedIn()
-        && requesterIsActive()
-        && isAdmin();
+      allow write: if docId == 'app_version' && isOwner();
     }
 
-    // faceProfiles is declared in app constants but unused by current code.
-    // Deny by default until a feature legitimately needs it.
-    match /faceProfiles/{docId} {
+    // ---------------- Unused features (closed) ----------------
+    // Chat, tasks, tickets and feed are kept as dead code (hidden by
+    // FeatureFlags.fullWorkspace) and are not company-scoped, so their
+    // root collections are closed to everyone.
+
+    match /tasks/{docId} {
       allow read, write: if false;
     }
 
-    // ---------------- Mock-location fraud alerts (Item 3) ----------------
-    //
-    // `mockLocationAlerts` is immutable audit evidence: one document per
-    // positively-flagged simulated-location attempt. The employee's own
-    // device logs the attempt about THEMSELVES (never claimable for
-    // others); only admins may read it; nobody may ever update or delete
-    // a filed alert. This is best-effort on the client — a failed write
-    // never blocks the rejection the employee sees — but the rules here
-    // are the real gate.
-    match /mockLocationAlerts/{alertId} {
-      // The full permitted document key set. `reportedAt` is
-      // server-stamped (the client writes the sentinel, Firestore
-      // resolves it to request.time).
-      function alertCreateKeys() {
-        return ['uid', 'name', 'email', 'department', 'jobTitle',
-                'latitude', 'longitude', 'accuracy', 'isCheckIn',
-                'reportedAt'];
-      }
+    match /tickets/{docId} {
+      allow read, write: if false;
+    }
 
-      allow get: if false;
+    match /posts/{docId} {
+      allow read, write: if false;
+    }
 
-      allow list: if isAdmin();
+    match /posts/{postId}/comments/{commentId} {
+      allow read, write: if false;
+    }
 
-      allow create: if isSignedIn()
-        && requesterIsActive()
-        // Self-report only: an alert is always about the signed-in
-        // employee's own attempt.
-        && request.resource.data.get('uid', '') == requesterUid()
-        && request.resource.data.keys().hasOnly(alertCreateKeys())
-        && request.resource.data.get('name', '') is string
-        && request.resource.data.get('name', '').size() > 0
-        && request.resource.data.get('email', '') is string
-        && request.resource.data.get('email', '').size() > 0
-        && request.resource.data.get('department', '') is string
-        && request.resource.data.get('department', '').size() > 0
-        && request.resource.data.get('jobTitle', '') is string
-        && request.resource.data.get('jobTitle', '').size() > 0
-        && request.resource.data.get('latitude', 0) is number
-        && request.resource.data.get('latitude', 0) >= -90
-        && request.resource.data.get('latitude', 0) <= 90
-        && request.resource.data.get('longitude', 0) is number
-        && request.resource.data.get('longitude', 0) >= -180
-        && request.resource.data.get('longitude', 0) <= 180
-        // Accuracy may be omitted by the client, but if present it is a
-        // sane non-negative number.
-        && (!('accuracy' in request.resource.data)
-            || request.resource.data.get('accuracy', 0) is number
-              && request.resource.data.get('accuracy', 0) >= 0
-              && request.resource.data.get('accuracy', 0) <= 5000)
-        && request.resource.data.get('isCheckIn', true) is bool
-        // Server clock only: the employee cannot choose the timestamp.
-        && request.resource.data.get('reportedAt', null) == request.time;
+    match /channels/{docId} {
+      allow read, write: if false;
+    }
 
-      // Audit evidence is immutable and irremovable, by anyone.
-      allow update: if false;
-      allow delete: if false;
+    match /channels/{channelId}/{subcollection}/{docId} {
+      allow read, write: if false;
+    }
+
+    match /faceProfiles/{docId} {
+      allow read, write: if false;
     }
   }
 }
