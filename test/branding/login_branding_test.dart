@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../helpers/test_app.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/core/theme/app_theme.dart';
 import 'package:attendance/features/attendance/offline/offline_bootstrap.dart';
@@ -22,6 +23,10 @@ import 'package:attendance/l10n/app_localizations.dart';
 /// Scaffold mirrors `offline_login_view_test.dart`: FakeAsync-safe fakes,
 /// no SQLite/FFI.
 void main() {
+  // Offline work always belongs to a company (sessions record it).
+  setUp(() => CompanyScope.set(id: 'A', name: 'Co A'));
+  tearDown(CompanyScope.clear);
+
   UserModel user() => UserModel(
     uid: 'emp-1',
     name: 'Sara',

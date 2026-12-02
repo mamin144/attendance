@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/attendance/offline/offline_bootstrap.dart';
 import 'package:attendance/features/attendance/offline/offline_database.dart';
@@ -22,6 +23,10 @@ void main() {
   });
 
   late Directory tmp;
+
+  // Offline work always belongs to a company (sessions record it).
+  setUp(() => CompanyScope.set(id: 'A', name: 'Co A'));
+  tearDown(CompanyScope.clear);
 
   setUp(() {
     tmp = Directory.systemTemp.createTempSync('attendance_boot_test_');

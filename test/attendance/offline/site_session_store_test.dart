@@ -1,6 +1,7 @@
 ﻿import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/features/attendance/offline/offline_database.dart';
 import 'package:attendance/features/attendance/offline/offline_session_store.dart';
 import 'package:attendance/features/attendance/offline/site_cache_store.dart';
@@ -8,6 +9,10 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// P0 site-cache + session-cache tests: real SQLite via FFI, no Firebase.
 void main() {
+  // Offline work always belongs to a company (sessions record it).
+  setUp(() => CompanyScope.set(id: 'A', name: 'Co A'));
+  tearDown(CompanyScope.clear);
+
   setUpAll(() {
     sqfliteFfiInit();
   });

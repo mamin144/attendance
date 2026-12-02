@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/features/attendance/offline/offline_database.dart';
 import 'package:attendance/features/attendance/offline/offline_policy.dart';
 import 'package:attendance/features/attendance/offline/offline_session_store.dart';
@@ -138,6 +139,8 @@ class OfflineBootstrapService {
             boundDeviceId: user.boundDeviceId,
             cachedAtMs: clockMs(),
             rememberMe: rememberMe,
+            companyId: CompanyScope.currentId ?? user.companyId,
+            companyName: CompanyScope.currentName,
           ),
         );
         return true;
@@ -336,6 +339,16 @@ class OfflineBootstrapService {
           siteFreshness: verdict.siteFreshness,
         );
       }
+      // Offline work always belongs to a company: no cached company, no
+      // offline entry (fail closed; the next online login records it).
+      final companyId = session.companyId;
+      if (companyId == null || companyId.isEmpty) {
+        return OfflineStartupDecision.denied(
+          OfflineDenyReason.noSession,
+          siteFreshness: verdict.siteFreshness,
+        );
+      }
+      CompanyScope.set(id: companyId, name: session.companyName ?? companyId);
       return OfflineStartupDecision.eligible(
         _rebuildUser(session),
         siteFreshness: verdict.siteFreshness,
@@ -361,7 +374,45 @@ class OfflineBootstrapService {
       status: session.status,
       createdAt: Timestamp.fromMillisecondsSinceEpoch(session.cachedAtMs),
       boundDeviceId: session.boundDeviceId,
+      companyId: session.role == 'owner' ? null : session.companyId,
     );
+  }
+
+  /// Owner: remembers the company just picked, so the next sign-in on
+  /// this device can skip the picker. Never throws.
+  Future<void> rememberCompany({
+    required String uid,
+    required String id,
+    required String name,
+  }) async {
+    try {
+      final db = await openDatabase();
+      try {
+        await db.update(
+          'offline_session',
+          {'companyId': id, 'companyName': name},
+          where: 'uid = ?',
+          whereArgs: [uid],
+        );
+      } finally {
+        await db.close();
+      }
+    } catch (_) {}
+  }
+
+  /// The company cached for [uid] on this device, or null.
+  Future<String?> rememberedCompanyFor(String uid) async {
+    try {
+      final db = await openDatabase();
+      try {
+        final s = await OfflineSessionStore(db).getSession();
+        return s != null && s.uid == uid ? s.companyId : null;
+      } finally {
+        await db.close();
+      }
+    } catch (_) {
+      return null;
+    }
   }
 }
 

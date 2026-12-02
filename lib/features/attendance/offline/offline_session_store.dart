@@ -26,6 +26,11 @@ class OfflineSession extends Equatable {
   /// for pre-v5 rows — the login UI default.
   final bool rememberMe;
 
+  /// Company the cached user works in (owner: the last company picked).
+  /// Null on rows written before v8.
+  final String? companyId;
+  final String? companyName;
+
   const OfflineSession({
     required this.uid,
     required this.name,
@@ -35,6 +40,8 @@ class OfflineSession extends Equatable {
     this.boundDeviceId,
     required this.cachedAtMs,
     this.rememberMe = true,
+    this.companyId,
+    this.companyName,
   });
 
   Map<String, Object?> toMap() {
@@ -47,6 +54,8 @@ class OfflineSession extends Equatable {
       'boundDeviceId': boundDeviceId,
       'cachedAtMs': cachedAtMs,
       'rememberMe': rememberMe ? 1 : 0,
+      'companyId': companyId,
+      'companyName': companyName,
     };
   }
 
@@ -60,6 +69,8 @@ class OfflineSession extends Equatable {
       boundDeviceId: map['boundDeviceId'] as String?,
       cachedAtMs: (map['cachedAtMs'] as num).toInt(),
       rememberMe: ((map['rememberMe'] as num?) ?? 1) != 0,
+      companyId: map['companyId'] as String?,
+      companyName: map['companyName'] as String?,
     );
   }
 
@@ -73,6 +84,8 @@ class OfflineSession extends Equatable {
     boundDeviceId,
     cachedAtMs,
     rememberMe,
+    companyId,
+    companyName,
   ];
 }
 

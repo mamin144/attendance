@@ -174,7 +174,7 @@ class OfflineSyncService {
     if (photoRef == null) return null;
     final ref = FirebaseStorage.instance.ref(
       companyStoragePath(
-        CompanyScope.requireId,
+        event.companyId ?? CompanyScope.requireId,
         'attendance/$ownerUid/offline/${event.eventId}.jpg',
       ),
     );
@@ -437,6 +437,17 @@ class OfflineSyncService {
     OfflineEvent event, {
     required int? clockOffsetMs,
   }) async {
+    // The event syncs into the company it was recorded in. Rows from
+    // before multi-company fall back to the active company; with neither
+    // the event stays queued (never written to an unknown company).
+    final companyId = event.companyId ?? CompanyScope.currentId;
+    if (companyId == null) {
+      await queue.noteError(
+        event.eventId,
+        'No company for this record — will retry after sign-in.',
+      );
+      return _CycleOutcome.transient;
+    }
     String? photoUrl;
     if (event.photoLocalPath != null) {
       try {
@@ -454,10 +465,12 @@ class OfflineSyncService {
       outcome = event.kind == OfflineEventKind.checkIn
           ? await txStore.runCheckIn(
               docId: event.serverDocId,
+              companyId: companyId,
               event: _checkInOf(event, photoUrl),
             )
           : await txStore.runCheckOut(
               docId: event.serverDocId,
+              companyId: companyId,
               event: _checkOutOf(event, photoUrl),
             );
     } on TxStoreException catch (e) {

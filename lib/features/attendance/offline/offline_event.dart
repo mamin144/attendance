@@ -1,3 +1,4 @@
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -202,6 +203,11 @@ class OfflineEvent extends Equatable {
   /// (a submission is permanent for a given [eventId]).
   final int? reviewRequestSubmittedAtMs;
 
+  /// Company the event was recorded in (`companies/{companyId}`). Frozen
+  /// at capture so it syncs there even if the active company changes.
+  /// Null only on rows written before v5.
+  final String? companyId;
+
   /// Offline origin marker for the future sync payload.
   final String origin;
 
@@ -238,6 +244,7 @@ class OfflineEvent extends Equatable {
     this.reviewRequestSubmittedAtMs,
     this.origin = 'offline',
     this.siteCacheStale = false,
+    this.companyId,
   });
 
   /// Creates a check-in event, freezing day identity at creation.
@@ -264,8 +271,10 @@ class OfflineEvent extends Equatable {
     String? photoLocalPath,
     String? eventId,
     bool siteCacheStale = false,
+    String? companyId,
   }) {
     return _create(
+      companyId: companyId,
       kind: OfflineEventKind.checkIn,
       ownerUid: ownerUid,
       eventTime: eventTime,
@@ -308,8 +317,10 @@ class OfflineEvent extends Equatable {
     String? photoLocalPath,
     String? eventId,
     bool siteCacheStale = false,
+    String? companyId,
   }) {
     return _create(
+      companyId: companyId,
       kind: OfflineEventKind.checkOut,
       ownerUid: ownerUid,
       eventTime: eventTime,
@@ -333,6 +344,7 @@ class OfflineEvent extends Equatable {
   }
 
   static OfflineEvent _create({
+    String? companyId,
     required OfflineEventKind kind,
     required String ownerUid,
     required DateTime eventTime,
@@ -412,6 +424,7 @@ class OfflineEvent extends Equatable {
       photoLocalPath: photoLocalPath,
       createdLocalAtMs: DateTime.now().millisecondsSinceEpoch,
       siteCacheStale: siteCacheStale,
+      companyId: companyId ?? CompanyScope.currentId,
     );
   }
 
@@ -456,6 +469,7 @@ class OfflineEvent extends Equatable {
       'adminDecidedAtMs': adminDecidedAtMs,
       'reviewRequestSubmittedAtMs': reviewRequestSubmittedAtMs,
       'origin': origin,
+      'companyId': companyId,
     };
   }
 
@@ -495,9 +509,11 @@ class OfflineEvent extends Equatable {
       ),
       adminDecidedBy: map['adminDecidedBy'] as String?,
       adminDecidedAtMs: (map['adminDecidedAtMs'] as num?)?.toInt(),
-      reviewRequestSubmittedAtMs:
-          (map['reviewRequestSubmittedAtMs'] as num?)?.toInt(),
+      reviewRequestSubmittedAtMs: (map['reviewRequestSubmittedAtMs'] as num?)
+          ?.toInt(),
       origin: map['origin'] as String? ?? 'offline',
+      // Column added in v5: absent on older rows.
+      companyId: map['companyId'] as String?,
     );
   }
 
@@ -568,6 +584,7 @@ class OfflineEvent extends Equatable {
       reviewRequestSubmittedAtMs:
           reviewRequestSubmittedAtMs ?? this.reviewRequestSubmittedAtMs,
       origin: origin,
+      companyId: companyId,
     );
   }
 
@@ -604,6 +621,7 @@ class OfflineEvent extends Equatable {
   @override
   List<Object?> get props => [
     eventId,
+    companyId,
     ownerUid,
     kind,
     deviceEventTimeMs,

@@ -45,11 +45,13 @@ enum TxUploadOutcome {
 abstract class AttendanceTxStore {
   Future<TxUploadOutcome> runCheckIn({
     required String docId,
+    required String companyId,
     required PendingCheckIn event,
   });
 
   Future<TxUploadOutcome> runCheckOut({
     required String docId,
+    required String companyId,
     required PendingCheckOut event,
   });
 }
@@ -63,8 +65,10 @@ class FirestoreAttendanceTxStore implements AttendanceTxStore {
   FirestoreAttendanceTxStore({FirebaseFirestore? firestore})
     : firestore = firestore ?? FirebaseFirestore.instance;
 
-  CollectionReference get _attendance =>
-      firestore.companyCollection(AppConstants.attendanceCollection);
+  /// The attendance collection of the company the EVENT belongs to
+  /// (never the active scope: an owner may have switched since).
+  CollectionReference _attendance(String companyId) => firestore
+      .companyCollectionFor(companyId, AppConstants.attendanceCollection);
 
   static bool _isDenied(Object e) {
     final text = e.toString().toLowerCase();
@@ -163,9 +167,10 @@ class FirestoreAttendanceTxStore implements AttendanceTxStore {
   @override
   Future<TxUploadOutcome> runCheckIn({
     required String docId,
+    required String companyId,
     required PendingCheckIn event,
   }) async {
-    final ref = _attendance.doc(docId);
+    final ref = _attendance(companyId).doc(docId);
     try {
       return await firestore.runTransaction<TxUploadOutcome>((tx) async {
         final existing = readDoc(await tx.get(ref));
@@ -198,9 +203,10 @@ class FirestoreAttendanceTxStore implements AttendanceTxStore {
   @override
   Future<TxUploadOutcome> runCheckOut({
     required String docId,
+    required String companyId,
     required PendingCheckOut event,
   }) async {
-    final ref = _attendance.doc(docId);
+    final ref = _attendance(companyId).doc(docId);
     try {
       return await firestore.runTransaction<TxUploadOutcome>((tx) async {
         final existing = readDoc(await tx.get(ref));

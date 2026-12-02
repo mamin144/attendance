@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/attendance/location/location_trust.dart';
 import 'package:attendance/features/attendance/model/attendance_record.dart';
@@ -23,6 +24,10 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// P2 capture tests: real SQLite via FFI in plain unit tests (real
 /// async). No Firestore, no network, no tracking.
 void main() {
+  // Offline work always belongs to a company (sessions record it).
+  setUp(() => CompanyScope.set(id: 'A', name: 'Co A'));
+  tearDown(CompanyScope.clear);
+
   setUpAll(() {
     sqfliteFfiInit();
   });

@@ -96,8 +96,16 @@ class AttendanceReviewStore {
 
   static String collectionPath = AttendanceReviewCollection.name;
 
-  DocumentReference<Map<String, Object?>> _ref(String eventId) {
-    return _firestore.companyCollection(collectionPath).doc(eventId);
+  /// [companyId] pins the company an event was recorded in; null means
+  /// the active company (admin-side reads and decisions).
+  DocumentReference<Map<String, Object?>> _ref(
+    String eventId, {
+    String? companyId,
+  }) {
+    final col = companyId == null
+        ? _firestore.companyCollection(collectionPath)
+        : _firestore.companyCollectionFor(companyId, collectionPath);
+    return col.doc(eventId);
   }
 
   /// Publishes [request] as a NEW document whose id is the immutable
@@ -107,8 +115,11 @@ class AttendanceReviewStore {
   /// [ReviewSubmitOutcome.alreadySubmitted] and is never overwritten —
   /// the stored evidence can never be rewritten by a retry, and an
   /// admin's decision can never be clobbered by a later submission.
-  Future<ReviewSubmitOutcome> submit(AttendanceReviewRequest request) async {
-    final ref = _ref(request.eventId);
+  Future<ReviewSubmitOutcome> submit(
+    AttendanceReviewRequest request, {
+    String? companyId,
+  }) async {
+    final ref = _ref(request.eventId, companyId: companyId);
     final existing = await ref.get();
     if (existing.exists) {
       return ReviewSubmitOutcome.alreadySubmitted;

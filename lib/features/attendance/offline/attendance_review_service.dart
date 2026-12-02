@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:attendance/core/company/company_scope.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -58,7 +58,8 @@ class AttendanceReviewService {
   /// Lazily-created default store; tests inject their own through the
   /// constructor and never touch this getter.
   AttendanceReviewStore get store =>
-      _injectedStore ?? (_resolvedStore ??= AttendanceReviewStore(FirebaseFirestore.instance));
+      _injectedStore ??
+      (_resolvedStore ??= AttendanceReviewStore(FirebaseFirestore.instance));
 
   /// Same connection-open/close discipline as OfflineCaptureService: a
   /// fresh lease per round, closed in `finally`, so this class never
@@ -86,8 +87,11 @@ class AttendanceReviewService {
     // upload never touches dart:io file APIs, so the review push works
     // in the browser exactly as on devices.
     final bytes = await OfflinePhotoStore().read(photoRef);
-    final ref = FirebaseStorage.instance.ref(companyStoragePath(CompanyScope.requireId, 
-      'attendance/$ownerUid/offline/${event.eventId}.jpg',)
+    final ref = FirebaseStorage.instance.ref(
+      companyStoragePath(
+        event.companyId ?? CompanyScope.requireId,
+        'attendance/$ownerUid/offline/${event.eventId}.jpg',
+      ),
     );
     await ref.putData(bytes);
     return ref.getDownloadURL();
@@ -99,9 +103,7 @@ class AttendanceReviewService {
   /// missing rules deployment, a dead network, or one malformed row must
   /// not turn "Sync" into an error the employee cannot act on. Failures
   /// are reported per event in the result instead.
-  Future<AttendanceReviewSyncResult> syncFor({
-    required String ownerUid,
-  }) async {
+  Future<AttendanceReviewSyncResult> syncFor({required String ownerUid}) async {
     // Export-test kill switch (see attendance_sync_suppression.dart):
     // never publish this device's needs_review rows in the flag build.
     // The queue keeps every row and its needs_review status untouched.
@@ -162,7 +164,10 @@ class AttendanceReviewService {
             event,
             photoUrl: photoUrl,
           );
-          final outcome = await store.submit(request);
+          final outcome = await store.submit(
+            request,
+            companyId: event.companyId,
+          );
           if (outcome == ReviewSubmitOutcome.submitted ||
               outcome == ReviewSubmitOutcome.alreadySubmitted) {
             // Both outcomes mean the document exists with this event's id;
@@ -211,10 +216,7 @@ class AttendanceReviewService {
             if (applied == AdminDecisionApplyResult.applied) decided++;
           } catch (e) {
             failures.add(
-              ReviewOperationFailure(
-                eventId: decision.eventId,
-                message: '$e',
-              ),
+              ReviewOperationFailure(eventId: decision.eventId, message: '$e'),
             );
           }
         }

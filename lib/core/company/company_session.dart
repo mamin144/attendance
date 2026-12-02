@@ -28,7 +28,7 @@ class CompanyUnlinked extends CompanyResolution {
 class CompanySessionResolver {
   CompanySessionResolver({
     CompanyRepository? repository,
-    Future<String?> Function()? rememberedOwnerCompany,
+    Future<String?> Function(String uid)? rememberedOwnerCompany,
   }) : _repository = repository ?? CompanyRepository(),
        _rememberedOwnerCompany = rememberedOwnerCompany;
 
@@ -39,13 +39,13 @@ class CompanySessionResolver {
       'الحساب ده مش مربوط بأي شركة. كلّم الأدمن.';
 
   final CompanyRepository _repository;
-  final Future<String?> Function()? _rememberedOwnerCompany;
+  final Future<String?> Function(String uid)? _rememberedOwnerCompany;
 
   CompanyRepository get repository => _repository;
 
   Future<CompanyResolution> resolve(UserModel user) async {
     if (user.isOwner) {
-      final remembered = await _rememberedOwnerCompany?.call();
+      final remembered = await _rememberedOwnerCompany?.call(user.uid);
       if (remembered != null && remembered.isNotEmpty) {
         final company = await _repository.load(remembered);
         if (company != null) {

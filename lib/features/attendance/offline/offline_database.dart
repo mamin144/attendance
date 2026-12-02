@@ -50,7 +50,7 @@ class OfflineDatabase {
   static const String fileName = 'attendance_offline.db';
 
   /// Current schema version created by a fresh [open].
-  static const int latestVersion = 7;
+  static const int latestVersion = 8;
 
   OfflineDatabase._();
 
@@ -181,6 +181,9 @@ class OfflineDatabase {
             }
             if (version >= 7) {
               await _createV7Delta(db);
+            }
+            if (version >= 8) {
+              await _createV8Delta(db);
             }
           },
           onUpgrade: (db, oldVersion, newVersion) async {
@@ -315,6 +318,13 @@ class OfflineDatabase {
       'ALTER TABLE cached_sites '
           'ADD COLUMN polygon TEXT',
     ],
+    8: [
+      // Multi-company: every queued event and the cached session remember
+      // their company, so a sync never lands in another company.
+      'ALTER TABLE offline_events ADD COLUMN companyId TEXT',
+      'ALTER TABLE offline_session ADD COLUMN companyId TEXT',
+      'ALTER TABLE offline_session ADD COLUMN companyName TEXT',
+    ],
   };
 
   static Future<void> _createV1(Database db) async {
@@ -423,7 +433,6 @@ CREATE TABLE offline_session(
     }
   }
 
-
   /// v7 delta: polygon zone evidence columns (offline_events.sitePolygon,
   /// cached_sites.polygon). Same single-source rule as [_createV2Delta].
   static Future<void> _createV7Delta(Database db) async {
@@ -431,6 +440,14 @@ CREATE TABLE offline_session(
       await db.execute(sql);
     }
   }
+
+  /// v8 delta: company id on events and the cached session.
+  static Future<void> _createV8Delta(Database db) async {
+    for (final sql in productionMigrations[8]!) {
+      await db.execute(sql);
+    }
+  }
+
   /// Absolute database file path (app-private). Used for co-locating
   /// offline photo evidence next to the database (no extra dependency).
   static Future<String> dbFilePath() async {

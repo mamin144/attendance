@@ -72,7 +72,10 @@ class _FakeReviewStore extends AttendanceReviewStore {
   }
 
   @override
-  Future<ReviewSubmitOutcome> submit(AttendanceReviewRequest request) async =>
+  Future<ReviewSubmitOutcome> submit(
+    AttendanceReviewRequest request, {
+    String? companyId,
+  }) async =>
       ReviewSubmitOutcome.submitted;
 
   @override

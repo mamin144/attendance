@@ -224,6 +224,8 @@ class _LoginViewState extends State<LoginView>
           showAppSnack(context, state.message, kind: AppSnackKind.error);
         }
         if (state is LoginNeedsCompany) {
+          // Owner: cache the session row now; the picker adds the company.
+          unawaited(_bootstrap.recordLoginSession(state.user));
           Navigator.pushReplacementNamed(
             context,
             RouteName.companyPicker,

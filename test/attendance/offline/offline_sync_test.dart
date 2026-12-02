@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/attendance/offline/attendance_tx_store.dart';
 import 'package:attendance/features/attendance/offline/offline_database.dart';
@@ -32,8 +33,13 @@ void main() {
   });
 
   tearDown(() {
+    CompanyScope.clear();
     if (tmp.existsSync()) tmp.deleteSync(recursive: true);
   });
+
+  // Every event in these tests belongs to company A unless a test says
+  // otherwise (events freeze the active company at creation).
+  setUp(() => CompanyScope.set(id: 'A', name: 'Co A'));
 
   // Day 0 = 2024-05-01 local; "now" = 08:00 local on day 0.
   final day0Midnight = DateTime(2024, 5, 1).millisecondsSinceEpoch;
@@ -223,6 +229,31 @@ void main() {
       ntpProbe: ntpProbe ?? () async => null,
     );
   }
+
+  group('multi-company', () {
+    test('offline event keeps its company after scope switch', () async {
+      final path = dbPath();
+      await seedSession(path);
+      CompanyScope.set(id: 'A', name: 'Co A');
+      final event = checkIn();
+      await seedEvents(path, [event]);
+      CompanyScope.set(id: 'B', name: 'Co B');
+      final tx = MemoryTxStore();
+      await sync(path: path, tx: tx).synchronize();
+      expect(tx.companies[event.serverDocId], 'A');
+    });
+
+    test('event with no company stays queued, never written', () async {
+      final path = dbPath();
+      await seedSession(path);
+      CompanyScope.clear();
+      await seedEvents(path, [checkIn()]);
+      final tx = MemoryTxStore();
+      final result = await sync(path: path, tx: tx).synchronize();
+      expect(tx.writes, 0);
+      expect(result.ran, isTrue);
+    });
+  });
 
   group('batch plumbing', () {
     test('empty queue runs clean with zeros', () async {
@@ -1000,6 +1031,7 @@ class MemoryTxStore implements AttendanceTxStore {
   final Map<String, ServerDayDoc> docs = {};
   final Map<String, int> createdAts = {};
   final Map<String, String?> photoUrls = {};
+  final Map<String, String> companies = {};
   final List<String> orderLog = [];
   bool failNextAmbiguous = false;
   bool denyAll = false;
@@ -1016,8 +1048,10 @@ class MemoryTxStore implements AttendanceTxStore {
   @override
   Future<TxUploadOutcome> runCheckIn({
     required String docId,
+    required String companyId,
     required PendingCheckIn event,
   }) async {
+    companies[docId] = companyId;
     await _pace();
     if (failTransient) {
       throw const TxStoreException(TxStoreFailure.transient);
@@ -1051,8 +1085,10 @@ class MemoryTxStore implements AttendanceTxStore {
   @override
   Future<TxUploadOutcome> runCheckOut({
     required String docId,
+    required String companyId,
     required PendingCheckOut event,
   }) async {
+    companies[docId] = companyId;
     await _pace();
     if (failTransient) {
       throw const TxStoreException(TxStoreFailure.transient);

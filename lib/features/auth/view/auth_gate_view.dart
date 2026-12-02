@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:attendance/features/attendance/offline/offline_bootstrap.dart';
 import 'package:attendance/core/company/company_session.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/core/widgets/app_feedback.dart';
@@ -42,7 +43,11 @@ class _AuthGateViewState extends State<AuthGateView> {
     final result =
         await (widget.restorer ??
                 SessionRestorer(
-                  resolveCompany: CompanySessionResolver().resolve,
+                  // The owner's last pick on this device skips the picker.
+                  resolveCompany: CompanySessionResolver(
+                    rememberedOwnerCompany:
+                        OfflineBootstrapService().rememberedCompanyFor,
+                  ).resolve,
                 ))
             .restore();
     if (!mounted || _navigated) return;
