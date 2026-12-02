@@ -79,7 +79,7 @@ void main() {
         title: '',
         department: 'HR',
         role: role,
-        companyId: companyId,
+        companyIds: [?companyId],
         boundDeviceId: 'android:abc123',
         createdAt: Timestamp.now(),
       );
@@ -144,7 +144,7 @@ void main() {
 
     final decision = await boot(path).evaluateStartup();
     expect(decision.eligible, isTrue);
-    expect(decision.user!.companyId, 'A');
+    expect(decision.user!.companyIds, ['A']);
     expect(CompanyScope.currentId, 'A');
     expect(CompanyScope.currentName, 'Co A');
   });
@@ -168,7 +168,7 @@ void main() {
       await service.rememberCompany(uid: 'emp-1', id: 'B', name: 'Co B');
       final resolver = CompanySessionResolver(
         repository: FakeCompanyRepository({'B': 'Co B'}),
-        rememberedOwnerCompany: service.rememberedCompanyFor,
+        rememberedCompany: service.rememberedCompanyFor,
       );
       final r = await resolver.resolve(user(role: 'owner', companyId: null));
       expect(r, isA<CompanyReady>());
@@ -183,7 +183,7 @@ void main() {
     await service.rememberCompany(uid: 'emp-1', id: 'gone', name: 'Old');
     final resolver = CompanySessionResolver(
       repository: FakeCompanyRepository({'B': 'Co B'}),
-      rememberedOwnerCompany: service.rememberedCompanyFor,
+      rememberedCompany: service.rememberedCompanyFor,
     );
     final r = await resolver.resolve(user(role: 'owner', companyId: null));
     expect(r, isA<CompanyNeedsPicker>());

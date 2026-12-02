@@ -318,7 +318,7 @@ class AuthService {
     try {
       return _firestore
           .collection(AppConstants.usersCollection)
-          .where('companyId', isEqualTo: CompanyScope.requireId)
+          .where('companyIds', arrayContains: CompanyScope.requireId)
           .limit(100)
           .snapshots()
           .map(
@@ -444,7 +444,7 @@ class AuthService {
   Future<bool> isEmployeeIdTaken(String employeeId) async {
     final snap = await _firestore
         .collection(AppConstants.usersCollection)
-        .where('companyId', isEqualTo: CompanyScope.requireId)
+        .where('companyIds', arrayContains: CompanyScope.requireId)
         .where('employeeId', isEqualTo: employeeId)
         .limit(2)
         .get();
@@ -488,7 +488,7 @@ class AuthService {
       status: UserModel.statusActive,
       employeeId: employeeId,
       assignedSiteIds: assignedSiteIds,
-      companyId: CompanyScope.requireId,
+      companyIds: [CompanyScope.requireId],
       createdAt: Timestamp.now(),
     );
   }
@@ -615,7 +615,7 @@ class AuthService {
       // on UserModel.employeeId). Self-match allowed when editing.
       final snap = await _firestore
           .collection(AppConstants.usersCollection)
-          .where('companyId', isEqualTo: CompanyScope.requireId)
+          .where('companyIds', arrayContains: CompanyScope.requireId)
           .where('employeeId', isEqualTo: eid)
           .limit(2)
           .get();

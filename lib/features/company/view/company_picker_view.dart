@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/company/company_repository.dart';
+import '../../../core/company/company_session.dart';
 import '../../../core/routes/route_name.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_feedback.dart';
@@ -23,7 +24,8 @@ class CompanyPickerView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('اختار الشركة')),
       body: StreamBuilder<List<CompanyInfo>>(
-        stream: repository.watchAll(),
+        // Owner: every company. Member: only the companies on the account.
+        stream: CompanySessionResolver(repository: repository).companiesFor(user),
         builder: (context, snap) {
           if (snap.hasError) {
             return AppEmptyState(
@@ -40,11 +42,13 @@ class CompanyPickerView extends StatelessWidget {
             return AppEmptyState(
               icon: Icons.business_outlined,
               title: 'مفيش شركات لسه',
-              hint: 'ابدأ بإضافة أول شركة.',
-              actionLabel: 'إضافة شركة',
-              onAction: () => Navigator.of(
-                context,
-              ).pushNamed(RouteName.companiesAdmin, arguments: user),
+              hint: user.isOwner ? 'ابدأ بإضافة أول شركة.' : null,
+              actionLabel: user.isOwner ? 'إضافة شركة' : null,
+              onAction: user.isOwner
+                  ? () => Navigator.of(
+                      context,
+                    ).pushNamed(RouteName.companiesAdmin, arguments: user)
+                  : null,
             );
           }
           return ListView.separated(

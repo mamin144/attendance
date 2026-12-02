@@ -19,8 +19,8 @@ void main() {
       role: UserRole.admin,
       employeeId: null,
     );
-    expect(p.companyId, 'A');
-    expect(p.toFirestore()['companyId'], 'A');
+    expect(p.companyIds, ['A']);
+    expect(p.toFirestore()['companyIds'], ['A']);
     expect(p.name, 'Sara');
   });
 

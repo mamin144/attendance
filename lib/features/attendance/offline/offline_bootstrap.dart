@@ -139,7 +139,9 @@ class OfflineBootstrapService {
             boundDeviceId: user.boundDeviceId,
             cachedAtMs: clockMs(),
             rememberMe: rememberMe,
-            companyId: CompanyScope.currentId ?? user.companyId,
+            companyId:
+                CompanyScope.currentId ??
+                (user.companyIds.length == 1 ? user.companyIds.single : null),
             companyName: CompanyScope.currentName,
           ),
         );
@@ -374,7 +376,7 @@ class OfflineBootstrapService {
       status: session.status,
       createdAt: Timestamp.fromMillisecondsSinceEpoch(session.cachedAtMs),
       boundDeviceId: session.boundDeviceId,
-      companyId: session.role == 'owner' ? null : session.companyId,
+      companyIds: session.role == 'owner' ? const [] : [?session.companyId],
     );
   }
 

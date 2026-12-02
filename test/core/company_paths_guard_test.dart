@@ -62,7 +62,7 @@ void main() {
         final end = text.indexOf(';', m.end);
         final chain = text.substring(m.end, end < 0 ? text.length : end);
         final singleDoc = chain.trimLeft().startsWith('.doc(');
-        if (!singleDoc && !chain.contains("'companyId'")) {
+        if (!singleDoc && !chain.contains("'companyIds'")) {
           final line = '\n'.allMatches(text.substring(0, m.start)).length + 1;
           offenders.add('${f.path.substring(root.length + 1)}:$line');
         }

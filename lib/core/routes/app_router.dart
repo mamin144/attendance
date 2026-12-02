@@ -34,7 +34,7 @@ abstract class AppRouter {
   /// Company resolution for both entry paths; the owner's last pick is
   /// remembered on this device so the picker is skipped next time.
   static CompanySessionResolver _companySession() => CompanySessionResolver(
-    rememberedOwnerCompany: OfflineBootstrapService().rememberedCompanyFor,
+    rememberedCompany: OfflineBootstrapService().rememberedCompanyFor,
   );
 
   static MaterialPageRoute _loginRoute() {
@@ -69,6 +69,10 @@ abstract class AppRouter {
   /// Owner guard for the company picker and companies admin (same
   /// defence-in-depth role as [redirectsNonAdmin]; rules enforce it).
   static bool redirectsNonOwner(UserModel? user) => user?.isOwner != true;
+
+  /// The company picker is for the owner and members of several companies.
+  static bool redirectsFromPicker(UserModel? user) =>
+      user == null || !(user.isOwner || user.hasManyCompanies);
 
   /// Non-admin / unauthenticated diversion target for privileged routes.
   static MaterialPageRoute _homeRoute(UserModel user) {
@@ -118,7 +122,7 @@ abstract class AppRouter {
 
       case RouteName.companyPicker:
         final pickerUser = setting.arguments;
-        if (pickerUser is! UserModel || redirectsNonOwner(pickerUser)) {
+        if (pickerUser is! UserModel || redirectsFromPicker(pickerUser)) {
           return _loginRoute();
         }
         return MaterialPageRoute(

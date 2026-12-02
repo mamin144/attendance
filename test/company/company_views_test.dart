@@ -93,9 +93,37 @@ void main() {
     expect(opened, [RouteName.adminUsers]);
   });
 
+  testWidgets('a member sees only their own companies', (tester) async {
+    final member = UserModel.fromMap('m1', {
+      'role': 'admin',
+      'companyIds': ['A', 'B'],
+    });
+    final repo = FakeCompanyRepository({'A': 'Co A', 'B': 'Co B', 'C': 'Co C'});
+    await tester.pumpWidget(
+      host(CompanyPickerView(user: member, repository: repo), []),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Co A'), findsOneWidget);
+    expect(find.text('Co B'), findsOneWidget);
+    expect(find.text('Co C'), findsNothing);
+    expect(find.text('إضافة شركة'), findsNothing);
+  });
+
+  test('picker is for the owner and multi-company members only', () {
+    final one = UserModel.fromMap('a', {'role': 'admin', 'companyIds': ['A']});
+    final two = UserModel.fromMap('b', {
+      'role': 'employee',
+      'companyIds': ['A', 'B'],
+    });
+    expect(AppRouter.redirectsFromPicker(null), isTrue);
+    expect(AppRouter.redirectsFromPicker(one), isTrue);
+    expect(AppRouter.redirectsFromPicker(two), isFalse);
+    expect(AppRouter.redirectsFromPicker(owner()), isFalse);
+  });
+
   test('non-owner cannot open companies admin or picker', () {
     expect(AppRouter.redirectsNonOwner(null), isTrue);
-    final admin = UserModel.fromMap('a', {'role': 'admin', 'companyId': 'A'});
+    final admin = UserModel.fromMap('a', {'role': 'admin', 'companyIds': ['A']});
     expect(AppRouter.redirectsNonOwner(admin), isTrue);
     expect(AppRouter.redirectsNonOwner(owner()), isFalse);
   });

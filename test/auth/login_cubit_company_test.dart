@@ -22,7 +22,7 @@ class _SignIn extends AuthService {
     title: '',
     department: '',
     role: 'employee',
-    companyId: 'A',
+    companyIds: const ['A'],
     createdAt: Timestamp.fromMillisecondsSinceEpoch(0),
   );
 }

@@ -19,9 +19,11 @@ class UserModel {
   /// documented in AuthService.provisionManagedUser).
   final String? employeeId;
 
-  /// Company this account belongs to (`companies/{companyId}`). Null only
-  /// for the owner, who works above all companies.
-  final String? companyId;
+  /// Companies this account belongs to (`companies/{id}`), with the same
+  /// role in each. Empty only for the owner, who works above all
+  /// companies. Legacy single-company documents (`companyId`) read as a
+  /// one-item list.
+  final List<String> companyIds;
 
   final Timestamp createdAt;
   final bool isOnline;
@@ -50,7 +52,7 @@ class UserModel {
     required this.role,
     this.status = statusActive,
     this.employeeId,
-    this.companyId,
+    this.companyIds = const [],
     required this.createdAt,
     this.isOnline = false,
     this.lastSeenAt,
@@ -79,7 +81,7 @@ class UserModel {
       phoneNumber: data['phoneNumber'] ?? '',
       status: data['status'] ?? statusActive,
       employeeId: data['employeeId'] as String?,
-      companyId: data['companyId'] as String?,
+      companyIds: _companyIdsOf(data),
       createdAt: data['createdAt'] is Timestamp
           ? data['createdAt']
           : Timestamp.now(),
@@ -114,7 +116,7 @@ class UserModel {
     // Optional: omitted while null so the create-rule key allowlist and
     // old readers both stay exact.
     if (employeeId != null) map['employeeId'] = employeeId;
-    if (companyId != null) map['companyId'] = companyId;
+    if (companyIds.isNotEmpty) map['companyIds'] = companyIds;
     // Binding keys are omitted while null on purpose: the create rule
     // forbids their presence, so provisioning must not send them at all.
     if (boundDeviceId != null) map['boundDeviceId'] = boundDeviceId;
@@ -125,6 +127,21 @@ class UserModel {
   }
 
   bool get isOwner => role == 'owner';
+
+  /// Works in more than one company (picks one at sign-in, can switch).
+  bool get hasManyCompanies => companyIds.length > 1;
+
+  static List<String> _companyIdsOf(Map<String, dynamic> data) {
+    final list = data['companyIds'];
+    if (list is List) {
+      return [
+        for (final id in list)
+          if (id is String && id.isNotEmpty) id,
+      ];
+    }
+    final legacy = data['companyId'];
+    return legacy is String && legacy.isNotEmpty ? [legacy] : const [];
+  }
 
   /// Platform administrator. The CEO role carries the same authority
   /// (approved 2026-11-05): full capabilities, distinct label. Inside a
@@ -162,7 +179,7 @@ class UserModel {
       role: role ?? this.role,
       status: status ?? this.status,
       employeeId: clearEmployeeId ? null : (employeeId ?? this.employeeId),
-      companyId: companyId,
+      companyIds: companyIds,
       createdAt: createdAt,
       isOnline: isOnline ?? this.isOnline,
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,

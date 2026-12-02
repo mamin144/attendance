@@ -52,3 +52,7 @@ app.*.map.json
 android/key.properties
 **/*.jks
 **/*.keystore
+
+# Local working files (test logs, emulator test deps)
+.superpowers/
+test/rules/node_modules/

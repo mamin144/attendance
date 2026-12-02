@@ -45,7 +45,7 @@ class _AuthGateViewState extends State<AuthGateView> {
                 SessionRestorer(
                   // The owner's last pick on this device skips the picker.
                   resolveCompany: CompanySessionResolver(
-                    rememberedOwnerCompany:
+                    rememberedCompany:
                         OfflineBootstrapService().rememberedCompanyFor,
                   ).resolve,
                 ))

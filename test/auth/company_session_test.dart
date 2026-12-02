@@ -37,7 +37,11 @@ class _Devices extends DeviceIdentityProvider {
       const DeviceIdentity(id: 'android:abc123', label: 'test');
 }
 
-UserModel user({String role = 'employee', String? companyId}) => UserModel(
+UserModel user({
+  String role = 'employee',
+  String? companyId,
+  List<String>? companyIds,
+}) => UserModel(
   uid: 'u1',
   name: 'U',
   email: 'u@x.com',
@@ -45,7 +49,7 @@ UserModel user({String role = 'employee', String? companyId}) => UserModel(
   title: '',
   department: 'HR',
   role: role,
-  companyId: companyId,
+  companyIds: companyIds ?? [?companyId],
   boundDeviceId: 'android:abc123',
   createdAt: Timestamp.fromMillisecondsSinceEpoch(0),
 );
@@ -55,8 +59,9 @@ void main() {
 
   ({SessionRestorer restorer, List<int> signOuts}) restorerFor(
     UserModel profile,
-    Map<String, String> companies,
-  ) {
+    Map<String, String> companies, {
+    String? remembered,
+  }) {
     final signOuts = <int>[];
     final restorer = SessionRestorer(
       readRestoredUid: () async => profile.uid,
@@ -66,6 +71,7 @@ void main() {
       isConnected: () async => true,
       resolveCompany: CompanySessionResolver(
         repository: FakeCompanyRepository(companies),
+        rememberedCompany: (_) async => remembered,
       ).resolve,
     );
     return (restorer: restorer, signOuts: signOuts);
@@ -103,6 +109,45 @@ void main() {
     expect(CompanyScope.currentId, isNull);
   });
 
+  test('member of two companies without a remembered pick gets the picker',
+      () async {
+    final r = restorerFor(user(companyIds: ['A', 'B']), {
+      'A': 'Co A',
+      'B': 'Co B',
+    });
+    final result = await r.restorer.restore();
+    expect(result.verdict, SessionRestoreVerdict.needsCompany);
+    expect(CompanyScope.currentId, isNull);
+  });
+
+  test('member of two companies enters the remembered one', () async {
+    final r = restorerFor(
+      user(companyIds: ['A', 'B']),
+      {'A': 'Co A', 'B': 'Co B'},
+      remembered: 'B',
+    );
+    final result = await r.restorer.restore();
+    expect(result.verdict, SessionRestoreVerdict.restored);
+    expect(CompanyScope.currentId, 'B');
+  });
+
+  test('a remembered company the member left is ignored', () async {
+    final r = restorerFor(
+      user(companyIds: ['A', 'B']),
+      {'A': 'Co A', 'B': 'Co B', 'C': 'Co C'},
+      remembered: 'C',
+    );
+    final result = await r.restorer.restore();
+    expect(result.verdict, SessionRestoreVerdict.needsCompany);
+  });
+
+  test('deleted companies are skipped; one left enters directly', () async {
+    final r = restorerFor(user(companyIds: ['gone', 'A']), {'A': 'Co A'});
+    final result = await r.restorer.restore();
+    expect(result.verdict, SessionRestoreVerdict.restored);
+    expect(CompanyScope.currentId, 'A');
+  });
+
   test('sign-out clears scope', () async {
     CompanyScope.set(id: 'A', name: 'A');
     await AuthService.clearCompanyOnSignOut();
@@ -112,7 +157,15 @@ void main() {
   test('owner counts as admin, owner role is not assignable', () {
     expect(user(role: 'owner').isOwner, isTrue);
     expect(user(role: 'owner').isAdmin, isTrue);
-    expect(UserModel.fromMap('x', {'companyId': 'A'}).companyId, 'A');
-    expect(user(companyId: 'A').toFirestore()['companyId'], 'A');
+    // Legacy single-company documents read as a one-item list.
+    expect(UserModel.fromMap('x', {'companyId': 'A'}).companyIds, ['A']);
+    expect(
+      UserModel.fromMap('x', {
+        'companyIds': ['A', 'B'],
+      }).companyIds,
+      ['A', 'B'],
+    );
+    expect(user(companyId: 'A').toFirestore()['companyIds'], ['A']);
+    expect(user(companyId: 'A').toFirestore().containsKey('companyId'), isFalse);
   });
 }
