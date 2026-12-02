@@ -19,6 +19,10 @@ class UserModel {
   /// documented in AuthService.provisionManagedUser).
   final String? employeeId;
 
+  /// Company this account belongs to (`companies/{companyId}`). Null only
+  /// for the owner, who works above all companies.
+  final String? companyId;
+
   final Timestamp createdAt;
   final bool isOnline;
   final Timestamp? lastSeenAt;
@@ -46,6 +50,7 @@ class UserModel {
     required this.role,
     this.status = statusActive,
     this.employeeId,
+    this.companyId,
     required this.createdAt,
     this.isOnline = false,
     this.lastSeenAt,
@@ -74,6 +79,7 @@ class UserModel {
       phoneNumber: data['phoneNumber'] ?? '',
       status: data['status'] ?? statusActive,
       employeeId: data['employeeId'] as String?,
+      companyId: data['companyId'] as String?,
       createdAt: data['createdAt'] is Timestamp
           ? data['createdAt']
           : Timestamp.now(),
@@ -84,7 +90,8 @@ class UserModel {
       boundDeviceId: data['boundDeviceId'] as String?,
       boundDeviceLabel: data['boundDeviceLabel'] as String?,
       boundDeviceAt: data['boundDeviceAt'] as Timestamp?,
-      assignedSiteIds: (data['assignedSiteIds'] as List?)
+      assignedSiteIds:
+          (data['assignedSiteIds'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -107,6 +114,7 @@ class UserModel {
     // Optional: omitted while null so the create-rule key allowlist and
     // old readers both stay exact.
     if (employeeId != null) map['employeeId'] = employeeId;
+    if (companyId != null) map['companyId'] = companyId;
     // Binding keys are omitted while null on purpose: the create rule
     // forbids their presence, so provisioning must not send them at all.
     if (boundDeviceId != null) map['boundDeviceId'] = boundDeviceId;
@@ -116,9 +124,12 @@ class UserModel {
     return map;
   }
 
+  bool get isOwner => role == 'owner';
+
   /// Platform administrator. The CEO role carries the same authority
-  /// (approved 2026-11-05): full capabilities, distinct label.
-  bool get isAdmin => role == 'admin' || role == UserRole.ceo;
+  /// (approved 2026-11-05): full capabilities, distinct label. Inside a
+  /// company the owner has full admin rights too.
+  bool get isAdmin => role == 'admin' || role == UserRole.ceo || isOwner;
   bool get isHr => role == 'hr';
   bool get isManager => role == 'manager';
   bool get isITTeam => department.toLowerCase() == 'it';
@@ -151,6 +162,7 @@ class UserModel {
       role: role ?? this.role,
       status: status ?? this.status,
       employeeId: clearEmployeeId ? null : (employeeId ?? this.employeeId),
+      companyId: companyId,
       createdAt: createdAt,
       isOnline: isOnline ?? this.isOnline,
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,

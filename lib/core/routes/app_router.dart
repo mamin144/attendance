@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:attendance/core/company/company_session.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/features/auth/view/login_view.dart';
 import 'package:attendance/features/auth/view/auth_gate_view.dart';
@@ -30,7 +31,10 @@ abstract class AppRouter {
   static MaterialPageRoute _loginRoute() {
     return MaterialPageRoute(
       builder: (_) => BlocProvider(
-        create: (context) => LoginCubit(authService: AuthService()),
+        create: (context) => LoginCubit(
+          authService: AuthService(),
+          resolveCompany: CompanySessionResolver().resolve,
+        ),
         child: const LoginView(),
       ),
     );

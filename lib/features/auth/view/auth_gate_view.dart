@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:attendance/core/company/company_session.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/core/widgets/app_feedback.dart';
 import 'package:attendance/features/auth/service/session_restoration.dart';
@@ -38,7 +39,12 @@ class _AuthGateViewState extends State<AuthGateView> {
   }
 
   Future<void> _restore() async {
-    final result = await (widget.restorer ?? SessionRestorer()).restore();
+    final result =
+        await (widget.restorer ??
+                SessionRestorer(
+                  resolveCompany: CompanySessionResolver().resolve,
+                ))
+            .restore();
     if (!mounted || _navigated) return;
     _navigated = true;
     switch (result.verdict) {
@@ -47,6 +53,12 @@ class _AuthGateViewState extends State<AuthGateView> {
           context,
           RouteName.appShell,
           arguments: AppShellArgs(user: result.user!),
+        );
+      case SessionRestoreVerdict.needsCompany:
+        Navigator.pushReplacementNamed(
+          context,
+          RouteName.companyPicker,
+          arguments: result.user!,
         );
       case SessionRestoreVerdict.signedOut:
       case SessionRestoreVerdict.restoredOffline:
@@ -73,10 +85,7 @@ class _AuthGateViewState extends State<AuthGateView> {
           children: [
             Icon(Icons.badge_outlined, size: 48, color: scheme.primary),
             const SizedBox(height: 16),
-            Text(
-              'Attendance',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Attendance', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 24),
             const SizedBox(
               width: 28,

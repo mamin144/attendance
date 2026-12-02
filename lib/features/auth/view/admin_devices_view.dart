@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:attendance/core/theme/app_radius.dart';
@@ -69,10 +69,7 @@ class _AdminDevicesBody extends StatelessWidget {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Text(
-                    l.devicesAdminOnly,
-                    textAlign: TextAlign.center,
-                  ),
+                  child: Text(l.devicesAdminOnly, textAlign: TextAlign.center),
                 ),
               );
             }

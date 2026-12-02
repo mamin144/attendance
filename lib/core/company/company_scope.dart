@@ -81,6 +81,5 @@ extension CompanyFirestore on FirebaseFirestore {
   CollectionReference<Map<String, dynamic>> companyCollectionFor(
     String companyId,
     String name,
-  ) =>
-      collection(companyPath(companyId, name));
+  ) => collection(companyPath(companyId, name));
 }

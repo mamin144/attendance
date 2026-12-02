@@ -1,6 +1,7 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:attendance/core/company/company_session.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/attendance/offline/connectivity_probe.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
@@ -55,6 +56,9 @@ enum SessionRestoreVerdict {
   /// device binding still points at THIS device: continue into the shell.
   restored,
 
+  /// Signed in as the owner: pick a company before the shell.
+  needsCompany,
+
   /// The restored session is no longer valid for this device (binding
   /// cleared by an admin unbind, rebound to another device, or the
   /// account was deactivated): sign out with an actionable message.
@@ -80,15 +84,18 @@ class SessionRestoreResult {
 
   const SessionRestoreResult._(this.verdict, {this.user, this.message});
 
-  const SessionRestoreResult.signedOut() : this._(SessionRestoreVerdict.signedOut);
+  const SessionRestoreResult.signedOut()
+    : this._(SessionRestoreVerdict.signedOut);
   const SessionRestoreResult.restoredOffline()
-      : this._(SessionRestoreVerdict.restoredOffline);
+    : this._(SessionRestoreVerdict.restoredOffline);
   const SessionRestoreResult.restored(UserModel user)
-      : this._(SessionRestoreVerdict.restored, user: user);
+    : this._(SessionRestoreVerdict.restored, user: user);
+  const SessionRestoreResult.needsCompany(UserModel user)
+    : this._(SessionRestoreVerdict.needsCompany, user: user);
   const SessionRestoreResult.invalidated(String message)
-      : this._(SessionRestoreVerdict.invalidated, message: message);
+    : this._(SessionRestoreVerdict.invalidated, message: message);
   const SessionRestoreResult.failed(String message)
-      : this._(SessionRestoreVerdict.failed, message: message);
+    : this._(SessionRestoreVerdict.failed, message: message);
 }
 
 /// Restores a persisted Firebase session at startup (web refresh /
@@ -117,12 +124,17 @@ class SessionRestorer {
 
   final Future<bool> Function() isConnected;
 
+  /// Decides the company (and sets the scope). Required on purpose: no
+  /// default may let a restored session in without a company.
+  final Future<CompanyResolution> Function(UserModel user) resolveCompany;
+
   SessionRestorer({
     Future<String?> Function()? readRestoredUid,
     Future<UserModel> Function(String uid)? readProfile,
     Future<void> Function()? performSignOut,
     this.deviceIds = const DeviceIdentityProvider(),
     Future<bool> Function()? isConnected,
+    required this.resolveCompany,
   }) : readRestoredUid = readRestoredUid ?? _defaultRestoredUid,
        readProfile = readProfile ?? _defaultReadProfile,
        performSignOut = performSignOut ?? _defaultSignOut,
@@ -223,7 +235,26 @@ class SessionRestorer {
         SessionMessages.bindingOtherDevice,
       );
     }
-    return SessionRestoreResult.restored(profile);
+    final CompanyResolution company;
+    try {
+      company = await resolveCompany(profile);
+    } catch (_) {
+      await _signOutQuietly();
+      return const SessionRestoreResult.failed(
+        CompanySessionResolver.lookupFailedMessage,
+      );
+    }
+    switch (company) {
+      case CompanyReady():
+        return SessionRestoreResult.restored(profile);
+      case CompanyNeedsPicker():
+        return SessionRestoreResult.needsCompany(profile);
+      case CompanyUnlinked():
+        await _signOutQuietly();
+        return const SessionRestoreResult.invalidated(
+          CompanySessionResolver.unlinkedMessage,
+        );
+    }
   }
 
   Future<void> _signOutQuietly() async {

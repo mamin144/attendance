@@ -1,5 +1,6 @@
-﻿import 'package:bloc/bloc.dart';
+import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:attendance/core/company/company_session.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
 import 'package:attendance/features/auth/service/auth_service.dart';
@@ -15,7 +16,13 @@ part 'login_state.dart';
 class LoginCubit extends Cubit<LoginState> {
   final AuthService authService;
 
-  LoginCubit({required this.authService}) : super(const LoginInitial());
+  /// Decides the company after a successful sign-in (and sets the scope).
+  /// Required on purpose: there is no "skip" default that would let a
+  /// user in without a company.
+  final Future<CompanyResolution> Function(UserModel user) resolveCompany;
+
+  LoginCubit({required this.authService, required this.resolveCompany})
+    : super(const LoginInitial());
 
   /// Attempt to login with email and password.
   ///
@@ -33,7 +40,17 @@ class LoginCubit extends Cubit<LoginState> {
         password: password,
         rememberMe: rememberMe,
       );
-      emit(LoginSuccess(user));
+      switch (await resolveCompany(user)) {
+        case CompanyReady():
+          emit(LoginSuccess(user));
+        case CompanyNeedsPicker():
+          emit(LoginNeedsCompany(user));
+        case CompanyUnlinked():
+          try {
+            await authService.signOut();
+          } catch (_) {}
+          emit(const LoginError(CompanySessionResolver.unlinkedMessage));
+      }
     } catch (e) {
       emit(LoginError(friendlyErrorMessage(e)));
     }

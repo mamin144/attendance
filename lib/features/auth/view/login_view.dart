@@ -1,7 +1,8 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:attendance/core/company/company_session.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/core/theme/app_motion.dart';
 import 'package:attendance/core/theme/app_radius.dart';
@@ -128,14 +129,41 @@ class _LoginViewState extends State<LoginView>
         final restored = await _authService.restoreSession();
         if (restored != null) {
           if (!mounted) return;
-          unawaited(_bootstrap.refreshSiteCache());
-          Navigator.pushReplacementNamed(
-            context,
-            RouteName.appShell,
-            // offlineMode:false => full shell; restores only happen
-            // online, so no restricted-entry confinement is needed.
-            arguments: AppShellArgs(user: restored),
-          );
+          // Same company decision as the login form: employees enter
+          // their company, the owner picks one, unlinked accounts leave.
+          final CompanyResolution company;
+          try {
+            company = await context.read<LoginCubit>().resolveCompany(restored);
+          } catch (_) {
+            await _authService.signOut();
+            return _offlineStartup();
+          }
+          if (!mounted) return;
+          switch (company) {
+            case CompanyReady():
+              unawaited(_bootstrap.refreshSiteCache());
+              Navigator.pushReplacementNamed(
+                context,
+                RouteName.appShell,
+                // offlineMode:false => full shell; restores only happen
+                // online, so no restricted-entry confinement is needed.
+                arguments: AppShellArgs(user: restored),
+              );
+            case CompanyNeedsPicker():
+              Navigator.pushReplacementNamed(
+                context,
+                RouteName.companyPicker,
+                arguments: restored,
+              );
+            case CompanyUnlinked():
+              await _authService.signOut();
+              if (!mounted) return;
+              showAppSnack(
+                context,
+                CompanySessionResolver.unlinkedMessage,
+                kind: AppSnackKind.error,
+              );
+          }
           return;
         }
       }
@@ -195,6 +223,13 @@ class _LoginViewState extends State<LoginView>
         if (state is LoginError) {
           showAppSnack(context, state.message, kind: AppSnackKind.error);
         }
+        if (state is LoginNeedsCompany) {
+          Navigator.pushReplacementNamed(
+            context,
+            RouteName.companyPicker,
+            arguments: state.user,
+          );
+        }
         if (state is LoginSuccess) {
           // P1: record the minimal session snapshot + refresh the site
           // cache fire-and-forget. Both are failure-safe by design
@@ -243,7 +278,10 @@ class _LoginViewState extends State<LoginView>
                               const SizedBox(height: AppSpacing.xxl),
                               _BrandBlock(),
                               const SizedBox(height: AppSpacing.xxxl),
-                              Text(AppLocalizations.of(context)!.welcomeBack, style: text.displaySmall),
+                              Text(
+                                AppLocalizations.of(context)!.welcomeBack,
+                                style: text.displaySmall,
+                              ),
                               const SizedBox(height: AppSpacing.xs),
                               Text(
                                 AppLocalizations.of(context)!.signInSubtitle,
@@ -269,7 +307,9 @@ class _LoginViewState extends State<LoginView>
                                           CrossAxisAlignment.stretch,
                                       children: [
                                         CustomTextFormField(
-                                          hintText: AppLocalizations.of(context)!.loginEmailLabel,
+                                          hintText: AppLocalizations.of(
+                                            context,
+                                          )!.loginEmailLabel,
                                           controller: emailController,
                                           keyboardType:
                                               TextInputType.emailAddress,
@@ -283,12 +323,16 @@ class _LoginViewState extends State<LoginView>
                                           validator: (value) {
                                             final v = value?.trim() ?? '';
                                             if (v.isEmpty) {
-                                              return AppLocalizations.of(context)!.authEmailRequired;
+                                              return AppLocalizations.of(
+                                                context,
+                                              )!.authEmailRequired;
                                             }
                                             if (!RegExp(
                                               r'\S+@\S+\.\S+',
                                             ).hasMatch(v)) {
-                                              return AppLocalizations.of(context)!.authEmailInvalid;
+                                              return AppLocalizations.of(
+                                                context,
+                                              )!.authEmailInvalid;
                                             }
                                             return null;
                                           },
@@ -296,7 +340,9 @@ class _LoginViewState extends State<LoginView>
                                         const SizedBox(height: AppSpacing.md),
                                         CustomTextFormField(
                                           controller: passwordController,
-                                          hintText: AppLocalizations.of(context)!.loginPasswordHint,
+                                          hintText: AppLocalizations.of(
+                                            context,
+                                          )!.loginPasswordHint,
                                           isPassword: true,
                                           autofillHints: const [
                                             AutofillHints.password,
@@ -312,7 +358,9 @@ class _LoginViewState extends State<LoginView>
                                           validator: (value) {
                                             if (value == null ||
                                                 value.isEmpty) {
-                                              return AppLocalizations.of(context)!.authPasswordRequired;
+                                              return AppLocalizations.of(
+                                                context,
+                                              )!.authPasswordRequired;
                                             }
                                             return null;
                                           },
@@ -335,7 +383,9 @@ class _LoginViewState extends State<LoginView>
                                           child: TextButton(
                                             onPressed: () {},
                                             child: Text(
-                                              AppLocalizations.of(context)!.loginForgotPassword,
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.loginForgotPassword,
                                             ),
                                           ),
                                         ),
@@ -358,7 +408,11 @@ class _LoginViewState extends State<LoginView>
                                                                 .onPrimary,
                                                           ),
                                                     )
-                                                  : Text(AppLocalizations.of(context)!.loginButton),
+                                                  : Text(
+                                                      AppLocalizations.of(
+                                                        context,
+                                                      )!.loginButton,
+                                                    ),
                                             );
                                           },
                                         ),
@@ -370,7 +424,9 @@ class _LoginViewState extends State<LoginView>
                               const SizedBox(height: AppSpacing.xxxl),
                               Center(
                                 child: Text(
-                                  AppLocalizations.of(context)!.loginAccountsNote,
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.loginAccountsNote,
                                   style: text.bodySmall,
                                   textAlign: TextAlign.center,
                                 ),
@@ -456,7 +512,10 @@ class _RememberMeRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppLocalizations.of(context)!.rememberMe, style: text.bodyLarge),
+              Text(
+                AppLocalizations.of(context)!.rememberMe,
+                style: text.bodyLarge,
+              ),
               const SizedBox(height: 2),
               Text(
                 value

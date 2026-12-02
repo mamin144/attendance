@@ -45,3 +45,13 @@ class LoginError extends LoginState {
   @override
   List<Object?> get props => [message];
 }
+
+/// Signed in as the owner: pick a company before entering the shell.
+class LoginNeedsCompany extends LoginState {
+  final UserModel user;
+
+  const LoginNeedsCompany(this.user);
+
+  @override
+  List<Object?> get props => [user];
+}

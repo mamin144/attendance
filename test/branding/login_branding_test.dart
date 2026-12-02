@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../helpers/test_app.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/core/theme/app_theme.dart';
 import 'package:attendance/features/attendance/offline/offline_bootstrap.dart';
@@ -80,7 +81,10 @@ void main() {
   }
 
   Future<void> pumpLogin(WidgetTester tester) async {
-    final cubit = LoginCubit(authService: _FakeSignInService(user: user()));
+    final cubit = LoginCubit(
+      authService: _FakeSignInService(user: user()),
+      resolveCompany: readyCompany,
+    );
     addTearDown(cubit.close);
     await tester.pumpWidget(
       wrap(
@@ -96,9 +100,7 @@ void main() {
   }
 
   group('login screen branding', () {
-    testWidgets('shows the exact company name `Attendance`', (
-      tester,
-    ) async {
+    testWidgets('shows the exact company name `Attendance`', (tester) async {
       await pumpLogin(tester);
 
       expect(find.text('Attendance'), findsOneWidget);
@@ -136,7 +138,10 @@ void main() {
       tester,
     ) async {
       final navigated = <String>[];
-      final cubit = LoginCubit(authService: _FakeSignInService(user: user()));
+      final cubit = LoginCubit(
+        authService: _FakeSignInService(user: user()),
+        resolveCompany: readyCompany,
+      );
       addTearDown(cubit.close);
       await tester.pumpWidget(
         wrap(

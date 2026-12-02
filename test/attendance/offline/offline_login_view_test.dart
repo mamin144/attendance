@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../helpers/test_app.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/core/theme/app_theme.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
@@ -81,7 +82,10 @@ void main() {
   group('LoginView offline startup', () {
     testWidgets('ineligible startup stays on login silently', (tester) async {
       final navigated = <String>[];
-      final cubit = LoginCubit(authService: _FakeSignInService(user: user()));
+      final cubit = LoginCubit(
+        authService: _FakeSignInService(user: user()),
+        resolveCompany: readyCompany,
+      );
       addTearDown(cubit.close);
       await tester.pumpWidget(
         wrap(
@@ -105,7 +109,10 @@ void main() {
       tester,
     ) async {
       final navigated = <String>[];
-      final cubit = LoginCubit(authService: _FakeSignInService(user: user()));
+      final cubit = LoginCubit(
+        resolveCompany: readyCompany,
+        authService: _FakeSignInService(user: user()),
+      );
       addTearDown(cubit.close);
       final boot = _SpyBootstrap(
         decision: OfflineStartupDecision.eligible(
@@ -135,7 +142,10 @@ void main() {
       tester,
     ) async {
       final navigated = <String>[];
-      final cubit = LoginCubit(authService: _FakeSignInService(user: user()));
+      final cubit = LoginCubit(
+        resolveCompany: readyCompany,
+        authService: _FakeSignInService(user: user()),
+      );
       addTearDown(cubit.close);
       final boot = _SpyBootstrap(
         decision: OfflineStartupDecision.denied(OfflineDenyReason.noSession),
@@ -156,6 +166,7 @@ void main() {
     testWidgets('failed login records nothing and stays', (tester) async {
       final navigated = <String>[];
       final cubit = LoginCubit(
+        resolveCompany: readyCompany,
         authService: _FakeSignInService(user: user(), fail: true),
       );
       addTearDown(cubit.close);
@@ -183,7 +194,10 @@ void main() {
       // restricted shell on EVERY launch -- including fully online ones,
       // which is why killing the app never helped.
       final navigated = <String>[];
-      final cubit = LoginCubit(authService: _FakeSignInService(user: user()));
+      final cubit = LoginCubit(
+        authService: _FakeSignInService(user: user()),
+        resolveCompany: readyCompany,
+      );
       addTearDown(cubit.close);
       final boot = _SpyBootstrap(
         decision: OfflineStartupDecision.eligible(
@@ -209,7 +223,10 @@ void main() {
       tester,
     ) async {
       final navigated = <String>[];
-      final cubit = LoginCubit(authService: _FakeSignInService(user: user()));
+      final cubit = LoginCubit(
+        authService: _FakeSignInService(user: user()),
+        resolveCompany: readyCompany,
+      );
       addTearDown(cubit.close);
       final boot = _SpyBootstrap(
         decision: OfflineStartupDecision.eligible(
@@ -233,7 +250,10 @@ void main() {
     ) async {
       final navigated = <String>[];
       final service = _FakeSignInService(user: user());
-      final cubit = LoginCubit(authService: service);
+      final cubit = LoginCubit(
+        authService: service,
+        resolveCompany: readyCompany,
+      );
       addTearDown(cubit.close);
       final boot = _SpyBootstrap(
         decision: OfflineStartupDecision.denied(OfflineDenyReason.noSession),
@@ -258,7 +278,10 @@ void main() {
     ) async {
       final navigated = <String>[];
       final service = _FakeSignInService(user: user());
-      final cubit = LoginCubit(authService: service);
+      final cubit = LoginCubit(
+        authService: service,
+        resolveCompany: readyCompany,
+      );
       addTearDown(cubit.close);
       final boot = _SpyBootstrap(
         decision: OfflineStartupDecision.denied(OfflineDenyReason.noSession),

@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -143,12 +143,15 @@ class WebInstallationIdentity {
     if (inFlight != null) return inFlight.future;
     final completer = Completer<DeviceIdentity>();
     _onceInit = completer;
-    loadOrInit(store: store, random: random).then((identity) {
-      completer.complete(identity);
-    }, onError: (Object error, StackTrace stackTrace) {
-      if (identical(_onceInit, completer)) _onceInit = null;
-      completer.completeError(error, stackTrace);
-    });
+    loadOrInit(store: store, random: random).then(
+      (identity) {
+        completer.complete(identity);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (identical(_onceInit, completer)) _onceInit = null;
+        completer.completeError(error, stackTrace);
+      },
+    );
     return completer.future;
   }
 
@@ -165,7 +168,9 @@ class WebInstallationIdentity {
 
   /// Accepts only exactly the shape this class generates.
   static bool isWellFormed(String value) =>
-      value.length == 44 && value.startsWith('web:') && _hex(value.substring(4));
+      value.length == 44 &&
+      value.startsWith('web:') &&
+      _hex(value.substring(4));
 
   static bool _hex(String s) {
     for (final c in s.codeUnits) {

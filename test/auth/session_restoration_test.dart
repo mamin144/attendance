@@ -1,6 +1,7 @@
 ﻿import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../helpers/test_app.dart';
 import 'package:attendance/core/routes/route_name.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
@@ -48,6 +49,7 @@ class _Harness {
       );
 
   SessionRestorer build() => SessionRestorer(
+        resolveCompany: readyCompany,
         readRestoredUid: () async {
           if (uidError != null) throw uidError!;
           return restoredUid;
@@ -206,6 +208,7 @@ void main() {
       final h = _Harness()..profileBoundDeviceId = null;
       int attempted = 0;
       final restorer = SessionRestorer(
+        resolveCompany: readyCompany,
         readRestoredUid: () async => 'emp-1',
         readProfile: (_) async => h.profile(),
         performSignOut: () async {

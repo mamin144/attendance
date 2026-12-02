@@ -27,6 +27,8 @@ abstract class RouteName {
   /// `LocationProbeGate.enabled`, which is constant-false in release, so a
   /// release build has no route to it at all.
   static const String devLocationProbe = '/dev/locationProbe';
+  static const String companyPicker = '/companyPicker';
+  static const String companiesAdmin = '/companiesAdmin';
 }
 
 /// Phase visibility flags (reversible, no code deletion).

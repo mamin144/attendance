@@ -1,4 +1,4 @@
-﻿import 'dart:math';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:firebase_auth/firebase_auth.dart';
@@ -202,8 +202,12 @@ class AuthService {
   }
 
   /// Sign out
+  /// Leaving the account always leaves its company too.
+  static Future<void> clearCompanyOnSignOut() async => CompanyScope.clear();
+
   Future<void> signOut() async {
     try {
+      await clearCompanyOnSignOut();
       await _auth.signOut();
     } catch (e) {
       throw AppException(
@@ -284,19 +288,19 @@ class AuthService {
           .collection(AppConstants.usersCollection)
           .doc(uid)
           .snapshots()
-          .map(
-            (snap) {
-              if (!snap.exists) {
-                throw AppException(
-                  message: 'We couldn\'t find your profile. Please contact your administrator.',
-                );
-              }
-              return UserModel.fromFirestore(snap);
-            },
-          )
+          .map((snap) {
+            if (!snap.exists) {
+              throw AppException(
+                message:
+                    'We couldn\'t find your profile. Please contact your administrator.',
+              );
+            }
+            return UserModel.fromFirestore(snap);
+          })
           .handleError(
             (e) => throw AppException(
-              message: 'Failed to load your profile. ${friendlyErrorMessage(e)}',
+              message:
+                  'Failed to load your profile. ${friendlyErrorMessage(e)}',
               originalException: e,
             ),
           );

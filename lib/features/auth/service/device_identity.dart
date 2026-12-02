@@ -1,8 +1,7 @@
-﻿import 'package:attendance/core/utils/app_exceptions.dart';
+import 'package:attendance/core/utils/app_exceptions.dart';
 import 'package:attendance/features/auth/service/web_installation_identity.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
-
 
 /// Outcome of comparing the current device against a stored binding.
 /// Pure decision (see [resolveBinding]) so it is unit-testable without

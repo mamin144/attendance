@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -109,8 +109,7 @@ class BindingDocumentEvent {
   const BindingDocumentEvent({required this.data, required this.fromCache});
 }
 
-class _BindingInvalidationWatcherState
-    extends State<BindingInvalidationWatcher>
+class _BindingInvalidationWatcherState extends State<BindingInvalidationWatcher>
     with WidgetsBindingObserver {
   StreamSubscription<BindingDocumentEvent>? _sub;
   String? _myDeviceId;
@@ -148,22 +147,26 @@ class _BindingInvalidationWatcherState
       return;
     }
     try {
-      _sub = (widget.bindingDataStream ??
-              FirebaseFirestore.instance
-                  .collection(AppConstants.usersCollection)
-                  .doc(widget.user.uid)
-                  .snapshots()
-                  .map(
-                    (snap) => BindingDocumentEvent(
-                      data: snap.data(),
-                      // Cached / latency-pending views never authorize an
-                      // invalidation; only server-confirmed state does.
-                      fromCache: snap.metadata.isFromCache,
-                    ),
-                  ))
-          .listen(_onSnapshot, onError: (_) {
-        // Stream trouble never signs anyone out by itself.
-      });
+      _sub =
+          (widget.bindingDataStream ??
+                  FirebaseFirestore.instance
+                      .collection(AppConstants.usersCollection)
+                      .doc(widget.user.uid)
+                      .snapshots()
+                      .map(
+                        (snap) => BindingDocumentEvent(
+                          data: snap.data(),
+                          // Cached / latency-pending views never authorize an
+                          // invalidation; only server-confirmed state does.
+                          fromCache: snap.metadata.isFromCache,
+                        ),
+                      ))
+              .listen(
+                _onSnapshot,
+                onError: (_) {
+                  // Stream trouble never signs anyone out by itself.
+                },
+              );
     } catch (_) {
       // Firestore unavailable (e.g. unit-test shells): passive watcher.
     }
@@ -194,8 +197,7 @@ class _BindingInvalidationWatcherState
   /// only works after a refresh / kill" no longer applies.
   Future<void> _verifyOnResume() async {
     if (!mounted || _myDeviceId == null || _invalidating) return;
-    final readFresh =
-        widget.readFreshBinding ?? _defaultReadFreshBinding;
+    final readFresh = widget.readFreshBinding ?? _defaultReadFreshBinding;
     String? bound;
     try {
       bound = await readFresh();
@@ -246,8 +248,11 @@ class _BindingInvalidationWatcherState
     }
     if (!mounted) return;
     try {
-      showAppSnack(context, message ?? SessionMessages.bindingReset,
-          kind: AppSnackKind.error);
+      showAppSnack(
+        context,
+        message ?? SessionMessages.bindingReset,
+        kind: AppSnackKind.error,
+      );
     } catch (_) {
       // The lockout must never depend on the snack bar succeeding (e.g.
       // no active Scaffold registered at the moment of invalidation).

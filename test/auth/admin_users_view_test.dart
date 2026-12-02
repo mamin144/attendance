@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../helpers/test_app.dart';
 import 'package:attendance/core/theme/app_theme.dart';
 import 'package:attendance/features/auth/cubit/login_cubit.dart';
 import 'package:attendance/features/auth/cubit/users_cubit.dart';
@@ -63,7 +64,10 @@ void main() {
               supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: BlocProvider(
-                create: (_) => LoginCubit(authService: FakeAuthService()),
+                create: (_) => LoginCubit(
+                  authService: FakeAuthService(),
+                  resolveCompany: readyCompany,
+                ),
                 // isConnected is injected so the view never touches the
                 // real connectivity channel (its 3s timeout timer cannot
                 // complete inside FakeAsync).
@@ -78,7 +82,13 @@ void main() {
       expect(find.text("Don't have an account?"), findsNothing);
       expect(find.text('Accounts are created by your admin.'), findsOneWidget);
       // Cubit still constructs (login flow intact).
-      expect(LoginCubit(authService: FakeAuthService()), isA<LoginCubit>());
+      expect(
+        LoginCubit(
+          authService: FakeAuthService(),
+          resolveCompany: readyCompany,
+        ),
+        isA<LoginCubit>(),
+      );
     });
   });
 

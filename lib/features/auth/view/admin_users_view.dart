@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:attendance/core/config/constants.dart';
 import 'package:attendance/core/theme/app_breakpoints.dart';
@@ -78,10 +78,7 @@ class _AdminUsersBody extends StatelessWidget {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Text(
-                    l.usersAdminOnly,
-                    textAlign: TextAlign.center,
-                  ),
+                  child: Text(l.usersAdminOnly, textAlign: TextAlign.center),
                 ),
               );
             }
@@ -331,9 +328,7 @@ class _UserRow extends StatelessWidget {
                                                     if (v == true) {
                                                       selected.add(site.id);
                                                     } else {
-                                                      selected.remove(
-                                                        site.id,
-                                                      );
+                                                      selected.remove(site.id);
                                                     }
                                                   });
                                                 },
@@ -344,13 +339,11 @@ class _UserRow extends StatelessWidget {
                               ),
                               actions: [
                                 TextButton(
-                                  onPressed: () =>
-                                      Navigator.pop(ctx, null),
+                                  onPressed: () => Navigator.pop(ctx, null),
                                   child: const Text('Cancel'),
                                 ),
                                 FilledButton(
-                                  onPressed: () =>
-                                      Navigator.pop(ctx, selected),
+                                  onPressed: () => Navigator.pop(ctx, selected),
                                   child: const Text('Done'),
                                 ),
                               ],
@@ -452,50 +445,71 @@ class _UsersTable extends StatelessWidget {
                       onPressed: () async {
                         final cubit = context.read<UsersCubit>();
                         List<SiteModel> sites = const [];
-                        try { sites = await SiteService().getSites(activeOnly: true); } catch (_) {}
+                        try {
+                          sites = await SiteService().getSites(
+                            activeOnly: true,
+                          );
+                        } catch (_) {}
                         if (!context.mounted) return;
                         final picked = await showDialog<List<String>>(
                           context: context,
                           builder: (ctx) {
-                            final selected = List<String>.from(u.assignedSiteIds);
+                            final selected = List<String>.from(
+                              u.assignedSiteIds,
+                            );
                             return StatefulBuilder(
                               builder: (ctx, setSt) => AlertDialog(
                                 title: Text('Assign sites for ${u.name}'),
                                 content: SizedBox(
                                   width: double.maxFinite,
                                   child: sites.isEmpty
-                                    ? const Text('No active sites yet.')
-                                    : SingleChildScrollView(
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            for (final site in sites)
-                                              CheckboxListTile(
-                                                value: selected.contains(site.id),
-                                                title: Text(site.name),
-                                                onChanged: (v) {
-                                                  setSt(() {
-                                                    if (v == true) {
-                                                      selected.add(site.id);
-                                                    } else {
-                                                      selected.remove(site.id);
-                                                    }
-                                                  });
-                                                },
-                                              ),
-                                          ],
+                                      ? const Text('No active sites yet.')
+                                      : SingleChildScrollView(
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              for (final site in sites)
+                                                CheckboxListTile(
+                                                  value: selected.contains(
+                                                    site.id,
+                                                  ),
+                                                  title: Text(site.name),
+                                                  onChanged: (v) {
+                                                    setSt(() {
+                                                      if (v == true) {
+                                                        selected.add(site.id);
+                                                      } else {
+                                                        selected.remove(
+                                                          site.id,
+                                                        );
+                                                      }
+                                                    });
+                                                  },
+                                                ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
                                 ),
                                 actions: [
-                                  TextButton(onPressed: () => Navigator.pop(ctx, null), child: const Text('Cancel')),
-                                  FilledButton(onPressed: () => Navigator.pop(ctx, selected), child: const Text('Done')),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, null),
+                                    child: const Text('Cancel'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () =>
+                                        Navigator.pop(ctx, selected),
+                                    child: const Text('Done'),
+                                  ),
                                 ],
                               ),
                             );
                           },
                         );
-                        if (picked != null) await cubit.updateUser(uid: u.uid, assignedSiteIds: picked);
+                        if (picked != null)
+                          await cubit.updateUser(
+                            uid: u.uid,
+                            assignedSiteIds: picked,
+                          );
                       },
                     ),
                   ),
