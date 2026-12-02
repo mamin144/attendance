@@ -209,7 +209,7 @@ firebase deploy --only firestore:rules --project attendance-c4f81 --dry-run
 
 ## 9. GitHub
 
-- الريبو الجديد: انظر رسالة الجلسة الأخيرة / `git remote -v` في `D:\Default Project\attendance`.
+- الريبو الجديد (خاص): https://github.com/mamin144/attendance — `origin` في `D:\Default Project\attendance`.
 - الفرع الأساسي: `main` (تاريخ نضيف من غير المشروع القديم).
 - المشروع القديم عنده 8 كوميتات على `ios-pwa` **مش مرفوعة** على ريبو المشروع القديم —
   ده قرار المستخدم، متلمسهوش.
