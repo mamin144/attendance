@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:attendance/core/company/company_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:attendance/core/config/constants.dart';
 import 'package:attendance/core/firebase/firebase_emulator_config.dart';
@@ -313,6 +314,7 @@ class AuthService {
     try {
       return _firestore
           .collection(AppConstants.usersCollection)
+          .where('companyId', isEqualTo: CompanyScope.requireId)
           .limit(100)
           .snapshots()
           .map(
@@ -438,6 +440,7 @@ class AuthService {
   Future<bool> isEmployeeIdTaken(String employeeId) async {
     final snap = await _firestore
         .collection(AppConstants.usersCollection)
+        .where('companyId', isEqualTo: CompanyScope.requireId)
         .where('employeeId', isEqualTo: employeeId)
         .limit(2)
         .get();
@@ -562,6 +565,7 @@ class AuthService {
       // on UserModel.employeeId). Self-match allowed when editing.
       final snap = await _firestore
           .collection(AppConstants.usersCollection)
+          .where('companyId', isEqualTo: CompanyScope.requireId)
           .where('employeeId', isEqualTo: eid)
           .limit(2)
           .get();

@@ -51,6 +51,26 @@ void main() {
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
 
+  test('user list queries filter by company', () {
+    final start = RegExp(
+      r"\.collection\(\s*(AppConstants\.usersCollection|'users')\s*\)",
+    );
+    final offenders = <String>[];
+    for (final f in libFiles()) {
+      final text = f.readAsStringSync();
+      for (final m in start.allMatches(text)) {
+        final end = text.indexOf(';', m.end);
+        final chain = text.substring(m.end, end < 0 ? text.length : end);
+        final singleDoc = chain.trimLeft().startsWith('.doc(');
+        if (!singleDoc && !chain.contains("'companyId'")) {
+          final line = '\n'.allMatches(text.substring(0, m.start)).length + 1;
+          offenders.add('${f.path.substring(root.length + 1)}:$line');
+        }
+      }
+    }
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
   test('storage paths start in the company folder', () {
     final rawRef = RegExp(r"\.ref\(\s*'|\.child\(\s*'attendance/");
     final offenders = <String>[];
