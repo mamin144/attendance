@@ -370,7 +370,7 @@ class OfflineEvent extends Equatable {
     _requireNonEmpty(siteName, 'siteName');
     _requireNonEmpty(deviceId, 'deviceId');
     _requireNonEmpty(userName, 'userName');
-    _requireNonEmpty(department, 'department');
+    // department is optional (owner decision 2026-12-02): may be empty.
     if (latitude < -90 || latitude > 90) {
       throw ArgumentError('Latitude must be between -90 and 90');
     }

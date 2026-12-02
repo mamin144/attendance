@@ -302,9 +302,6 @@ class AttendanceReviewRequest extends Equatable {
     if (ownerName.trim().isEmpty) {
       throw ArgumentError('ownerName must not be empty');
     }
-    if (department.trim().isEmpty) {
-      throw ArgumentError('department must not be empty');
-    }
     if (kind != 'in' && kind != 'out') {
       throw ArgumentError('kind must be "in" or "out", got "$kind"');
     }

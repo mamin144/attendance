@@ -69,21 +69,19 @@ class Validators {
     return null;
   }
 
-  /// Validates title
+  /// Title is optional (owner decision 2026-12-02): only a length cap.
   static String? validateTitle(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Title is required';
+    if (value != null && value.trim().length > 100) {
+      return 'Title is too long';
     }
-
     return null;
   }
 
-  /// Validates department
+  /// Department is optional (owner decision 2026-12-02): only a length cap.
   static String? validateDepartment(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Department is required';
+    if (value != null && value.trim().length > 100) {
+      return 'Department is too long';
     }
-
     return null;
   }
 

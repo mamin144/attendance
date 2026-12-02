@@ -153,10 +153,11 @@ service cloud.firestore {
         && d.get('email', null) is string
         && d.get('email', '').size() > 3
         && d.get('phoneNumber', null) is string
-        && d.get('title', null) is string
-        && d.get('title', '').size() > 0
-        && d.get('department', null) is string
-        && d.get('department', '').size() > 0
+        // Title and department are optional (owner decision 2026-12-02).
+        && d.get('title', '') is string
+        && d.get('title', '').size() <= 100
+        && d.get('department', '') is string
+        && d.get('department', '').size() <= 100
         && d.get('role', null) in ['admin', 'ceo', 'manager', 'employee', 'hr']
         && d.get('status', null) in ['active', 'inactive']
         && d.get('createdAt', null) == request.time
@@ -181,8 +182,10 @@ service cloud.firestore {
         && validAssignedSiteIds(after)
         && after.get('role', null) in ['admin', 'ceo', 'manager', 'employee', 'hr']
         && after.get('status', null) in ['active', 'inactive']
-        && after.get('department', null) is string
-        && after.get('department', '').size() > 0;
+        && after.get('department', '') is string
+        && after.get('department', '').size() <= 100
+        && after.get('title', '') is string
+        && after.get('title', '').size() <= 100;
     }
 
     // Phase 3 first-device binding: the ONLY binding write a non-admin
@@ -876,7 +879,6 @@ service cloud.firestore {
             && d.get('ownerName', '') is string
             && d.get('ownerName', '').size() > 0
             && d.get('department', '') is string
-            && d.get('department', '').size() > 0
             && d.get('kind', '') in ['in', 'out']
             && d.get('serverDocId', '') is string
             && d.get('serverDocId', '').size() > 0
@@ -1196,7 +1198,6 @@ service cloud.firestore {
           && request.resource.data.get('email', '') is string
           && request.resource.data.get('email', '').size() > 0
           && request.resource.data.get('department', '') is string
-          && request.resource.data.get('department', '').size() > 0
           && request.resource.data.get('jobTitle', '') is string
           && request.resource.data.get('jobTitle', '').size() > 0
           && request.resource.data.get('latitude', 0) is number

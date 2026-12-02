@@ -703,8 +703,8 @@ class _UserFormSheetState extends State<_UserFormSheet> {
               const SizedBox(height: AppSpacing.sm),
               // Free-text department/title (approved 2026-11-05): the
               // controlled mapping constrained real org entries (e.g. new
-              // departments, CEO), so both are plain inputs. Still required
-              // — the Firestore rules reject empty title/department.
+              // departments, CEO), so both are plain inputs. Both are optional
+              // (owner decision 2026-12-02); the rules accept them empty.
               TextFormField(
                 controller: _department,
                 textCapitalization: TextCapitalization.words,
@@ -818,8 +818,8 @@ class _UserFormSheetState extends State<_UserFormSheet> {
           uid: widget.user!.uid,
           name: _name.text,
           phoneNumber: _phone.text,
-          title: _title.text,
-          department: _department.text,
+          title: _title.text.trim(),
+          department: _department.text.trim(),
           role: _role,
           status: _status,
           employeeId: _employeeId.text,
@@ -831,8 +831,8 @@ class _UserFormSheetState extends State<_UserFormSheet> {
           email: _email.text,
           phoneNumber: _phone.text,
           employeeId: _employeeId.text.trim().isEmpty ? null : _employeeId.text,
-          title: _title.text,
-          department: _department.text,
+          title: _title.text.trim(),
+          department: _department.text.trim(),
           role: _role,
         );
       }
