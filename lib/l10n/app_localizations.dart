@@ -2472,6 +2472,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required version: {version}'**
   String updateRequiredVersion(String version);
+
+  /// No description provided for @faceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Face check'**
+  String get faceTitle;
+
+  /// No description provided for @faceConsentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company checks your face when you check in and out. We save a face print once: numbers only, never a photo. Only you and your company\'s admins can see it, and an admin can delete it.'**
+  String get faceConsentBody;
+
+  /// No description provided for @faceConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get faceConsentAgree;
+
+  /// No description provided for @faceCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get faceCancel;
+
+  /// No description provided for @faceLookAtCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the camera'**
+  String get faceLookAtCamera;
+
+  /// No description provided for @faceBlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Blink once'**
+  String get faceBlink;
+
+  /// No description provided for @faceTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your head to your left, then back'**
+  String get faceTurnLeft;
+
+  /// No description provided for @faceTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your head to your right, then back'**
+  String get faceTurnRight;
+
+  /// No description provided for @faceHoldStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still…'**
+  String get faceHoldStill;
+
+  /// No description provided for @faceRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not match. Try again ({attempt} of {total})'**
+  String faceRetry(int attempt, int total);
+
+  /// No description provided for @faceEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face is saved'**
+  String get faceEnrolled;
+
+  /// No description provided for @faceBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Face check failed, so the attendance was not recorded.'**
+  String get faceBlocked;
+
+  /// No description provided for @faceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved face print on this device, so this attendance is recorded without a face check.'**
+  String get faceUnavailable;
+
+  /// No description provided for @faceEnrollFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not capture your face. Try again in better light.'**
+  String get faceEnrollFailed;
+
+  /// No description provided for @faceCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not start.'**
+  String get faceCameraError;
+
+  /// No description provided for @faceSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing {done} of {total}'**
+  String faceSamples(int done, int total);
+
+  /// No description provided for @faceLookStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'Look straight at the camera'**
+  String get faceLookStraight;
+
+  /// No description provided for @facePoseLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowly turn your head to your left'**
+  String get facePoseLeft;
+
+  /// No description provided for @facePoseRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowly turn your head to your right'**
+  String get facePoseRight;
+
+  /// No description provided for @facePoseUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt your head up a little'**
+  String get facePoseUp;
+
+  /// No description provided for @facePoseDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt your head down a little'**
+  String get facePoseDown;
+
+  /// No description provided for @faceHintNoFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your face inside the circle'**
+  String get faceHintNoFace;
+
+  /// No description provided for @faceHintManyFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one person in front of the camera'**
+  String get faceHintManyFaces;
+
+  /// No description provided for @faceHintTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Come a little closer'**
+  String get faceHintTooFar;
+
+  /// No description provided for @faceHintTooClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Move back a little'**
+  String get faceHintTooClose;
+
+  /// No description provided for @faceHintOffCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center your face in the circle'**
+  String get faceHintOffCenter;
+
+  /// No description provided for @faceHintEyesClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your eyes open'**
+  String get faceHintEyesClosed;
+
+  /// No description provided for @faceMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement {n} of {total}'**
+  String faceMovement(int n, int total);
+
+  /// No description provided for @faceSpoof.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a photo or a screen. Use your real face.'**
+  String get faceSpoof;
+
+  /// No description provided for @faceEnrollTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up face check'**
+  String get faceEnrollTitle;
+
+  /// No description provided for @faceEnrollTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand in good light, take off sunglasses or a mask, and hold the phone at eye level. You will turn your head slowly in a few directions.'**
+  String get faceEnrollTips;
+
+  /// No description provided for @faceVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Face verified'**
+  String get faceVerified;
 }
 
 class _AppLocalizationsDelegate

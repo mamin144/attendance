@@ -1316,4 +1316,109 @@ class AppLocalizationsAr extends AppLocalizations {
   String updateRequiredVersion(String version) {
     return 'الإصدار المطلوب: $version';
   }
+
+  @override
+  String get faceTitle => 'التحقق من الوش';
+
+  @override
+  String get faceConsentBody =>
+      'شركتك بتتحقق من وشك وقت الحضور والانصراف. هنسجّل بصمة وشك مرة واحدة: أرقام بس، من غير أي صورة. محدش يشوفها غيرك وأدمن شركتك، والأدمن يقدر يمسحها.';
+
+  @override
+  String get faceConsentAgree => 'موافق';
+
+  @override
+  String get faceCancel => 'إلغاء';
+
+  @override
+  String get faceLookAtCamera => 'بص للكاميرا';
+
+  @override
+  String get faceBlink => 'ارمش مرة';
+
+  @override
+  String get faceTurnLeft => 'لف راسك ناحية شمالك وارجع';
+
+  @override
+  String get faceTurnRight => 'لف راسك ناحية يمينك وارجع';
+
+  @override
+  String get faceHoldStill => 'اثبت شوية…';
+
+  @override
+  String faceRetry(int attempt, int total) {
+    return 'مطابقتش. جرّب تاني ($attempt من $total)';
+  }
+
+  @override
+  String get faceEnrolled => 'وشك اتسجّل';
+
+  @override
+  String get faceBlocked => 'التحقق من الوش فشل، فالحضور متسجلش.';
+
+  @override
+  String get faceUnavailable =>
+      'مفيش بصمة وش محفوظة على الجهاز ده، فالحضور هيتسجل من غير تحقق من الوش.';
+
+  @override
+  String get faceEnrollFailed => 'مقدرناش ناخد وشك. جرّب تاني في إضاءة أحسن.';
+
+  @override
+  String get faceCameraError => 'الكاميرا مفتحتش.';
+
+  @override
+  String faceSamples(int done, int total) {
+    return 'بناخد لقطة $done من $total';
+  }
+
+  @override
+  String get faceLookStraight => 'بص للكاميرا على طول';
+
+  @override
+  String get facePoseLeft => 'لف وشك بالراحة ناحية شمالك';
+
+  @override
+  String get facePoseRight => 'لف وشك بالراحة ناحية يمينك';
+
+  @override
+  String get facePoseUp => 'ارفع راسك لفوق شوية';
+
+  @override
+  String get facePoseDown => 'نزّل راسك لتحت شوية';
+
+  @override
+  String get faceHintNoFace => 'دخّل وشك جوه الدايرة';
+
+  @override
+  String get faceHintManyFaces => 'لازم شخص واحد بس قدام الكاميرا';
+
+  @override
+  String get faceHintTooFar => 'قرّب شوية';
+
+  @override
+  String get faceHintTooClose => 'بعّد شوية';
+
+  @override
+  String get faceHintOffCenter => 'خلّي وشك في نص الدايرة';
+
+  @override
+  String get faceHintEyesClosed => 'فتّح عينيك';
+
+  @override
+  String faceMovement(int n, int total) {
+    return 'حركة $n من $total';
+  }
+
+  @override
+  String get faceSpoof => 'ده شكله صورة أو شاشة. استخدم وشك الحقيقي.';
+
+  @override
+  String get faceEnrollTitle => 'تسجيل بصمة الوش';
+
+  @override
+  String get faceEnrollTips =>
+      'خليك في مكان منوّر، اقلع نضارة الشمس أو الماسك، وامسك الموبايل في مستوى عينك. هتلف وشك بالراحة في كذا اتجاه.';
+
+  @override
+  String get faceVerified => 'تم التحقق من وشك';
 }

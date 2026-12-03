@@ -1320,4 +1320,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String updateRequiredVersion(String version) {
     return 'Required version: $version';
   }
+
+  @override
+  String get faceTitle => 'Face check';
+
+  @override
+  String get faceConsentBody =>
+      'Your company checks your face when you check in and out. We save a face print once: numbers only, never a photo. Only you and your company\'s admins can see it, and an admin can delete it.';
+
+  @override
+  String get faceConsentAgree => 'I agree';
+
+  @override
+  String get faceCancel => 'Cancel';
+
+  @override
+  String get faceLookAtCamera => 'Look at the camera';
+
+  @override
+  String get faceBlink => 'Blink once';
+
+  @override
+  String get faceTurnLeft => 'Turn your head to your left, then back';
+
+  @override
+  String get faceTurnRight => 'Turn your head to your right, then back';
+
+  @override
+  String get faceHoldStill => 'Hold still…';
+
+  @override
+  String faceRetry(int attempt, int total) {
+    return 'That did not match. Try again ($attempt of $total)';
+  }
+
+  @override
+  String get faceEnrolled => 'Your face is saved';
+
+  @override
+  String get faceBlocked =>
+      'Face check failed, so the attendance was not recorded.';
+
+  @override
+  String get faceUnavailable =>
+      'No saved face print on this device, so this attendance is recorded without a face check.';
+
+  @override
+  String get faceEnrollFailed =>
+      'Could not capture your face. Try again in better light.';
+
+  @override
+  String get faceCameraError => 'The camera could not start.';
+
+  @override
+  String faceSamples(int done, int total) {
+    return 'Capturing $done of $total';
+  }
+
+  @override
+  String get faceLookStraight => 'Look straight at the camera';
+
+  @override
+  String get facePoseLeft => 'Slowly turn your head to your left';
+
+  @override
+  String get facePoseRight => 'Slowly turn your head to your right';
+
+  @override
+  String get facePoseUp => 'Tilt your head up a little';
+
+  @override
+  String get facePoseDown => 'Tilt your head down a little';
+
+  @override
+  String get faceHintNoFace => 'Put your face inside the circle';
+
+  @override
+  String get faceHintManyFaces => 'Only one person in front of the camera';
+
+  @override
+  String get faceHintTooFar => 'Come a little closer';
+
+  @override
+  String get faceHintTooClose => 'Move back a little';
+
+  @override
+  String get faceHintOffCenter => 'Center your face in the circle';
+
+  @override
+  String get faceHintEyesClosed => 'Keep your eyes open';
+
+  @override
+  String faceMovement(int n, int total) {
+    return 'Movement $n of $total';
+  }
+
+  @override
+  String get faceSpoof =>
+      'This looks like a photo or a screen. Use your real face.';
+
+  @override
+  String get faceEnrollTitle => 'Set up face check';
+
+  @override
+  String get faceEnrollTips =>
+      'Stand in good light, take off sunglasses or a mask, and hold the phone at eye level. You will turn your head slowly in a few directions.';
+
+  @override
+  String get faceVerified => 'Face verified';
 }

@@ -169,6 +169,8 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets:
     - assets/lottie/loading.json
+    - assets/lottie/face_scan.json
+    - assets/lottie/face_check_done.json
     - assets/models/face_recognition_sface_2021dec.onnx
     - assets/models/minifasnet_v2.onnx
     - assets/models/minifasnet_v1se.onnx

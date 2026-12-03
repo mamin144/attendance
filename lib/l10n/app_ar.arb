@@ -1,11 +1,9 @@
 ﻿{
   "@@locale": "ar",
-
   "appTitle": "الحضور",
   "signIn": "تسجيل الدخول",
   "signOut": "تسجيل الخروج",
   "welcome": "مرحبًا بك في {appName}",
-
   "loginEmailLabel": "البريد الإلكتروني",
   "loginEmailHint": "name@example.com",
   "loginPasswordLabel": "كلمة المرور",
@@ -18,17 +16,13 @@
   "rememberMe": "تذكرني",
   "loginGuestButton": "استمرار كضيف",
   "loginGuestError": "الوصول كضيف غير مُمكّن",
-
   "authEmailRequired": "البريد الإلكتروني مطلوب",
   "authEmailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا",
   "loginAccountsNote": "الحسابات يتم إنشاؤها بواسطة المسؤول بتاعكم.",
   "authPasswordRequired": "كلمة المرور مطلوبة",
   "authPasswordTooShort": "كلمة المرور يجب أن تكون 6 أحرف على الأقل",
-
   "authGuestNotAllowed": "الوصول كضيف غير مُمكّن",
-
   "authGateLoading": "جاري التحقق من الجلسة...",
-
   "profileTab": "الملف الشخصي",
   "profileName": "الاسم الكامل",
   "profileEmail": "البريد الإلكتروني",
@@ -41,7 +35,6 @@
   "profileSave": "حفظ التغييرات",
   "profileUpdated": "تم تحديث الملف الشخصي",
   "profileSaveError": "فشل تحديث الملف الشخصي",
-
   "adminUsersTab": "المستخدمين",
   "addUser": "إضافة مستخدم",
   "editUser": "تعديل مستخدم",
@@ -68,11 +61,9 @@
   "deactivateOwnMessage": "سيتم قفل حسابك فورًا ويجب على مسؤول آخر إعادة تفعيله.",
   "deactivate": "تعطيل",
   "deactivateConfirmed": "تم تعطيل الحساب",
-
   "signInSuccess": "تم تسجيل الدخول بنجاح",
   "signInFailure": "فشل تسجيل الدخول: {error}",
   "signOutSuccess": "تم تسجيل الخروج",
-
   "reportsTab": "التقارير",
   "reportsTitle": "التقارير",
   "reportDay": "يوم",
@@ -92,7 +83,6 @@
   "reportNoData": "لم يتم العثور على سجلات حضور لهذه الفترة",
   "reportReachedLimit": "بلغ تقرير {period} الحد الأقصى لعدد {limit} سجل",
   "employeeOwnReportHint": "أنت تعرض تقريرك الخاص",
-
   "attendanceLabel": "الحضور",
   "checkIn": "تسجيل دخول",
   "checkOut": "تسجيل خروج",
@@ -101,7 +91,6 @@
   "punchNoLocation": "تعذر تحديد الموقع",
   "punchLocationDenied": "مطلوب إذن تحديد الموقع",
   "punchOffline": "تم حفظ تسجيل الدخول خارج الشبكة",
-
   "locationsLabel": "مواقع الحضور",
   "locationManage": "إدارة مواقع تسجيل الدخول",
   "devicesLabel": "الأجهزة",
@@ -114,28 +103,23 @@
   "offlineModeLabel": "الوضع الخارجي",
   "supportLabel": "الدعم والمساعدة",
   "operations": "العمليات",
-
   "roleAdmin": "مدير",
   "roleCeo": "الرئيس التنفيذي",
   "roleHr": "الموارد البشرية",
   "roleManager": "مدير",
   "roleEmployee": "موظف",
   "roleAll": "الكل",
-
   "statusActive": "نشط",
   "statusInactive": "غير نشط",
   "statusPresent": "حضور",
   "statusAbsent": "غياب",
   "statusLate": "تأخير",
-
   "departmentAll": "جميع الأقسام",
-
   "commonOnline": "متصل",
   "commonOffline": "غير متصل",
   "commonCancel": "إلغاء",
   "commonRefresh": "تحديث",
   "commonAll": "الكل",
-
   "drawerLimitedAccess": "وصول محدود",
   "drawerWorkspace": "مساحة العمل",
   "drawerSupportTickets": "تذاكر الدعم",
@@ -166,7 +150,6 @@
   "chatGroupName": "اسم المجموعة",
   "chatGroupDescription": "الوصف",
   "chatCreateGroup": "إنشاء المجموعة",
-
   "attendanceTitle": "الحضور",
   "attendanceDayComplete": "انتهى يوم العمل",
   "attendanceOnTheClock": "أنت في العمل الآن",
@@ -241,7 +224,6 @@
   "attendanceVerificationVerified": "تم التحقق",
   "attendanceVerificationUnknownLegacy": "غير مسجّل (سجل قديم)",
   "attendanceVerificationRetiredNote": "التحقق بالوجه متوقف. الحضور بيتأكد من خلال فحص الموقع بالـ GPS فقط، من غير التحقق من الهوية.",
-
   "reportsPreviousPeriod": "الفترة السابقة",
   "reportsNoReportYet": "مفيش تقرير لسه.",
   "reportsNoReportHint": "اسحب لتحديث الصفحة أو اختار فترة.",
@@ -259,7 +241,6 @@
   "reportsDetailTimes": "الحضور: {checkIn}   الانصراف: {checkOut}   العمل: {worked}",
   "reportsDurationMinutes": "{minutes} دقيقة",
   "reportsDurationHours": "{hours} ساعة و{minutes} دقيقة",
-
   "sitesAdd": "إضافة موقع",
   "sitesAdminOnly": "إدارة مواقع الحضور متاحة للمسؤولين فقط.",
   "sitesEmptyHint": "ضيف أول موقع عشان تسجيل الحضور بالـ GPS يشتغل.",
@@ -287,7 +268,6 @@
   "sitesMapUse": "استخدم المكان ده",
   "sitesMapPermissionDenied": "صلاحية الموقع مرفوضة. فعّلها من إعدادات التطبيق.",
   "sitesMapServicesOff": "خدمات الموقع مقفولة.",
-
   "devicesTitle": "الأجهزة المرتبطة",
   "devicesAdminOnly": "إدارة الأجهزة متاحة للمسؤولين فقط.",
   "devicesNoUsers": "مفيش مستخدمين.",
@@ -300,7 +280,6 @@
   "devicesUnbind": "فصل الجهاز",
   "devicesUnbindTitle": "تفصل الجهاز؟",
   "devicesUnbindMessage": "{name} هيقدر يربط جهاز جديد مع أول تسجيل دخول. الخطوة دي مش هتترجع تلقائيًا.",
-
   "usersTitle": "أعضاء الفريق",
   "usersAdminOnly": "إدارة المستخدمين متاحة للمسؤولين فقط.",
   "usersEmptyTitle": "مفيش مستخدمين لسه",
@@ -322,7 +301,6 @@
   "usersDeactivateOwnTitle": "تعمل تعطيل لحسابك ده؟",
   "usersDeactivateOwnMessage": "هتتقفل من النظام فورًا وبيستدمن تاني يعيدلك الشغل.",
   "usersDeactivate": "تعطيل الحساب",
-
   "trackingTitle": "تتبع الفريق",
   "trackingRefresh": "تحديث الطلبات",
   "trackingAdminOnly": "عرض التتبع متاح للمسؤولين والمديرين فقط.",
@@ -336,7 +314,6 @@
   "trackingAnswered": "تم الرد",
   "trackingPending": "قيد الانتظار",
   "trackingNoRequest": "مفيش طلب",
-
   "ticketsDeptTitle": "تذاكر {department}",
   "ticketsRefresh": "تحديث التذاكر",
   "ticketsNone": "مفيش تذاكر",
@@ -350,7 +327,6 @@
   "ticketsStatusInProgress": "جاري التنفيذ",
   "ticketsStatusResolved": "تم الحل",
   "ticketsStatusClosed": "مغلق",
-
   "overtimeTitle": "العمل الإضافي",
   "overtimeSubmit": "تقديم عمل إضافي",
   "overtimeDate": "التاريخ",
@@ -393,7 +369,8 @@
   "leavePending": "قيد الانتظار",
   "leaveNote": "ملاحظة",
   "zoneEditorSave": "حفظ المنطقة",
-  "zoneEditorNeedThreePoints": "أضف 3 نقاط على الأقل",  "zoneEditorVertexCount": "{count} نقاط",
+  "zoneEditorNeedThreePoints": "أضف 3 نقاط على الأقل",
+  "zoneEditorVertexCount": "{count} نقاط",
   "zoneEditorArea": "{area} م²",
   "zoneEditorUndo": "تراجع",
   "zoneEditorClear": "مسح",
@@ -430,7 +407,67 @@
         "type": "String"
       }
     }
-  }
+  },
+  "faceTitle": "التحقق من الوش",
+  "faceConsentBody": "شركتك بتتحقق من وشك وقت الحضور والانصراف. هنسجّل بصمة وشك مرة واحدة: أرقام بس، من غير أي صورة. محدش يشوفها غيرك وأدمن شركتك، والأدمن يقدر يمسحها.",
+  "faceConsentAgree": "موافق",
+  "faceCancel": "إلغاء",
+  "faceLookAtCamera": "بص للكاميرا",
+  "faceBlink": "ارمش مرة",
+  "faceTurnLeft": "لف راسك ناحية شمالك وارجع",
+  "faceTurnRight": "لف راسك ناحية يمينك وارجع",
+  "faceHoldStill": "اثبت شوية…",
+  "faceRetry": "مطابقتش. جرّب تاني ({attempt} من {total})",
+  "@faceRetry": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "faceEnrolled": "وشك اتسجّل",
+  "faceBlocked": "التحقق من الوش فشل، فالحضور متسجلش.",
+  "faceUnavailable": "مفيش بصمة وش محفوظة على الجهاز ده، فالحضور هيتسجل من غير تحقق من الوش.",
+  "faceEnrollFailed": "مقدرناش ناخد وشك. جرّب تاني في إضاءة أحسن.",
+  "faceCameraError": "الكاميرا مفتحتش.",
+  "faceSamples": "بناخد لقطة {done} من {total}",
+  "@faceSamples": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "faceLookStraight": "بص للكاميرا على طول",
+  "facePoseLeft": "لف وشك بالراحة ناحية شمالك",
+  "facePoseRight": "لف وشك بالراحة ناحية يمينك",
+  "facePoseUp": "ارفع راسك لفوق شوية",
+  "facePoseDown": "نزّل راسك لتحت شوية",
+  "faceHintNoFace": "دخّل وشك جوه الدايرة",
+  "faceHintManyFaces": "لازم شخص واحد بس قدام الكاميرا",
+  "faceHintTooFar": "قرّب شوية",
+  "faceHintTooClose": "بعّد شوية",
+  "faceHintOffCenter": "خلّي وشك في نص الدايرة",
+  "faceHintEyesClosed": "فتّح عينيك",
+  "faceMovement": "حركة {n} من {total}",
+  "@faceMovement": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "faceSpoof": "ده شكله صورة أو شاشة. استخدم وشك الحقيقي.",
+  "faceEnrollTitle": "تسجيل بصمة الوش",
+  "faceEnrollTips": "خليك في مكان منوّر، اقلع نضارة الشمس أو الماسك، وامسك الموبايل في مستوى عينك. هتلف وشك بالراحة في كذا اتجاه.",
+  "faceVerified": "تم التحقق من وشك"
 }
-
-

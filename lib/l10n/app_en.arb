@@ -1,11 +1,9 @@
 ﻿{
   "@@locale": "en",
-
   "appTitle": "Attendance",
   "signIn": "Sign In",
   "signOut": "Sign Out",
   "welcome": "Welcome to {appName}",
-
   "loginEmailLabel": "Email address",
   "loginEmailHint": "name@example.com",
   "loginPasswordLabel": "Password",
@@ -18,17 +16,13 @@
   "rememberMe": "Remember me",
   "loginGuestButton": "Continue as Guest",
   "loginGuestError": "Guest access is not enabled",
-
   "authEmailRequired": "Email is required",
   "authEmailInvalid": "Enter a valid email address",
   "loginAccountsNote": "Accounts are created by your admin.",
   "authPasswordRequired": "Password is required",
   "authPasswordTooShort": "Password must be at least 6 characters",
-
   "authGuestNotAllowed": "Guest access is not enabled",
-
   "authGateLoading": "Verifying your session...",
-
   "profileTab": "Profile",
   "profileName": "Full name",
   "profileEmail": "Email address",
@@ -41,7 +35,6 @@
   "profileSave": "Save changes",
   "profileUpdated": "Profile updated",
   "profileSaveError": "Failed to update profile",
-
   "adminUsersTab": "Users",
   "addUser": "Add user",
   "editUser": "Edit user",
@@ -68,11 +61,9 @@
   "deactivateOwnMessage": "You will be locked out immediately and another admin will have to reactivate you.",
   "deactivate": "Deactivate",
   "deactivateConfirmed": "Account deactivated",
-
   "signInSuccess": "Signed in successfully",
   "signInFailure": "Sign in failed: {error}",
   "signOutSuccess": "Signed out",
-
   "reportsTab": "Reports",
   "reportsTitle": "Reports",
   "reportDay": "Day",
@@ -82,8 +73,6 @@
   "reportSiteFilter": "Site",
   "reportsNoSiteRecords": "No records for this site",
   "reportsNoSiteRecordsHint": "Try another site or a wider period.",
-  "reportWeek": "Week",
-  "reportMonth": "Month",
   "reportToday": "Today",
   "reportNextPeriod": "Next period",
   "exportExcel": "Export Excel",
@@ -94,7 +83,6 @@
   "reportNoData": "No attendance records found for this period",
   "reportReachedLimit": "This {period} report reached the {limit} record limit",
   "employeeOwnReportHint": "You are viewing your own report",
-
   "attendanceLabel": "Attendance",
   "checkIn": "Check In",
   "checkOut": "Check Out",
@@ -103,7 +91,6 @@
   "punchNoLocation": "Unable to detect location",
   "punchLocationDenied": "Location permission required",
   "punchOffline": "Check-in saved offline",
-
   "locationsLabel": "Attendance sites",
   "locationManage": "Manage check-in locations",
   "devicesLabel": "Devices",
@@ -116,28 +103,23 @@
   "offlineModeLabel": "Offline mode",
   "supportLabel": "Support & Help",
   "operations": "Operations",
-
   "roleAdmin": "Admin",
   "roleCeo": "CEO",
   "roleHr": "HR",
   "roleManager": "Manager",
   "roleEmployee": "Employee",
   "roleAll": "All",
-
   "statusActive": "Active",
   "statusInactive": "Inactive",
   "statusPresent": "Present",
   "statusAbsent": "Absent",
   "statusLate": "Late",
-
   "departmentAll": "All departments",
-
   "commonOnline": "Online",
   "commonOffline": "Offline",
   "commonCancel": "Cancel",
   "commonRefresh": "Refresh",
   "commonAll": "All",
-
   "drawerLimitedAccess": "Limited access",
   "drawerWorkspace": "Workspace",
   "drawerSupportTickets": "Support tickets",
@@ -168,7 +150,6 @@
   "chatGroupName": "Group name",
   "chatGroupDescription": "Description",
   "chatCreateGroup": "Create group",
-
   "attendanceTitle": "Attendance",
   "attendanceDayComplete": "Day complete",
   "attendanceOnTheClock": "Checked in — on the clock",
@@ -243,7 +224,6 @@
   "attendanceVerificationVerified": "Verified",
   "attendanceVerificationUnknownLegacy": "Not recorded (legacy)",
   "attendanceVerificationRetiredNote": "Face verification is retired. Attendance is validated by the GPS site check only; identity is not verified.",
-
   "reportsPreviousPeriod": "Previous period",
   "reportsNoReportYet": "No report yet.",
   "reportsNoReportHint": "Pull to refresh or pick a period.",
@@ -261,7 +241,6 @@
   "reportsDetailTimes": "Check in: {checkIn}   Check out: {checkOut}   Worked: {worked}",
   "reportsDurationMinutes": "{minutes}m",
   "reportsDurationHours": "{hours}h {minutes}m",
-
   "sitesAdd": "Add site",
   "sitesAdminOnly": "Only admins can manage attendance sites.",
   "sitesEmptyHint": "Add the first site to enable GPS check-in.",
@@ -289,7 +268,6 @@
   "sitesMapUse": "Use this location",
   "sitesMapPermissionDenied": "Location permission denied. Enable it in app settings.",
   "sitesMapServicesOff": "Location services are turned off.",
-
   "devicesTitle": "Managed devices",
   "devicesAdminOnly": "Only admins can manage devices.",
   "devicesNoUsers": "No users found.",
@@ -302,7 +280,6 @@
   "devicesUnbind": "Unbind",
   "devicesUnbindTitle": "Unbind device?",
   "devicesUnbindMessage": "{name} will be able to bind a new device on next login. This cannot be undone automatically.",
-
   "usersTitle": "Team members",
   "usersAdminOnly": "Only admins can manage users.",
   "usersEmptyTitle": "No users yet",
@@ -324,7 +301,6 @@
   "usersDeactivateOwnTitle": "Deactivate your own account?",
   "usersDeactivateOwnMessage": "You will be locked out immediately and another admin will have to reactivate you.",
   "usersDeactivate": "Deactivate",
-
   "trackingTitle": "Team tracking",
   "trackingRefresh": "Refresh requests",
   "trackingAdminOnly": "Only admins and managers can view tracking.",
@@ -338,7 +314,6 @@
   "trackingAnswered": "Answered",
   "trackingPending": "Pending",
   "trackingNoRequest": "No request",
-
   "ticketsDeptTitle": "{department} Tickets",
   "ticketsRefresh": "Refresh tickets",
   "ticketsNone": "No tickets found",
@@ -352,7 +327,6 @@
   "ticketsStatusInProgress": "In Progress",
   "ticketsStatusResolved": "Resolved",
   "ticketsStatusClosed": "Closed",
-
   "overtimeTitle": "Overtime",
   "overtimeSubmit": "Submit overtime",
   "overtimeDate": "Date",
@@ -434,7 +408,67 @@
         "type": "String"
       }
     }
-  }
+  },
+  "faceTitle": "Face check",
+  "faceConsentBody": "Your company checks your face when you check in and out. We save a face print once: numbers only, never a photo. Only you and your company's admins can see it, and an admin can delete it.",
+  "faceConsentAgree": "I agree",
+  "faceCancel": "Cancel",
+  "faceLookAtCamera": "Look at the camera",
+  "faceBlink": "Blink once",
+  "faceTurnLeft": "Turn your head to your left, then back",
+  "faceTurnRight": "Turn your head to your right, then back",
+  "faceHoldStill": "Hold still…",
+  "faceRetry": "That did not match. Try again ({attempt} of {total})",
+  "@faceRetry": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "faceEnrolled": "Your face is saved",
+  "faceBlocked": "Face check failed, so the attendance was not recorded.",
+  "faceUnavailable": "No saved face print on this device, so this attendance is recorded without a face check.",
+  "faceEnrollFailed": "Could not capture your face. Try again in better light.",
+  "faceCameraError": "The camera could not start.",
+  "faceSamples": "Capturing {done} of {total}",
+  "@faceSamples": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "faceLookStraight": "Look straight at the camera",
+  "facePoseLeft": "Slowly turn your head to your left",
+  "facePoseRight": "Slowly turn your head to your right",
+  "facePoseUp": "Tilt your head up a little",
+  "facePoseDown": "Tilt your head down a little",
+  "faceHintNoFace": "Put your face inside the circle",
+  "faceHintManyFaces": "Only one person in front of the camera",
+  "faceHintTooFar": "Come a little closer",
+  "faceHintTooClose": "Move back a little",
+  "faceHintOffCenter": "Center your face in the circle",
+  "faceHintEyesClosed": "Keep your eyes open",
+  "faceMovement": "Movement {n} of {total}",
+  "@faceMovement": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "faceSpoof": "This looks like a photo or a screen. Use your real face.",
+  "faceEnrollTitle": "Set up face check",
+  "faceEnrollTips": "Stand in good light, take off sunglasses or a mask, and hold the phone at eye level. You will turn your head slowly in a few directions.",
+  "faceVerified": "Face verified"
 }
-
-

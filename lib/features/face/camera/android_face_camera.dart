@@ -189,7 +189,20 @@ class AndroidFaceCamera implements FaceCamera {
   Widget preview() {
     final c = _controller;
     if (c == null || !c.value.isInitialized) return const SizedBox.shrink();
-    return CameraPreview(c);
+    final size = c.value.previewSize;
+    if (size == null) return CameraPreview(c);
+    // Fill the frame at the camera's true (portrait) aspect ratio and crop
+    // the overflow, so the face is never stretched wide.
+    return ClipRect(
+      child: FittedBox(
+        fit: BoxFit.cover,
+        child: SizedBox(
+          width: size.shortestSide,
+          height: size.longestSide,
+          child: CameraPreview(c),
+        ),
+      ),
+    );
   }
 
   @override
