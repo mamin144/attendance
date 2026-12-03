@@ -131,6 +131,9 @@ class UserModel {
   /// Works in more than one company (picks one at sign-in, can switch).
   bool get hasManyCompanies => companyIds.length > 1;
 
+  /// May open the company picker / "switch company".
+  bool get canSwitchCompany => isOwner || hasManyCompanies;
+
   static List<String> _companyIdsOf(Map<String, dynamic> data) {
     final list = data['companyIds'];
     if (list is List) {

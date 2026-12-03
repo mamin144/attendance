@@ -86,37 +86,7 @@ Widget buildDrawer(
                       _CompanyChip(name: CompanyScope.currentName!),
                       const SizedBox(height: AppSpacing.md),
                     ],
-                    if (!offlineMode && user.isOwner) ...[
-                      const SectionHeader(title: 'المالك'),
-                      const SizedBox(height: AppSpacing.sm),
-                      _NavRow(
-                        icon: Icons.swap_horiz_rounded,
-                        title: 'تبديل الشركة',
-                        subtitle: 'اختار شركة تانية تشتغل عليها',
-                        onTap: () {
-                          Navigator.pop(context);
-                          Navigator.pushNamed(
-                            context,
-                            RouteName.companyPicker,
-                            arguments: user,
-                          );
-                        },
-                      ),
-                      _NavRow(
-                        icon: Icons.business_rounded,
-                        title: 'الشركات',
-                        subtitle: 'إضافة شركة وإدارة أدمنز كل شركة',
-                        onTap: () {
-                          Navigator.pop(context);
-                          Navigator.pushNamed(
-                            context,
-                            RouteName.companiesAdmin,
-                            arguments: user,
-                          );
-                        },
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
+                    CompanyDrawerSection(user: user, offlineMode: offlineMode),
                     // Restricted offline mode: no live-server destinations.
                     // Router guards mirror this (defense in depth); the
                     // drawer simply offers nothing to tap.
@@ -274,37 +244,37 @@ Widget buildDrawer(
                     const SizedBox(height: AppSpacing.md),
                     // Hidden pending release approval (see FeatureFlags).
                     if (!offlineMode && FeatureFlags.overtime)
-                       _NavRow(
-                         icon: Icons.more_time_rounded,
-                         title: l.overtimeTitle,
-                         subtitle: l.overtimeListTitle,
-                         onTap: () {
-                           Navigator.pop(context);
-                           Navigator.push(
-                             context,
-                             MaterialPageRoute(
-                               builder: (_) => OvertimeView(user: user),
-                             ),
-                           );
-                         },
-                       ),
-                     // Hidden pending release approval (see FeatureFlags).
-                     if (!offlineMode && FeatureFlags.leaves)
-                       _NavRow(
-                         icon: Icons.event_available_rounded,
-                         title: l.leaveTitle,
-                         subtitle: l.leaveListTitle,
-                         onTap: () {
-                           Navigator.pop(context);
-                           Navigator.push(
-                             context,
-                             MaterialPageRoute(
-                               builder: (_) => LeaveView(user: user),
-                             ),
-                           );
-                         },
-                       ),
-                     SectionHeader(title: l.drawerSession),
+                      _NavRow(
+                        icon: Icons.more_time_rounded,
+                        title: l.overtimeTitle,
+                        subtitle: l.overtimeListTitle,
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => OvertimeView(user: user),
+                            ),
+                          );
+                        },
+                      ),
+                    // Hidden pending release approval (see FeatureFlags).
+                    if (!offlineMode && FeatureFlags.leaves)
+                      _NavRow(
+                        icon: Icons.event_available_rounded,
+                        title: l.leaveTitle,
+                        subtitle: l.leaveListTitle,
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => LeaveView(user: user),
+                            ),
+                          );
+                        },
+                      ),
+                    SectionHeader(title: l.drawerSession),
                     const SizedBox(height: AppSpacing.sm),
                     _SignOutRow(),
                     const SizedBox(height: AppSpacing.md),
@@ -552,12 +522,10 @@ class _DrawerHeaderState extends State<_DrawerHeader> {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
-                    if (user.email.isNotEmpty)
-                      StatusBadge.neutral(user.email),
+                    if (user.email.isNotEmpty) StatusBadge.neutral(user.email),
                     if (user.department.isNotEmpty)
                       StatusBadge.neutral(user.department),
-                    if (user.title.isNotEmpty)
-                      StatusBadge.neutral(user.title),
+                    if (user.title.isNotEmpty) StatusBadge.neutral(user.title),
                   ],
                 ),
               ],
@@ -683,10 +651,7 @@ class _SignOutRow extends StatelessWidget {
                       style: text.titleMedium?.copyWith(color: scheme.error),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      l.drawerSignOutSubtitle,
-                      style: text.bodySmall,
-                    ),
+                    Text(l.drawerSignOutSubtitle, style: text.bodySmall),
                   ],
                 ),
               ),
@@ -939,6 +904,60 @@ class _CompanyChip extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Company rows of the drawer: "switch company" for anyone who works in
+/// more than one company (and the owner), "companies" for the owner only.
+/// Hidden offline: both destinations need live server data.
+class CompanyDrawerSection extends StatelessWidget {
+  final UserModel user;
+  final bool offlineMode;
+
+  const CompanyDrawerSection({
+    super.key,
+    required this.user,
+    this.offlineMode = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (offlineMode || !user.canSwitchCompany) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(title: user.isOwner ? 'المالك' : 'شركاتك'),
+        const SizedBox(height: AppSpacing.sm),
+        _NavRow(
+          icon: Icons.swap_horiz_rounded,
+          title: 'تبديل الشركة',
+          subtitle: 'اختار شركة تانية تشتغل عليها',
+          onTap: () {
+            Navigator.pop(context);
+            Navigator.pushNamed(
+              context,
+              RouteName.companyPicker,
+              arguments: user,
+            );
+          },
+        ),
+        if (user.isOwner)
+          _NavRow(
+            icon: Icons.business_rounded,
+            title: 'الشركات',
+            subtitle: 'إضافة شركة وإدارة أدمنز كل شركة',
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(
+                context,
+                RouteName.companiesAdmin,
+                arguments: user,
+              );
+            },
+          ),
+        const SizedBox(height: AppSpacing.md),
+      ],
     );
   }
 }

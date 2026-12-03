@@ -72,7 +72,7 @@ abstract class AppRouter {
 
   /// The company picker is for the owner and members of several companies.
   static bool redirectsFromPicker(UserModel? user) =>
-      user == null || !(user.isOwner || user.hasManyCompanies);
+      user == null || !user.canSwitchCompany;
 
   /// Non-admin / unauthenticated diversion target for privileged routes.
   static MaterialPageRoute _homeRoute(UserModel user) {
