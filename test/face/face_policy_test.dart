@@ -3,10 +3,10 @@ import 'package:attendance/features/face/core/face_policy.dart';
 
 void main() {
   group('FacePolicy from the company document', () {
-    test('defaults: off, 0.40, review', () {
+    test('defaults: off, 0.55, review', () {
       final p = FacePolicy.fromCompany(const {});
       expect(p.required, isFalse);
-      expect(p.threshold, 0.40);
+      expect(p.threshold, 0.55);
       expect(p.failMode, FaceFailMode.review);
     });
 
@@ -32,7 +32,7 @@ void main() {
         'faceFailMode': 'whatever',
       });
       expect(p.required, isFalse);
-      expect(p.threshold, 0.40);
+      expect(p.threshold, 0.55);
       expect(p.failMode, FaceFailMode.review);
     });
   });

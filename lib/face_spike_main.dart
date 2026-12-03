@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 
 import 'features/face/camera/face_camera.dart';
 import 'features/face/core/face_math.dart';
+import 'features/face/core/face_policy.dart';
 import 'features/face/core/liveness.dart';
 
 void main() {
@@ -111,7 +112,7 @@ class _FaceSpikePageState extends State<FaceSpikePage> {
     final e = await _embed();
     if (e == null) return;
     final s = cosineSimilarity(e, t);
-    _say('Score ${s.toStringAsFixed(3)}  ${s >= 0.40 ? 'MATCH' : 'no match'}');
+    _say('Score ${s.toStringAsFixed(3)}  ${s >= FacePolicy.defaultThreshold ? 'MATCH' : 'no match'}');
   });
 
   @override

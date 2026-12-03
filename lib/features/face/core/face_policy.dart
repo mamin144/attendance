@@ -7,7 +7,7 @@ enum FaceOutcome { verified, retry, review, blocked }
 /// Per-company face-check settings (companies/{id}: faceRequired,
 /// faceThreshold, faceFailMode) and the pass/retry/review decision.
 class FacePolicy {
-  static const defaultThreshold = 0.40;
+  static const defaultThreshold = 0.55;
   static const minThreshold = 0.30;
   static const maxThreshold = 0.60;
   static const maxAttempts = 3;
