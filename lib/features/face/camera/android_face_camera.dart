@@ -144,6 +144,8 @@ class AndroidFaceCamera implements FaceCamera {
     final f = faces.first;
     _obsImage = image;
     final points = _points(f);
+    // ML Kit reports the box in the upright (rotated) frame.
+    final sideways = _rotation == 90 || _rotation == 270;
     _lastObs = FaceObservation(
       FaceFrame(
         faceCount: 1,
@@ -159,6 +161,8 @@ class AndroidFaceCamera implements FaceCamera {
         width: f.boundingBox.width,
         height: f.boundingBox.height,
       ),
+      sideways ? image.height : image.width,
+      sideways ? image.width : image.height,
     );
   }
 

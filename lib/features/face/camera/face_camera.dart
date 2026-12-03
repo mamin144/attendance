@@ -9,12 +9,21 @@ import 'face_camera_stub.dart'
     as impl;
 
 /// One detector pass: the liveness frame plus the five ordered
-/// landmarks and the face box (null when there is not exactly one face).
+/// landmarks and the face box (null when there is not exactly one face),
+/// in an upright, unmirrored [imageWidth] × [imageHeight] frame.
 class FaceObservation {
   final FaceFrame frame;
   final List<FacePoint>? points;
   final FaceBox? box;
-  const FaceObservation(this.frame, this.points, [this.box]);
+  final int? imageWidth;
+  final int? imageHeight;
+  const FaceObservation(
+    this.frame,
+    this.points, [
+    this.box,
+    this.imageWidth,
+    this.imageHeight,
+  ]);
 }
 
 /// What one frame gave: the SFace embedding and how likely the face is

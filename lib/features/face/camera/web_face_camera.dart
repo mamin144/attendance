@@ -40,6 +40,8 @@ extension type _Engine._(JSObject _) implements JSObject {
 
 extension type _Detection._(JSObject _) implements JSObject {
   external int get faces;
+  external int get width;
+  external int get height;
   external JSArray<JSArray<JSNumber>>? get eyes;
   external JSArray<JSNumber>? get nose;
   external JSArray<JSArray<JSNumber>>? get mouth;
@@ -173,6 +175,8 @@ class WebFaceCamera implements FaceCamera {
         width: b[2].toDartDouble,
         height: b[3].toDartDouble,
       ),
+      d.width,
+      d.height,
     );
   }
 

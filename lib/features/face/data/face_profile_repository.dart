@@ -18,6 +18,25 @@ class FaceTemplate {
     this.poses = const {},
   });
 
+  /// Mean of all [samples] plus one mean per pose.
+  factory FaceTemplate.fromSamples(
+    List<(FacePose, List<double>)> samples, {
+    String model = FaceProfileRepository.modelId,
+  }) {
+    final byPose = <FacePose, List<List<double>>>{};
+    for (final (pose, e) in samples) {
+      (byPose[pose] ??= []).add(e);
+    }
+    return FaceTemplate(
+      embedding: averageEmbedding([for (final s in samples) s.$2]),
+      model: model,
+      poses: {
+        for (final MapEntry(:key, :value) in byPose.entries)
+          key: averageEmbedding(value),
+      },
+    );
+  }
+
   /// What a live face is compared with: the mean first, then each pose.
   List<List<double>> get all => [embedding, ...poses.values];
 }
@@ -75,15 +94,11 @@ class FaceProfileRepository {
     if (samples.any((s) => s.$2.length != embeddingSize)) {
       throw ArgumentError('embeddings must have $embeddingSize values');
     }
-    final byPose = <FacePose, List<List<double>>>{};
-    for (final (pose, e) in samples) {
-      (byPose[pose] ??= []).add(e);
-    }
+    final t = FaceTemplate.fromSamples(samples);
     await _doc(uid).set({
-      'embedding': averageEmbedding([for (final s in samples) s.$2]),
+      'embedding': t.embedding,
       'poses': {
-        for (final MapEntry(:key, :value) in byPose.entries)
-          key.name: averageEmbedding(value),
+        for (final MapEntry(:key, :value) in t.poses.entries) key.name: value,
       },
       'model': modelId,
       'samples': samples.length,

@@ -7,9 +7,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'features/face/camera/face_camera.dart';
-import 'features/face/core/face_math.dart';
 import 'features/face/core/face_policy.dart';
+import 'features/face/core/face_pose.dart';
 import 'features/face/core/liveness.dart';
+import 'features/face/data/face_profile_repository.dart';
 import 'features/face/flow/face_flow_controller.dart';
 
 void main() {
@@ -28,7 +29,7 @@ class _FaceSpikePageState extends State<FaceSpikePage> {
     camera: createFaceCamera(),
   );
   String _status = 'Loading models…';
-  List<double>? _template;
+  FaceTemplate? _template;
   final _log = <String>[];
   bool _busy = false;
 
@@ -65,16 +66,16 @@ class _FaceSpikePageState extends State<FaceSpikePage> {
   }
 
   Future<void> _enroll() => _run(() async {
-    final samples = await _flow.enroll(samples: 5);
+    final samples = await _flow.enroll();
     if (samples == null) {
       return _say(
         _flow.spoofSuspected
             ? 'Enroll refused: looks like a photo/screen'
-            : 'Enroll failed (no live challenge or no face)',
+            : 'Enroll failed (pose not held, or no face)',
       );
     }
-    _template = averageEmbedding(samples);
-    _say('Enrolled (5 samples)');
+    _template = FaceTemplate.fromSamples(samples);
+    _say('Enrolled (${samples.length} samples, ${_template!.poses.length} poses)');
   });
 
   Future<void> _verify() => _run(() async {
@@ -82,7 +83,7 @@ class _FaceSpikePageState extends State<FaceSpikePage> {
     if (t == null) return _say('Enroll first');
     final r = await _flow.verify(
       policy: const FacePolicy(required: true),
-      templates: [t],
+      templates: t.all,
     );
     final score = r?.score?.toStringAsFixed(3) ?? '-';
     final spoof = _flow.spoofSuspected ? '  (photo/screen suspected)' : '';
@@ -100,9 +101,21 @@ class _FaceSpikePageState extends State<FaceSpikePage> {
       LivenessKind.turnRight => 'Turn your head to YOUR right, then back',
       null => 'Look at the camera',
     },
-    FacePhase.capturing => 'Hold still…',
+    FacePhase.posing =>
+      '${_poseText(_flow.targetPose)}  '
+          '${_flow.samplesTaken}/${_flow.samplesTotal}  ${_flow.hint.name}',
+    FacePhase.capturing => 'Hold still…  ${_flow.hint.name}',
     FacePhase.retry => 'Try again (${_flow.attempt}/${FacePolicy.maxAttempts})',
     _ => '',
+  };
+
+  static String _poseText(FacePose? p) => switch (p) {
+    FacePose.front => 'Look straight ahead',
+    FacePose.left => 'Turn a little to YOUR left',
+    FacePose.right => 'Turn a little to YOUR right',
+    FacePose.up => 'Tilt your head up a little',
+    FacePose.down => 'Tilt your head down a little',
+    null => '',
   };
 
   @override

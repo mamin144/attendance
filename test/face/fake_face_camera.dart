@@ -1,48 +1,80 @@
+import 'dart:math' as math;
+
 import 'package:attendance/features/face/camera/face_camera.dart';
 import 'package:attendance/features/face/core/antispoof.dart';
 import 'package:attendance/features/face/core/face_math.dart';
+import 'package:attendance/features/face/core/face_pose.dart';
 import 'package:attendance/features/face/core/liveness.dart';
+import 'package:attendance/features/face/flow/face_flow_controller.dart';
 import 'package:flutter/widgets.dart';
 
-const _pts = [
-  FacePoint(40, 50),
-  FacePoint(70, 50),
-  FacePoint(55, 65),
-  FacePoint(42, 80),
-  FacePoint(68, 80),
-];
+const fakeImageWidth = 480;
+const fakeImageHeight = 640;
 
-FaceObservation faceObs(int t, {double eyes = 1, int faces = 1, double yaw = 0}) =>
-    FaceObservation(
-      FaceFrame(
-        faceCount: faces,
-        leftEyeOpen: eyes,
-        rightEyeOpen: eyes,
-        yawDegrees: yaw,
-        atMs: t,
-      ),
-      faces == 1 ? _pts : null,
-      faces == 1
-          ? const FaceBox(left: 30, top: 35, width: 50, height: 60)
-          : null,
-    );
+/// Five points whose nose height encodes [pitch] (degrees, + = up).
+List<FacePoint> _points(double pitch) {
+  final ratio = 0.5 - math.sin(pitch * math.pi / 180) / 2;
+  return [
+    const FacePoint(200, 300),
+    const FacePoint(280, 300),
+    FacePoint(240, 300 + ratio * 80),
+    const FacePoint(205, 380),
+    const FacePoint(275, 380),
+  ];
+}
 
-/// Plays a blink on every liveness challenge (open, closed, open), and
-/// hands out scripted embeddings with a scripted "real face" score.
+/// A centred face of good size in a 480×640 frame.
+const _box = FaceBox(left: 140, top: 200, width: 200, height: 240);
+
+FaceObservation faceObs(
+  int t, {
+  double eyes = 1,
+  int faces = 1,
+  double yaw = 0,
+  double pitch = 0,
+  FaceBox box = _box,
+}) => FaceObservation(
+  FaceFrame(
+    faceCount: faces,
+    leftEyeOpen: eyes,
+    rightEyeOpen: eyes,
+    yawDegrees: yaw,
+    atMs: t,
+  ),
+  faces == 1 ? _points(pitch) : null,
+  faces == 1 ? box : null,
+  fakeImageWidth,
+  fakeImageHeight,
+);
+
+/// A person in front of the camera. When [obedient] (default) they do
+/// what the controller asks: blink or turn for a challenge, hold the
+/// requested head pose. Embeddings and the "real face" score are
+/// scripted.
 class FakeFaceCamera implements FaceCamera {
   FakeFaceCamera({
     this.embeddings = const [],
     this.twoFaces = false,
     this.realScore = 0.99,
+    this.obedient = true,
+    this.box = _box,
   });
   final List<List<double>> embeddings;
   final bool twoFaces;
   final double realScore;
+  final bool obedient;
+  final FaceBox box;
+
+  /// The controller to obey; set by [follow].
+  FaceFlowController? _flow;
   int _t = 0;
-  int _i = 0;
+  int _n = 0;
   int embedCalls = 0;
   bool started = false;
   bool stopped = false;
+  final poses = <FacePose?>[];
+
+  void follow(FaceFlowController f) => _flow = f;
 
   @override
   Future<void> start() async => started = true;
@@ -53,22 +85,40 @@ class FakeFaceCamera implements FaceCamera {
   @override
   FaceObservation? observe() {
     _t += 100;
+    final beat = _n++ % 3 == 1; // open/centre, ACTION, open/centre
     if (twoFaces) return faceObs(_t, faces: 2);
-    final phase = _i++ % 3;
-    return faceObs(_t, eyes: phase == 1 ? 0.05 : 0.95);
+    final f = _flow;
+    if (!obedient || f == null) return faceObs(_t, box: box);
+    if (f.phase == FacePhase.liveness) {
+      return switch (f.challengeKind) {
+        LivenessKind.blink => faceObs(_t, eyes: beat ? 0.05 : 0.95, box: box),
+        LivenessKind.turnLeft => faceObs(_t, yaw: beat ? 25 : 0, box: box),
+        LivenessKind.turnRight => faceObs(_t, yaw: beat ? -25 : 0, box: box),
+        null => faceObs(_t, box: box),
+      };
+    }
+    final (yaw, pitch) = switch (f.targetPose) {
+      FacePose.left => (25.0, 0.0),
+      FacePose.right => (-25.0, 0.0),
+      FacePose.up => (0.0, 18.0),
+      FacePose.down => (0.0, -18.0),
+      FacePose.front || null => (0.0, 0.0),
+    };
+    return faceObs(_t, yaw: yaw, pitch: pitch, box: box);
   }
 
   @override
-  Future<FaceCapture> captureCurrent(FaceObservation obs) async =>
-      FaceCapture(
-        embedding: embeddings[embedCalls++ % embeddings.length],
-        realScore: realScore,
-      );
+  Future<FaceCapture> captureCurrent(FaceObservation obs) async {
+    poses.add(_flow?.targetPose);
+    return FaceCapture(
+      embedding: embeddings[embedCalls++ % embeddings.length],
+      realScore: realScore,
+    );
+  }
 
   @override
   Future<void> stop() async => stopped = true;
 }
-
 
 List<double> unitVector(int hot) =>
     List.generate(128, (i) => i == hot ? 1.0 : 0.0);
