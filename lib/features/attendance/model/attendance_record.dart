@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 
+import '../../face/core/face_check_result.dart';
+
 /// Local, never-persisted classification of face-verification evidence for
 /// one punch.
 ///
@@ -34,7 +36,12 @@ enum AttendanceVerificationState {
 /// Only [none] exists today. GPS, geofence, QR and ordinary photo capture are
 /// attendance-validation inputs, not face-verification methods; future
 /// server-owned presence work must not reuse this type to label them.
-enum AttendanceVerificationMethod { none }
+enum AttendanceVerificationMethod {
+  none,
+
+  /// On-device face match (SFace, see `lib/features/face`).
+  onDeviceFace,
+}
 
 /// One punch's verification evidence, held only in memory.
 class AttendanceVerification extends Equatable {
@@ -50,6 +57,20 @@ class AttendanceVerification extends Equatable {
   const AttendanceVerification.notAttempted()
     : state = AttendanceVerificationState.notAttempted,
       method = AttendanceVerificationMethod.none;
+
+  /// State for a punch that went through [face]: no check, a match, or a
+  /// finished session that did not match (review or blocked).
+  factory AttendanceVerification.fromFace(FaceCheckResult face) {
+    if (face.method != FaceCheckResult.methodOnDevice) {
+      return const AttendanceVerification.notAttempted();
+    }
+    return AttendanceVerification(
+      state: face.verified
+          ? AttendanceVerificationState.verified
+          : AttendanceVerificationState.failed,
+      method: AttendanceVerificationMethod.onDeviceFace,
+    );
+  }
 
   /// True only for a genuine face-verification result; never set by detection.
   bool get isVerified => state == AttendanceVerificationState.verified;

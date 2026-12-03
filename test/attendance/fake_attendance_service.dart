@@ -15,6 +15,7 @@ import 'package:attendance/features/attendance/sites/model/site_model.dart';
 import 'package:attendance/features/attendance/sites/service/polygon_geometry.dart';
 import 'package:attendance/features/attendance/sites/service/site_service.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
+import 'package:attendance/features/face/core/face_check_result.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -70,6 +71,10 @@ class FakeAttendanceService extends AttendanceService {
   /// login-time [UserModel.assignedSiteIds] snapshot.
   List<String>? lastCheckInAllowedSiteIds;
   List<String>? lastCheckOutAllowedSiteIds;
+
+  /// Face results the cubit handed to the last online punches.
+  FaceCheckResult? lastCheckInFace;
+  FaceCheckResult? lastCheckOutFace;
 
   @override
   Future<SiteMatch> previewNearestSite(
@@ -206,9 +211,11 @@ class FakeAttendanceService extends AttendanceService {
     required GeoPoint location,
     double? accuracy,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     if (failWith != null) throw failWith!;
     lastCheckInAllowedSiteIds = allowedSiteIds;
+    lastCheckInFace = face;
     final match = await resolveNearestSite(
       location,
       accuracy: accuracy,
@@ -227,8 +234,8 @@ class FakeAttendanceService extends AttendanceService {
       checkInSiteId: match.site.id,
       checkInSiteName: match.site.name,
       distanceFromOffice: match.distanceMeters,
-      checkInVerified: false,
-      checkInVerification: const AttendanceVerification.notAttempted(),
+      checkInVerified: face.verified,
+      checkInVerification: AttendanceVerification.fromFace(face),
       status: 'present',
       createdAt: today,
     );
@@ -242,9 +249,11 @@ class FakeAttendanceService extends AttendanceService {
     required GeoPoint location,
     double? accuracy,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     if (failWith != null) throw failWith!;
     lastCheckOutAllowedSiteIds = allowedSiteIds;
+    lastCheckOutFace = face;
     final match = await resolveNearestSite(
       location,
       accuracy: accuracy,
@@ -256,8 +265,8 @@ class FakeAttendanceService extends AttendanceService {
       checkOutLocation: location,
       checkOutSiteId: match.site.id,
       checkOutSiteName: match.site.name,
-      checkOutVerified: false,
-      checkOutVerification: const AttendanceVerification.notAttempted(),
+      checkOutVerified: face.verified,
+      checkOutVerification: AttendanceVerification.fromFace(face),
     );
     return todayRecord!;
   }

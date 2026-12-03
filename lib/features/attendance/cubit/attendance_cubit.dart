@@ -16,6 +16,7 @@ import 'package:attendance/features/attendance/location/location_trust.dart';
 import 'package:attendance/features/attendance/model/attendance_record.dart';
 import 'package:attendance/features/attendance/model/check_in_attempt.dart';
 import 'package:attendance/features/attendance/offline/attendance_sync_suppression.dart';
+import 'package:attendance/features/face/core/face_check_result.dart';
 import 'package:attendance/features/attendance/offline/connectivity_probe.dart';
 import 'package:attendance/features/attendance/offline/offline_capture.dart';
 import 'package:attendance/features/attendance/offline/offline_event.dart';
@@ -1171,7 +1172,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
 
   /// Check-in. [photo] is only used when the photo policy requires it
   /// (GPS-only test skips the camera entirely).
-  Future<void> checkIn({XFile? photo}) async {
+  Future<void> checkIn({
+    XFile? photo,
+    FaceCheckResult face = FaceCheckResult.none,
+  }) async {
     // Captured outside the try so a failure can still record where the
     // request was evaluated from (for the result map).
     GeoPoint? location;
@@ -1240,6 +1244,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
               location: location,
               accuracy: accuracy,
               allowedSiteIds: _allowedSiteIds,
+              face: face,
             )
             .timeout(
               const Duration(seconds: 30),
@@ -1324,7 +1329,10 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   }
 
   /// Check-out. [photo] is only used when the photo policy requires it.
-  Future<void> checkOut({XFile? photo}) async {
+  Future<void> checkOut({
+    XFile? photo,
+    FaceCheckResult face = FaceCheckResult.none,
+  }) async {
     // Captured outside the try so a failure can still record where the
     // request was evaluated from (for the result map).
     GeoPoint? location;
@@ -1389,6 +1397,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
               location: location,
               accuracy: accuracy,
               allowedSiteIds: _allowedSiteIds,
+              face: face,
             )
             .timeout(
               const Duration(seconds: 30),

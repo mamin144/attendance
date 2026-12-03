@@ -260,8 +260,15 @@ class AttendanceService {
   /// trustworthy time is Firestore's own `request.time`, which is what the
   /// security rules compare against. `date` stays the device-chosen local day
   /// bucket — the rules pin it to the day `request.time` falls in.
-  static Map<String, dynamic> checkInWriteMap(AttendanceRecord record) => {
+  static Map<String, dynamic> checkInWriteMap(
+    AttendanceRecord record, {
+    FaceCheckResult face = FaceCheckResult.none,
+  }) => {
     ...record.toFirestore(),
+    // True only for a real on-device face match (rules: faceFieldsOk).
+    'checkInVerified': face.verified,
+    'checkInFaceMethod': face.method,
+    'checkInFaceScore': face.score,
     'checkInTime': FieldValue.serverTimestamp(),
     'createdAt': FieldValue.serverTimestamp(),
     // Installed build, checked by the rules against
@@ -405,6 +412,7 @@ class AttendanceService {
     required GeoPoint location,
     double? accuracy,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     try {
       print('✅ Check-in started');
@@ -471,10 +479,9 @@ class AttendanceService {
         checkInSiteId: match.site.id,
         checkInSiteName: match.site.name,
         distanceFromOffice: match.distanceMeters,
-        // Presence is validated by GPS only. Face verification was not
-        // attempted, so the legacy flag must stay false (WP-02).
-        checkInVerified: false,
-        checkInVerification: const AttendanceVerification.notAttempted(),
+        // True only for a real on-device face match (D-01).
+        checkInVerified: face.verified,
+        checkInVerification: AttendanceVerification.fromFace(face),
         status: 'present',
         createdAt: DateTime.now(),
       );
@@ -491,7 +498,10 @@ class AttendanceService {
         final ref = _firestore
             .companyCollection(AppConstants.attendanceCollection)
             .doc(record.id);
-        await ref.set(checkInWriteMap(record), SetOptions(merge: true));
+        await ref.set(
+          checkInWriteMap(record, face: face),
+          SetOptions(merge: true),
+        );
         print('✅ Saved to Firestore successfully');
         // checkInTime/createdAt were server-stamped, so [record] still holds
         // device-clock values. Return what the server actually stored.
@@ -541,6 +551,7 @@ class AttendanceService {
     required GeoPoint location,
     double? accuracy,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     try {
       print('✅ Check-out started');
@@ -588,9 +599,9 @@ class AttendanceService {
         checkOutPhotoUrl: photoUrl,
         checkOutSiteId: match.site.id,
         checkOutSiteName: match.site.name,
-        // Face verification was not attempted for this check-out (WP-02).
-        checkOutVerified: false,
-        checkOutVerification: const AttendanceVerification.notAttempted(),
+        // True only for a real on-device face match (D-01).
+        checkOutVerified: face.verified,
+        checkOutVerification: AttendanceVerification.fromFace(face),
       );
       print('✅ Attendance record updated: ${current.id}');
 
@@ -614,6 +625,7 @@ class AttendanceService {
             photoUrl: photoUrl,
             siteId: match.site.id,
             siteName: match.site.name,
+            face: face,
           ),
           SetOptions(merge: true),
         );
