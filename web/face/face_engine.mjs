@@ -1,0 +1,118 @@
+// On-device face engine for the web/iPhone (PWA) build.
+//
+// Everything runs in the browser; nothing is uploaded. Libraries and
+// models are self-hosted under web/face/vendor (no CDN):
+//   - MediaPipe Face Landmarker (Apache-2.0): face count, landmarks,
+//     eye-blink blendshapes.
+//   - onnxruntime-web (MIT): runs the SFace recognizer (Apache-2.0).
+// Dart (lib/features/face/web/web_face_engine.dart) drives it through
+// window.attendanceFace; alignment and the SFace tensor are built in
+// Dart so every platform shares the same preprocessing.
+
+import { FaceLandmarker, FilesetResolver } from './vendor/mediapipe/vision_bundle.mjs';
+import * as ort from './vendor/ort/ort.wasm.min.mjs';
+
+const base = new URL('.', import.meta.url).href;
+
+let landmarker = null;
+let session = null;
+let video = null;
+let stream = null;
+let canvas = null;
+
+// MediaPipe mesh indices: iris centers, nose tip, mouth corners.
+const IRIS_A = 468;
+const IRIS_B = 473;
+const NOSE = 1;
+const MOUTH_A = 61;
+const MOUTH_B = 291;
+
+async function init(modelUrl) {
+  if (!landmarker) {
+    const fileset = await FilesetResolver.forVisionTasks(`${base}vendor/mediapipe`);
+    landmarker = await FaceLandmarker.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: `${base}vendor/mediapipe/face_landmarker.task` },
+      runningMode: 'VIDEO',
+      numFaces: 2,
+      outputFaceBlendshapes: true,
+    });
+  }
+  if (!session) {
+    ort.env.wasm.wasmPaths = `${base}vendor/ort/`;
+    // Threads need cross-origin isolation, which GitHub Pages lacks.
+    ort.env.wasm.numThreads = 1;
+    session = await ort.InferenceSession.create(modelUrl, {
+      executionProviders: ['wasm'],
+    });
+  }
+}
+
+/// Starts the front camera into a <video> the Dart side created.
+async function startCamera(videoEl) {
+  video = videoEl;
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+    audio: false,
+  });
+  video.srcObject = stream;
+  video.muted = true;
+  video.playsInline = true;
+  await video.play();
+}
+
+function stopCamera() {
+  stream?.getTracks().forEach((t) => t.stop());
+  stream = null;
+  if (video) video.srcObject = null;
+}
+
+function blend(categories, name) {
+  const c = categories.find((x) => x.categoryName === name);
+  return c ? c.score : 0;
+}
+
+/// One detector pass on the current video frame. Points are pixels of
+/// the raw (unmirrored) frame.
+function detect(nowMs) {
+  if (!landmarker || !video || video.readyState < 2) return null;
+  const w = video.videoWidth;
+  const h = video.videoHeight;
+  const r = landmarker.detectForVideo(video, nowMs);
+  const faces = r.faceLandmarks?.length ?? 0;
+  const out = { faces, width: w, height: h };
+  if (faces >= 1) {
+    const lm = r.faceLandmarks[0];
+    const px = (i) => [lm[i].x * w, lm[i].y * h];
+    out.eyes = [px(IRIS_A), px(IRIS_B)];
+    out.nose = px(NOSE);
+    out.mouth = [px(MOUTH_A), px(MOUTH_B)];
+    const bs = r.faceBlendshapes?.[0]?.categories ?? [];
+    out.blinkLeft = blend(bs, 'eyeBlinkLeft');
+    out.blinkRight = blend(bs, 'eyeBlinkRight');
+  }
+  return out;
+}
+
+/// RGBA bytes of the current raw frame (for the Dart alignment step).
+function grabFrame() {
+  if (!video || video.readyState < 2) return null;
+  const w = video.videoWidth;
+  const h = video.videoHeight;
+  canvas ??= document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(video, 0, 0, w, h);
+  return { width: w, height: h, rgba: ctx.getImageData(0, 0, w, h).data };
+}
+
+/// Runs SFace on a 1x3x112x112 Float32Array; returns the 128 values.
+async function embed(tensorData) {
+  const input = new ort.Tensor('float32', tensorData, [1, 3, 112, 112]);
+  const feeds = { [session.inputNames[0]]: input };
+  const res = await session.run(feeds);
+  return res[session.outputNames[0]].data;
+}
+
+window.attendanceFace = { init, startCamera, stopCamera, detect, grabFrame, embed };
+window.dispatchEvent(new Event('attendanceFaceReady'));

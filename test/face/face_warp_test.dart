@@ -38,16 +38,18 @@ void main() {
     expect(out.sublist(out.length - 3), [0, 0, 0]);
   });
 
-  test('SFace input is planar BGR float in 0..255', () {
+  // OpenCV FaceRecognizerSF: blobFromImage(aligned, 1, 112x112, 0,
+  // swapRB=true) on a BGR Mat, i.e. planar RGB, raw 0..255.
+  test('SFace input is planar RGB float in 0..255', () {
     final rgb = Uint8List(112 * 112 * 3);
     rgb[0] = 10; // R of pixel 0
     rgb[1] = 20; // G
     rgb[2] = 30; // B
     final t = toSFaceInput(rgb);
     expect(t.length, 3 * 112 * 112);
-    expect(t[0], 30); // B plane first
+    expect(t[0], 10); // R plane first
     expect(t[112 * 112], 20); // G plane
-    expect(t[2 * 112 * 112], 10); // R plane
+    expect(t[2 * 112 * 112], 30); // B plane
   });
 
   test('wrong buffer sizes are refused', () {

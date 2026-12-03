@@ -167,6 +167,7 @@ flutter:
   #   - images/a_dot_ham.jpeg
   assets:
     - assets/lottie/loading.json
+    - assets/models/face_recognition_sface_2021dec.onnx
     - shorebird.yaml
 
   # An image asset can refer to one or more resolution-specific "variants", see

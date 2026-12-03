@@ -42,9 +42,9 @@ Uint8List warpTo112({
   return out;
 }
 
-/// SFace (OpenCV FaceRecognizerSF) input: NCHW float, BGR order, raw
-/// 0..255 (blobFromImage scale 1, no mean). To be confirmed in the spike
-/// against OpenCV's own output.
+/// SFace input as OpenCV's FaceRecognizerSF builds it:
+/// `blobFromImage(aligned, 1, Size(112,112), Scalar(0,0,0), swapRB=true)`
+/// on a BGR Mat, i.e. NCHW float, planar RGB, raw 0..255.
 Float32List toSFaceInput(Uint8List aligned) {
   const plane = kAlignedSize * kAlignedSize;
   if (aligned.length != plane * 3) {
@@ -52,9 +52,9 @@ Float32List toSFaceInput(Uint8List aligned) {
   }
   final t = Float32List(plane * 3);
   for (var i = 0; i < plane; i++) {
-    t[i] = aligned[i * 3 + 2].toDouble(); // B
+    t[i] = aligned[i * 3].toDouble(); // R
     t[plane + i] = aligned[i * 3 + 1].toDouble(); // G
-    t[2 * plane + i] = aligned[i * 3].toDouble(); // R
+    t[2 * plane + i] = aligned[i * 3 + 2].toDouble(); // B
   }
   return t;
 }
