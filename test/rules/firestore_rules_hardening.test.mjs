@@ -1,13 +1,16 @@
 // Emulator tests for the 2026-11-30 firestore.rules hardening.
 //
 //   Item 4 — users.assignedSiteIds: admin-managed, never self-editable.
-//   Item 5 — system/app_version admin-only + attendance build floor
+//   Item 5 — system/app_version owner-only + attendance build floor
 //            (clientBuildOk).
 //   Item 6 — overtime_sessions workflow, no self-approval (admins exempt).
 //
 // Run (from this folder, Java + firebase-tools installed):
 //   npm install
 //   npm test
+//
+// Company data lives under companies/{companyId}/...; every seeded
+// account belongs to company 'A'.
 //
 // The rules file is read from the repo root, so this suite always tests the
 // exact file that would be deployed.
@@ -82,8 +85,15 @@ beforeEach(async () => {
         boundDeviceLabel: 'Phone',
         boundDeviceAt: Timestamp.now(),
         assignedSiteIds: ['site-hq'],
+        companyIds: ['A'],
       });
     }
+    await setDoc(doc(fs, 'users', 'owner'), {
+      name: 'Owner',
+      email: 'owner@example.com',
+      role: 'owner',
+      status: 'active',
+    });
     // A brand-new employee that has not bound a device yet.
     await setDoc(doc(fs, 'users', 'fresh'), {
       name: 'Fresh',
@@ -97,6 +107,7 @@ beforeEach(async () => {
       isOnline: false,
       lastSeenAt: null,
       assignedSiteIds: ['site-hq'],
+      companyIds: ['A'],
     });
     await setDoc(doc(fs, 'system', 'app_version'), {
       minimumBuild: 4,
@@ -182,6 +193,7 @@ describe('Item 4: users.assignedSiteIds', () => {
         isOnline: false,
         lastSeenAt: null,
         assignedSiteIds: ['site-hq'],
+        companyIds: ['A'],
       }),
     );
   });
@@ -250,7 +262,7 @@ function checkOut(extra = {}) {
 
 async function seedCheckedIn(id = 'emp_1') {
   await seed((fs) =>
-    setDoc(doc(fs, 'attendance', id), {
+    setDoc(doc(fs, 'companies', 'A', 'attendance', id), {
       userId: 'emp',
       department: 'IT',
       date: ts(2 * HOUR),
@@ -264,7 +276,7 @@ async function seedCheckedIn(id = 'emp_1') {
   );
 }
 
-describe('Item 5: system/app_version is admin-write only', () => {
+describe('Item 5: system/app_version is owner-write only', () => {
   test('employee cannot lower/raise the floor', async () => {
     await assertFails(
       setDoc(doc(db('emp'), 'system', 'app_version'), { minimumBuild: 99999 }),
@@ -281,61 +293,67 @@ describe('Item 5: system/app_version is admin-write only', () => {
     await assertFails(deleteDoc(doc(db('emp'), 'system', 'app_version')));
   });
 
-  test('admin can publish the policy', async () => {
-    await assertSucceeds(
+  test('a company admin cannot publish the app-wide policy', async () => {
+    await assertFails(
       setDoc(doc(db('admin'), 'system', 'app_version'), { minimumBuild: 5, forceUpdate: true }),
     );
   });
 
-  test('ticket counter keeps working for employees (regression)', async () => {
-    await assertSucceeds(setDoc(doc(db('emp'), 'system', 'ticketCounter'), { counter: 1 }));
+  test('the owner can publish the policy', async () => {
+    await assertSucceeds(
+      setDoc(doc(db('owner'), 'system', 'app_version'), { minimumBuild: 5, forceUpdate: true }),
+    );
+  });
+
+  test('the old ticket counter is closed (dead feature)', async () => {
+    await assertFails(setDoc(doc(db('emp'), 'system', 'ticketCounter'), { counter: 1 }));
   });
 });
 
 describe('Item 5: attendance build floor (clientBuildOk)', () => {
   test('online check-in at the floor succeeds', async () => {
     await assertSucceeds(
-      setDoc(doc(db('emp'), 'attendance', 'emp_a'), onlineCheckIn({ checkInClientBuild: 4 })),
+      setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_a'), onlineCheckIn({ checkInClientBuild: 4 })),
     );
   });
 
   test('online check-in below the floor fails', async () => {
     await assertFails(
-      setDoc(doc(db('emp'), 'attendance', 'emp_b'), onlineCheckIn({ checkInClientBuild: 3 })),
+      setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_b'), onlineCheckIn({ checkInClientBuild: 3 })),
     );
   });
 
   test('online check-in from an old build (no stamp) fails', async () => {
-    await assertFails(setDoc(doc(db('emp'), 'attendance', 'emp_c'), onlineCheckIn()));
+    await assertFails(setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_c'), onlineCheckIn()));
   });
 
   test('a string build is not accepted', async () => {
     await assertFails(
-      setDoc(doc(db('emp'), 'attendance', 'emp_d'), onlineCheckIn({ checkInClientBuild: '99' })),
+      setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_d'), onlineCheckIn({ checkInClientBuild: '99' })),
     );
   });
 
   test('forceUpdate:false switches the floor off', async () => {
     await seed((fs) => setDoc(doc(fs, 'system', 'app_version'), { minimumBuild: 4, forceUpdate: false }));
-    await assertSucceeds(setDoc(doc(db('emp'), 'attendance', 'emp_e'), onlineCheckIn()));
+    await assertSucceeds(setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_e'), onlineCheckIn()));
   });
 
   test('no policy document means no floor', async () => {
     await seed((fs) => deleteDoc(doc(fs, 'system', 'app_version')));
-    await assertSucceeds(setDoc(doc(db('emp'), 'attendance', 'emp_f'), onlineCheckIn()));
+    await assertSucceeds(setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_f'), onlineCheckIn()));
   });
 
   test('online check-out at the floor succeeds', async () => {
     await seedCheckedIn();
     await assertSucceeds(
-      updateDoc(doc(db('emp'), 'attendance', 'emp_1'), checkOut({ checkOutClientBuild: 4 })),
+      updateDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1'), checkOut({ checkOutClientBuild: 4 })),
     );
   });
 
   test('online check-out below the floor fails', async () => {
     await seedCheckedIn();
     await assertFails(
-      updateDoc(doc(db('emp'), 'attendance', 'emp_1'), checkOut({ checkOutClientBuild: 3 })),
+      updateDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1'), checkOut({ checkOutClientBuild: 3 })),
     );
   });
 
@@ -343,18 +361,18 @@ describe('Item 5: attendance build floor (clientBuildOk)', () => {
     // The record already carries checkInClientBuild: 4, but an old build
     // sends no checkOutClientBuild: it must still be refused.
     await seedCheckedIn();
-    await assertFails(updateDoc(doc(db('emp'), 'attendance', 'emp_1'), checkOut()));
+    await assertFails(updateDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1'), checkOut()));
   });
 
   test('offline check-in upload at the floor succeeds', async () => {
     await assertSucceeds(
-      setDoc(doc(db('emp'), 'attendance', 'emp_1700000000000'), offlineCheckIn({ checkInClientBuild: 4 })),
+      setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000000'), offlineCheckIn({ checkInClientBuild: 4 })),
     );
   });
 
   test('offline check-in upload from an old build fails', async () => {
     await assertFails(
-      setDoc(doc(db('emp'), 'attendance', 'emp_1700000000001'), offlineCheckIn()),
+      setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000001'), offlineCheckIn()),
     );
   });
 });
@@ -386,7 +404,7 @@ function overtimeStart(extra = {}) {
 
 async function seedOvertime(id, data) {
   await seed((fs) =>
-    setDoc(doc(fs, 'overtime_sessions', id), {
+    setDoc(doc(fs, 'companies', 'A', 'overtime_sessions', id), {
       userId: 'emp',
       userName: 'Emp',
       department: 'IT',
@@ -427,117 +445,117 @@ const review = (uid, status = 'approved') => ({
 
 describe('Item 6: overtime workflow', () => {
   test('employee starts a session (regression)', async () => {
-    await assertSucceeds(setDoc(doc(db('emp'), 'overtime_sessions', 'ot1'), overtimeStart()));
+    await assertSucceeds(setDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot1'), overtimeStart()));
   });
 
   test('employee cannot create a session already pending', async () => {
     await assertFails(
-      setDoc(doc(db('emp'), 'overtime_sessions', 'ot2'), overtimeStart({ status: 'pending', hours: 8 })),
+      setDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot2'), overtimeStart({ status: 'pending', hours: 8 })),
     );
   });
 
   test('employee cannot create a session already approved', async () => {
     await assertFails(
-      setDoc(doc(db('emp'), 'overtime_sessions', 'ot3'), overtimeStart({ status: 'approved' })),
+      setDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot3'), overtimeStart({ status: 'approved' })),
     );
   });
 
   test('employee cannot route the request to another department', async () => {
     await assertFails(
-      setDoc(doc(db('emp'), 'overtime_sessions', 'ot4'), overtimeStart({ department: 'Sales' })),
+      setDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot4'), overtimeStart({ department: 'Sales' })),
     );
   });
 
   test('employee ends own session -> pending (regression)', async () => {
     await seedOvertime('ot5', {});
-    await assertSucceeds(updateDoc(doc(db('emp'), 'overtime_sessions', 'ot5'), endPayload()));
+    await assertSucceeds(updateDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot5'), endPayload()));
   });
 
   test('employee cannot claim more hours than really elapsed', async () => {
     await seedOvertime('ot6', {});
-    await assertFails(updateDoc(doc(db('emp'), 'overtime_sessions', 'ot6'), endPayload({ hours: 10 })));
+    await assertFails(updateDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot6'), endPayload({ hours: 10 })));
   });
 
   test('employee cannot end straight into approved', async () => {
     await seedOvertime('ot7', {});
     await assertFails(
-      updateDoc(doc(db('emp'), 'overtime_sessions', 'ot7'), endPayload({ status: 'approved' })),
+      updateDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot7'), endPayload({ status: 'approved' })),
     );
   });
 
   test('employee cannot self-approve a pending session', async () => {
     await seedOvertime('ot8', { status: 'pending', hours: 2, endTime: ts(0) });
     await assertFails(
-      updateDoc(doc(db('emp'), 'overtime_sessions', 'ot8'), { status: 'approved' }),
+      updateDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot8'), { status: 'approved' }),
     );
-    await assertFails(updateDoc(doc(db('emp'), 'overtime_sessions', 'ot8'), review('emp')));
+    await assertFails(updateDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot8'), review('emp')));
   });
 
   test('employee cannot inflate hours after submitting', async () => {
     await seedOvertime('ot9', { status: 'pending', hours: 2, endTime: ts(0) });
-    await assertFails(updateDoc(doc(db('emp'), 'overtime_sessions', 'ot9'), { hours: 12 }));
+    await assertFails(updateDoc(doc(db('emp'), 'companies', 'A', 'overtime_sessions', 'ot9'), { hours: 12 }));
   });
 
   test('same-department manager approves', async () => {
     await seedOvertime('ot10', { status: 'pending', hours: 2, endTime: ts(0) });
-    await assertSucceeds(updateDoc(doc(db('mgr'), 'overtime_sessions', 'ot10'), review('mgr')));
+    await assertSucceeds(updateDoc(doc(db('mgr'), 'companies', 'A', 'overtime_sessions', 'ot10'), review('mgr')));
   });
 
   test('same-department manager rejects', async () => {
     await seedOvertime('ot11', { status: 'pending', hours: 2, endTime: ts(0) });
     await assertSucceeds(
-      updateDoc(doc(db('mgr'), 'overtime_sessions', 'ot11'), review('mgr', 'rejected')),
+      updateDoc(doc(db('mgr'), 'companies', 'A', 'overtime_sessions', 'ot11'), review('mgr', 'rejected')),
     );
   });
 
   test('other-department manager cannot decide', async () => {
     await seedOvertime('ot12', { status: 'pending', hours: 2, endTime: ts(0) });
     await assertFails(
-      updateDoc(doc(db('mgrSales'), 'overtime_sessions', 'ot12'), review('mgrSales')),
+      updateDoc(doc(db('mgrSales'), 'companies', 'A', 'overtime_sessions', 'ot12'), review('mgrSales')),
     );
   });
 
   test('reviewer cannot attribute the decision to someone else', async () => {
     await seedOvertime('ot13', { status: 'pending', hours: 2, endTime: ts(0) });
-    await assertFails(updateDoc(doc(db('mgr'), 'overtime_sessions', 'ot13'), review('admin')));
+    await assertFails(updateDoc(doc(db('mgr'), 'companies', 'A', 'overtime_sessions', 'ot13'), review('admin')));
   });
 
   test('reviewer cannot change hours while approving', async () => {
     await seedOvertime('ot14', { status: 'pending', hours: 2, endTime: ts(0) });
     await assertFails(
-      updateDoc(doc(db('mgr'), 'overtime_sessions', 'ot14'), { ...review('mgr'), hours: 9 }),
+      updateDoc(doc(db('mgr'), 'companies', 'A', 'overtime_sessions', 'ot14'), { ...review('mgr'), hours: 9 }),
     );
   });
 
   test('a decided session cannot be decided again', async () => {
     await seedOvertime('ot15', { status: 'approved', hours: 2, endTime: ts(0), reviewedBy: 'admin', reviewedAt: ts(0) });
     await assertFails(
-      updateDoc(doc(db('mgr'), 'overtime_sessions', 'ot15'), review('mgr', 'rejected')),
+      updateDoc(doc(db('mgr'), 'companies', 'A', 'overtime_sessions', 'ot15'), review('mgr', 'rejected')),
     );
   });
 
   test('an in-progress session cannot be approved', async () => {
     await seedOvertime('ot16', {});
-    await assertFails(updateDoc(doc(db('admin'), 'overtime_sessions', 'ot16'), review('admin')));
+    await assertFails(updateDoc(doc(db('admin'), 'companies', 'A', 'overtime_sessions', 'ot16'), review('admin')));
   });
 
   test('admin approves', async () => {
     await seedOvertime('ot17', { status: 'pending', hours: 2, endTime: ts(0) });
-    await assertSucceeds(updateDoc(doc(db('admin'), 'overtime_sessions', 'ot17'), review('admin')));
+    await assertSucceeds(updateDoc(doc(db('admin'), 'companies', 'A', 'overtime_sessions', 'ot17'), review('admin')));
   });
 
   test('a manager cannot approve their own overtime', async () => {
     await seedOvertime('ot18', { userId: 'mgr', userName: 'Mgr', status: 'pending', hours: 2, endTime: ts(0) });
-    await assertFails(updateDoc(doc(db('mgr'), 'overtime_sessions', 'ot18'), review('mgr')));
+    await assertFails(updateDoc(doc(db('mgr'), 'companies', 'A', 'overtime_sessions', 'ot18'), review('mgr')));
   });
 
   test('an admin may approve their own overtime (owner decision)', async () => {
     await seedOvertime('ot19', { userId: 'admin', userName: 'Admin', status: 'pending', hours: 2, endTime: ts(0) });
-    await assertSucceeds(updateDoc(doc(db('admin'), 'overtime_sessions', 'ot19'), review('admin')));
+    await assertSucceeds(updateDoc(doc(db('admin'), 'companies', 'A', 'overtime_sessions', 'ot19'), review('admin')));
   });
 
   test('an admin still cannot approve an in_progress session', async () => {
     await seedOvertime('ot20', { userId: 'admin', userName: 'Admin' });
-    await assertFails(updateDoc(doc(db('admin'), 'overtime_sessions', 'ot20'), review('admin')));
+    await assertFails(updateDoc(doc(db('admin'), 'companies', 'A', 'overtime_sessions', 'ot20'), review('admin')));
   });
 });
