@@ -77,7 +77,11 @@ android {
         release {
             // Fail fast and visibly: a Release build must NEVER silently
             // fall back to the debug keystore.
-            if (!releaseSigningReady) {
+            // Only when a release task actually runs: this block is
+            // configured for debug builds too, which must keep working.
+            val buildingRelease = gradle.startParameter.taskNames
+                .any { it.contains("release", ignoreCase = true) }
+            if (!releaseSigningReady && buildingRelease) {
                 val expectedProps = rootProject.file("key.properties").absolutePath
                 val expectedKeystore = releaseStoreFile?.absolutePath
                     ?: "the path written in key.properties (storeFile)"
@@ -89,7 +93,9 @@ android {
                         "Create/restore both (Phase 1 instructions), then rebuild."
                 )
             }
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseSigningReady) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             
             // Enable minification for smaller APK
             isMinifyEnabled = true
