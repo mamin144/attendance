@@ -48,6 +48,15 @@ class FaceCheckResult {
   @override
   int get hashCode => Object.hash(verified, method, score, needsReview);
 
+  /// Every attempt failed before a score existed (liveness failed or no
+  /// single face): stored unverified, for the admin to review.
+  static const notMatched = FaceCheckResult._(
+    false,
+    methodOnDevice,
+    null,
+    true,
+  );
+
   factory FaceCheckResult.fromOutcome(FaceOutcome outcome, double score) =>
       FaceCheckResult._(
         outcome == FaceOutcome.verified,
