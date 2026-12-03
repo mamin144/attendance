@@ -165,6 +165,13 @@ firebase deploy --only firestore:rules --project attendance-c4f81 --dry-run
   `where('companyIds', 'array-contains', X)` لشركات الشخص، وبترفض شركة تانية أو
   الكل. (الـ spike اتمسح؛ نفس الفكرة لازم تبقى اختبار دائم.)
 
+**تحديث 2026-12-03:** الخطوات 1–4 اتعملت (كوميتات `feat: company switch in the drawer`،
+`feat: owner links an existing account`، `feat(rules): membership is a list of companies`،
+`test(rules): company isolation emulator suite`). `flutter test`: 1100 ناجح + 3 قديمة فاشلة.
+اختبارات الـ emulator: 67/67 (لازم `--test-concurrency=1` عشان الملفين بيشاركوا نفس الـ emulator).
+الـ rules الجديدة بتقرا `companyIds` بس، فأي مستند فيه `companyId` لوحده **مش هيدخل** لحد ما يترحّل.
+**الباقي:** خطوة 5 (الترحيل) و6 (الرفع والتجربة) — مستنيين موافقة المستخدم.
+
 **باقي (بالترتيب):**
 1. **Drawer:** صف "تبديل الشركة" يظهر لو `user.isOwner || user.hasManyCompanies`؛ صف
    "الشركات" للمالك بس. (`lib/features/shell/view/widgets/drawer_widgets.dart` حوالين سطر 89.)
