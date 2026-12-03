@@ -370,6 +370,15 @@ describe('Item 5: attendance build floor (clientBuildOk)', () => {
     );
   });
 
+  test('offline check-in cannot claim face verification (D-01)', async () => {
+    await assertFails(
+      setDoc(
+        doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000002'),
+        offlineCheckIn({ checkInClientBuild: 4, checkInVerified: true }),
+      ),
+    );
+  });
+
   test('offline check-in upload from an old build fails', async () => {
     await assertFails(
       setDoc(doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000001'), offlineCheckIn()),
