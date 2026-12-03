@@ -1,22 +1,19 @@
-// Face spike (debug only, no sign-in, no Firebase): checks the camera,
-// liveness, and SFace matching on a real device before the feature is
-// wired into attendance. Nothing is saved anywhere.
+// Face spike (debug/profile only, no sign-in, no Firebase): runs the real
+// enroll and verify flow (live challenge, photo/screen check, SFace match)
+// on a device before it is wired into attendance. Nothing is saved.
 //
 //   flutter run -t lib/face_spike_main.dart -d web-server --web-port 8091
-import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'features/face/camera/face_camera.dart';
-import 'features/face/core/antispoof.dart';
 import 'features/face/core/face_math.dart';
 import 'features/face/core/face_policy.dart';
 import 'features/face/core/liveness.dart';
+import 'features/face/flow/face_flow_controller.dart';
 
 void main() {
-  if (kReleaseMode) throw StateError('face spike is debug only');
+  if (kReleaseMode) throw StateError('face spike is not for release builds');
   runApp(const MaterialApp(home: FaceSpikePage()));
 }
 
@@ -27,74 +24,37 @@ class FaceSpikePage extends StatefulWidget {
 }
 
 class _FaceSpikePageState extends State<FaceSpikePage> {
-  final _camera = createFaceCamera();
-  Timer? _tick;
+  late final FaceFlowController _flow = FaceFlowController(
+    camera: createFaceCamera(),
+  );
   String _status = 'Loading models…';
-  FaceObservation? _last;
-  LivenessChallenge? _challenge;
-  final _enrolled = <List<double>>[];
   List<double>? _template;
   final _log = <String>[];
   bool _busy = false;
-  final _rng = math.Random();
 
   @override
   void initState() {
     super.initState();
+    _flow.addListener(() => mounted ? setState(() {}) : null);
     _start();
   }
 
   Future<void> _start() async {
     final sw = Stopwatch()..start();
     try {
-      await _camera.start();
+      await _flow.start();
       setState(() => _status = 'Ready (${sw.elapsedMilliseconds} ms to load)');
-      _tick = Timer.periodic(const Duration(milliseconds: 66), (_) => _onTick());
     } catch (e) {
       setState(() => _status = 'Start failed: $e');
     }
   }
 
-  void _onTick() {
-    final o = _camera.observe();
-    if (o == null) return;
-    final c = _challenge;
-    if (c != null && c.state == LivenessState.waiting) {
-      final s = c.add(o.frame);
-      if (s != LivenessState.waiting) _say('Liveness ${c.kind.name}: ${s.name}');
-    }
-    setState(() => _last = o);
-  }
-
   void _say(String s) => setState(() => _log.insert(0, s));
-
-  void _newChallenge() {
-    final kind = LivenessKind.random(_rng);
-    final now = _last?.frame.atMs ?? 0;
-    setState(() => _challenge = LivenessChallenge(kind, startedAtMs: now));
-    _say('Do: ${kind.name}');
-  }
-
-  Future<List<double>?> _embed() async {
-    final o = _last;
-    if (o == null || o.points == null || o.box == null) {
-      _say('Need exactly one face');
-      return null;
-    }
-    final sw = Stopwatch()..start();
-    final c = await _camera.captureCurrent(o);
-    final real = c.realScore.toStringAsFixed(2);
-    _say('Captured in ${sw.elapsedMilliseconds} ms, real $real');
-    if (c.realScore < antiSpoofMinReal) {
-      _say('Looks like a photo/screen (real $real): rejected');
-      return null;
-    }
-    return c.embedding;
-  }
 
   Future<void> _run(Future<void> Function() f) async {
     if (_busy) return;
     setState(() => _busy = true);
+    _flow.spoofSuspected = false;
     try {
       await f();
     } catch (e) {
@@ -104,66 +64,97 @@ class _FaceSpikePageState extends State<FaceSpikePage> {
     }
   }
 
-  Future<void> _addSample() => _run(() async {
-    final e = await _embed();
-    if (e == null) return;
-    _enrolled.add(e);
-    _template = averageEmbedding(_enrolled);
-    _say('Enrolled sample ${_enrolled.length}');
+  Future<void> _enroll() => _run(() async {
+    final samples = await _flow.enroll(samples: 5);
+    if (samples == null) {
+      return _say(
+        _flow.spoofSuspected
+            ? 'Enroll refused: looks like a photo/screen'
+            : 'Enroll failed (no live challenge or no face)',
+      );
+    }
+    _template = averageEmbedding(samples);
+    _say('Enrolled (5 samples)');
   });
 
   Future<void> _verify() => _run(() async {
     final t = _template;
     if (t == null) return _say('Enroll first');
-    final e = await _embed();
-    if (e == null) return;
-    final s = cosineSimilarity(e, t);
-    _say('Score ${s.toStringAsFixed(3)}  ${s >= FacePolicy.defaultThreshold ? 'MATCH' : 'no match'}');
+    final r = await _flow.verify(
+      policy: const FacePolicy(required: true),
+      template: t,
+    );
+    final score = r?.score?.toStringAsFixed(3) ?? '-';
+    final spoof = _flow.spoofSuspected ? '  (photo/screen suspected)' : '';
+    _say(
+      r == null
+          ? 'Blocked$spoof'
+          : '${r.verified ? 'MATCH' : 'NO MATCH'}  score $score$spoof',
+    );
   });
+
+  String _instruction() => switch (_flow.phase) {
+    FacePhase.liveness => switch (_flow.challengeKind) {
+      LivenessKind.blink => 'Blink once',
+      LivenessKind.turnLeft => 'Turn your head to YOUR left, then back',
+      LivenessKind.turnRight => 'Turn your head to YOUR right, then back',
+      null => 'Look at the camera',
+    },
+    FacePhase.capturing => 'Hold still…',
+    FacePhase.retry => 'Try again (${_flow.attempt}/${FacePolicy.maxAttempts})',
+    _ => '',
+  };
 
   @override
   void dispose() {
-    _tick?.cancel();
-    _camera.stop();
+    _flow.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final f = _last?.frame;
     return Scaffold(
       appBar: AppBar(title: const Text('Face spike')),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
           Text(_status),
+          Text(
+            'Threshold ${FacePolicy.defaultThreshold}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 8),
-          SizedBox(height: 300, child: _camera.preview()),
+          SizedBox(
+            height: 300,
+            child: _flow.phase == FacePhase.starting
+                ? const Center(child: CircularProgressIndicator())
+                : _flow.camera.preview(),
+          ),
           const SizedBox(height: 8),
-          if (f != null)
-            Text(
-              'faces ${f.faceCount}  eyes ${f.leftEyeOpen.toStringAsFixed(2)}/'
-              '${f.rightEyeOpen.toStringAsFixed(2)}  yaw ${f.yawDegrees.toStringAsFixed(0)}°'
-              '  challenge ${_challenge?.kind.name ?? '-'}:${_challenge?.state.name ?? '-'}',
-            ),
+          Text(
+            _instruction(),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             children: [
-              FilledButton(onPressed: _newChallenge, child: const Text('Liveness')),
               FilledButton(
-                onPressed: _busy ? null : _addSample,
-                child: Text('Enroll sample (${_enrolled.length})'),
+                onPressed: _busy ? null : _enroll,
+                child: Text(_template == null ? 'Enroll' : 'Enroll again'),
               ),
               FilledButton(
-                onPressed: _busy ? null : _verify,
+                onPressed: _busy || _template == null ? null : _verify,
                 child: const Text('Verify'),
               ),
               OutlinedButton(
-                onPressed: () => setState(() {
-                  _enrolled.clear();
-                  _template = null;
-                  _log.clear();
-                }),
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                        _template = null;
+                        _log.clear();
+                      }),
                 child: const Text('Reset'),
               ),
             ],
