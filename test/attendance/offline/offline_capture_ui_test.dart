@@ -289,6 +289,7 @@ class _FakeCapture extends OfflineCaptureService {
     XFile? photo,
     required bool photoRequired,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     final position = await readPosition();
     return _save(
@@ -308,6 +309,7 @@ class _FakeCapture extends OfflineCaptureService {
     required bool photoRequired,
     required AttendanceRecord? todayRecordEvidence,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     final position = await readPosition();
     return _save(

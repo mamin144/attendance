@@ -99,7 +99,10 @@ void main() {
       ..remove('adminDecidedBy')
       ..remove('adminDecidedAtMs')
       ..remove('reviewRequestSubmittedAtMs')
-      ..remove('companyId');
+      ..remove('companyId')
+      ..remove('faceMethod')
+      ..remove('faceScore')
+      ..remove('faceVerified');
     await db.insert('offline_events', map);
   }
 

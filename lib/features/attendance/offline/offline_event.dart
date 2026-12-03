@@ -1,3 +1,4 @@
+import 'package:attendance/features/face/core/face_check_result.dart';
 import 'package:attendance/core/company/company_scope.dart';
 import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
@@ -211,6 +212,10 @@ class OfflineEvent extends Equatable {
   /// Offline origin marker for the future sync payload.
   final String origin;
 
+  /// On-device face result taken at capture (schema v9). Uploaded with
+  /// the punch; [FaceCheckResult.none] when the company has no face check.
+  final FaceCheckResult face;
+
   const OfflineEvent({
     required this.eventId,
     required this.ownerUid,
@@ -245,6 +250,7 @@ class OfflineEvent extends Equatable {
     this.origin = 'offline',
     this.siteCacheStale = false,
     this.companyId,
+    this.face = FaceCheckResult.none,
   });
 
   /// Creates a check-in event, freezing day identity at creation.
@@ -272,9 +278,11 @@ class OfflineEvent extends Equatable {
     String? eventId,
     bool siteCacheStale = false,
     String? companyId,
+    FaceCheckResult face = FaceCheckResult.none,
   }) {
     return _create(
       companyId: companyId,
+      face: face,
       kind: OfflineEventKind.checkIn,
       ownerUid: ownerUid,
       eventTime: eventTime,
@@ -318,9 +326,11 @@ class OfflineEvent extends Equatable {
     String? eventId,
     bool siteCacheStale = false,
     String? companyId,
+    FaceCheckResult face = FaceCheckResult.none,
   }) {
     return _create(
       companyId: companyId,
+      face: face,
       kind: OfflineEventKind.checkOut,
       ownerUid: ownerUid,
       eventTime: eventTime,
@@ -345,6 +355,7 @@ class OfflineEvent extends Equatable {
 
   static OfflineEvent _create({
     String? companyId,
+    FaceCheckResult face = FaceCheckResult.none,
     required OfflineEventKind kind,
     required String ownerUid,
     required DateTime eventTime,
@@ -425,6 +436,7 @@ class OfflineEvent extends Equatable {
       createdLocalAtMs: DateTime.now().millisecondsSinceEpoch,
       siteCacheStale: siteCacheStale,
       companyId: companyId ?? CompanyScope.currentId,
+      face: face,
     );
   }
 
@@ -470,6 +482,9 @@ class OfflineEvent extends Equatable {
       'reviewRequestSubmittedAtMs': reviewRequestSubmittedAtMs,
       'origin': origin,
       'companyId': companyId,
+      'faceMethod': face.method,
+      'faceScore': face.score,
+      'faceVerified': face.verified ? 1 : 0,
     };
   }
 
@@ -514,6 +529,12 @@ class OfflineEvent extends Equatable {
       origin: map['origin'] as String? ?? 'offline',
       // Column added in v5: absent on older rows.
       companyId: map['companyId'] as String?,
+      // Columns added in v9: absent on older rows -> no face check.
+      face: FaceCheckResult.stored(
+        verified: ((map['faceVerified'] as num?) ?? 0).toInt() == 1,
+        method: map['faceMethod'] as String?,
+        score: (map['faceScore'] as num?)?.toDouble(),
+      ),
     );
   }
 
@@ -585,6 +606,7 @@ class OfflineEvent extends Equatable {
           reviewRequestSubmittedAtMs ?? this.reviewRequestSubmittedAtMs,
       origin: origin,
       companyId: companyId,
+      face: face,
     );
   }
 
@@ -653,5 +675,6 @@ class OfflineEvent extends Equatable {
     adminDecidedAtMs,
     reviewRequestSubmittedAtMs,
     origin,
+    face,
   ];
 }

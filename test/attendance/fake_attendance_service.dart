@@ -372,6 +372,7 @@ class FakeCaptureService extends OfflineCaptureService {  FakeCaptureService() :
     XFile? photo,
     required bool photoRequired,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     throw UnimplementedError('inject a capture fake for offline tests');
   }
@@ -384,6 +385,7 @@ class FakeCaptureService extends OfflineCaptureService {  FakeCaptureService() :
     required bool photoRequired,
     required AttendanceRecord? todayRecordEvidence,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     throw UnimplementedError('inject a capture fake for offline tests');
   }

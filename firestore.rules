@@ -547,7 +547,8 @@ service cloud.firestore {
           && d.get('deviceCheckOutEventId', null) == null
           && d.get('status', null) in ['present', 'late']
           && d.get('checkInVerified', null) is bool
-          // No face result travels offline yet: never "verified" (D-01).
+          // Face result taken at capture; "verified" only with a real
+          // on-device match (D-01).
           && faceFieldsOk(d, 'checkIn')
           && d.get('checkInTime', null) == d.get('deviceEventTime', null)
           && withinOfflineWindow(d.get('deviceEventTime', null))
@@ -574,7 +575,8 @@ service cloud.firestore {
             ['checkOutTime', 'checkOutLocation', 'checkOutPhotoUrl',
              'checkOutSiteId', 'checkOutSiteName', 'checkOutVerified',
              'deviceCheckOutEventId', 'deviceCheckOutTime',
-             'checkOutClientBuild'])
+             'checkOutClientBuild', 'checkOutFaceMethod',
+             'checkOutFaceScore'])
           && 'checkOutTime' in changed
           && 'deviceCheckOutEventId' in changed
           && faceFieldsOk(after, 'checkOut')

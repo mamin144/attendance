@@ -997,7 +997,11 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   /// eligibility + GPS checks. Never touches the network. Emits
   /// [AttendanceStatus.savingOffline], then `savedOffline` (message
   /// states explicitly that nothing is server-confirmed) or `error`.
-  Future<void> _captureOffline({required bool isCheckIn, XFile? photo}) async {
+  Future<void> _captureOffline({
+    required bool isCheckIn,
+    XFile? photo,
+    FaceCheckResult face = FaceCheckResult.none,
+  }) async {
     // In-flight guard: rapid taps share one attempt; the SQLite partial
     // unique index is the durable backstop.
     if (_captureInProgress) return;
@@ -1033,6 +1037,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
               photo: photo,
               photoRequired: AttendanceService.requirePhoto,
               allowedSiteIds: _allowedSiteIds,
+              face: face,
             )
           : await _captureService.captureCheckOut(
               user: currentUser,
@@ -1041,6 +1046,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
               photoRequired: AttendanceService.requirePhoto,
               todayRecordEvidence: state.todayRecord,
               allowedSiteIds: _allowedSiteIds,
+              face: face,
             );
       if (isClosed) return;
 
@@ -1202,7 +1208,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       // P2 routing: no usable interface -> local capture branch
       // (eligibility verified inside; never touches the network).
       if (!await _connectivity.hasUsableInterface()) {
-        await _captureOffline(isCheckIn: true, photo: photo);
+        await _captureOffline(isCheckIn: true, photo: photo, face: face);
         return;
       }
 
@@ -1213,7 +1219,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       final probe = await _probeSites(location, accuracy: accuracy);
       if (isClosed) return;
       if (probe.networkUnreachable) {
-        await _captureOffline(isCheckIn: true, photo: photo);
+        await _captureOffline(isCheckIn: true, photo: photo, face: face);
         return;
       }
       match = probe.match;
@@ -1359,7 +1365,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       // P2 routing: no usable interface -> local capture branch
       // (eligibility verified inside; never touches the network).
       if (!await _connectivity.hasUsableInterface()) {
-        await _captureOffline(isCheckIn: false, photo: photo);
+        await _captureOffline(isCheckIn: false, photo: photo, face: face);
         return;
       }
 
@@ -1369,7 +1375,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       final probe = await _probeSites(location, accuracy: accuracy);
       if (isClosed) return;
       if (probe.networkUnreachable) {
-        await _captureOffline(isCheckIn: false, photo: photo);
+        await _captureOffline(isCheckIn: false, photo: photo, face: face);
         return;
       }
       match = probe.match;

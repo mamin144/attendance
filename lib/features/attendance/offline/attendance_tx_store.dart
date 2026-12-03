@@ -105,7 +105,11 @@ class FirestoreAttendanceTxStore implements AttendanceTxStore {
       'checkOutSiteId': null,
       'checkOutSiteName': null,
       'status': 'present',
-      'checkInVerified': false,
+      // True only for a real on-device face match taken at capture
+      // (rules: faceFieldsOk, decision D-01).
+      'checkInVerified': event.face.verified,
+      'checkInFaceMethod': event.face.method,
+      'checkInFaceScore': event.face.score,
       'checkOutVerified': false,
       'createdAt': FieldValue.serverTimestamp(),
       'origin': 'offline',
@@ -129,7 +133,9 @@ class FirestoreAttendanceTxStore implements AttendanceTxStore {
       'checkOutPhotoUrl': event.photoUrl,
       'checkOutSiteId': event.siteId,
       'checkOutSiteName': event.siteName,
-      'checkOutVerified': false,
+      'checkOutVerified': event.face.verified,
+      'checkOutFaceMethod': event.face.method,
+      'checkOutFaceScore': event.face.score,
       'deviceCheckOutEventId': event.eventId,
       'deviceCheckOutTime': _ts(event.eventTimeMs),
       'checkOutClientBuild': ClientBuild.value,

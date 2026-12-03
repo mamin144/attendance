@@ -260,6 +260,41 @@ function checkOut(extra = {}) {
   };
 }
 
+function offlineCheckOut(extra = {}) {
+  const ev = ts(5 * 60 * 1000);
+  return {
+    checkOutTime: ev,
+    deviceCheckOutTime: ev,
+    deviceCheckOutEventId: 'evt-out-1',
+    checkOutLocation: new GeoPoint(30.05, 31.24),
+    checkOutPhotoUrl: null,
+    checkOutSiteId: 'site-hq',
+    checkOutSiteName: 'HQ',
+    checkOutVerified: false,
+    checkOutClientBuild: 4,
+    ...extra,
+  };
+}
+
+async function seedOfflineCheckedIn(id) {
+  await seed((fs) =>
+    setDoc(doc(fs, 'companies', 'A', 'attendance', id), {
+      userId: 'emp',
+      department: 'IT',
+      date: ts(2 * HOUR),
+      checkInTime: ts(HOUR),
+      createdAt: ts(HOUR),
+      checkOutTime: null,
+      status: 'present',
+      checkInVerified: false,
+      origin: 'offline',
+      deviceCheckInEventId: 'evt-1',
+      deviceCheckOutEventId: null,
+      deviceCheckOutTime: null,
+    }),
+  );
+}
+
 async function seedCheckedIn(id = 'emp_1') {
   await seed((fs) =>
     setDoc(doc(fs, 'companies', 'A', 'attendance', id), {
@@ -375,6 +410,54 @@ describe('Item 5: attendance build floor (clientBuildOk)', () => {
       setDoc(
         doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000002'),
         offlineCheckIn({ checkInClientBuild: 4, checkInVerified: true }),
+      ),
+    );
+  });
+
+  test('offline check-in may carry a real face match', async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000003'),
+        offlineCheckIn({
+          checkInClientBuild: 4,
+          checkInVerified: true,
+          checkInFaceMethod: 'onDeviceFace',
+          checkInFaceScore: 0.83,
+        }),
+      ),
+    );
+  });
+
+  test('offline check-out may carry a real face match', async () => {
+    await seedOfflineCheckedIn('emp_1700000000004');
+    await assertSucceeds(
+      updateDoc(
+        doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000004'),
+        offlineCheckOut({
+          checkOutVerified: true,
+          checkOutFaceMethod: 'onDeviceFace',
+          checkOutFaceScore: 0.77,
+        }),
+      ),
+    );
+  });
+
+  test('offline check-out cannot claim verification without a score', async () => {
+    await seedOfflineCheckedIn('emp_1700000000005');
+    await assertFails(
+      updateDoc(
+        doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000005'),
+        offlineCheckOut({ checkOutVerified: true, checkOutFaceMethod: 'onDeviceFace' }),
+      ),
+    );
+  });
+
+  test('offline check-out with a review result stays unverified', async () => {
+    await seedOfflineCheckedIn('emp_1700000000006');
+    await assertSucceeds(
+      updateDoc(
+        doc(db('emp'), 'companies', 'A', 'attendance', 'emp_1700000000006'),
+        offlineCheckOut({ checkOutFaceMethod: 'onDeviceFace', checkOutFaceScore: 0.12 }),
       ),
     );
   });

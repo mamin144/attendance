@@ -631,6 +631,7 @@ class OfflineSyncService {
       photoUrl: photoUrl,
       siteId: event.siteId,
       siteName: event.siteName,
+      face: event.face,
     );
   }
 
@@ -644,6 +645,7 @@ class OfflineSyncService {
       photoUrl: photoUrl,
       siteId: event.siteId,
       siteName: event.siteName,
+      face: event.face,
     );
   }
 

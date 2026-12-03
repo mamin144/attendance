@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:attendance/features/face/core/face_check_result.dart';
 import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
@@ -333,10 +334,12 @@ class OfflineCaptureService {
     XFile? photo,
     required bool photoRequired,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) {
     return _capture(
       user: user,
       kind: OfflineEventKind.checkIn,
+      face: face,
       readPosition: readPosition,
       photo: photo,
       photoRequired: photoRequired,
@@ -352,10 +355,12 @@ class OfflineCaptureService {
     required bool photoRequired,
     required AttendanceRecord? todayRecordEvidence,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) {
     return _capture(
       user: user,
       kind: OfflineEventKind.checkOut,
+      face: face,
       readPosition: readPosition,
       photo: photo,
       photoRequired: photoRequired,
@@ -475,6 +480,7 @@ class OfflineCaptureService {
     required bool photoRequired,
     required AttendanceRecord? todayRecordEvidence,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     // 1. Local eligibility first (session, binding, sites, freshness).
     // Strictly offline inputs; any failure denies capture.
@@ -570,6 +576,7 @@ class OfflineCaptureService {
               photoLocalPath: photoPath,
               eventId: eventId,
               siteCacheStale: decision.staleCacheAllowed,
+              face: face,
             )
           : OfflineEvent.createCheckOut(
               ownerUid: user.uid,
@@ -594,6 +601,7 @@ class OfflineCaptureService {
               photoLocalPath: photoPath,
               eventId: eventId,
               siteCacheStale: decision.staleCacheAllowed,
+              face: face,
             );
       await queue.insertEvent(event);
       final pending = await queue.pendingForOwner(user.uid);

@@ -22,6 +22,32 @@ class FaceCheckResult {
   /// No face check ran (company has it off, or the platform cannot).
   static const none = FaceCheckResult._(false, methodNone, null, false);
 
+  /// Rebuilds a result read back from local storage. A stored row can
+  /// never claim more than the rules accept: verified needs the on-device
+  /// method and a score in -1..1.
+  factory FaceCheckResult.stored({
+    required bool verified,
+    required String? method,
+    required double? score,
+  }) {
+    if (method != methodOnDevice) return none;
+    final s = score != null && score.isFinite && score >= -1 && score <= 1
+        ? score
+        : null;
+    return FaceCheckResult._(verified && s != null, methodOnDevice, s, false);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is FaceCheckResult &&
+      other.verified == verified &&
+      other.method == method &&
+      other.score == score &&
+      other.needsReview == needsReview;
+
+  @override
+  int get hashCode => Object.hash(verified, method, score, needsReview);
+
   factory FaceCheckResult.fromOutcome(FaceOutcome outcome, double score) =>
       FaceCheckResult._(
         outcome == FaceOutcome.verified,

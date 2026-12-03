@@ -100,13 +100,18 @@ void main() {
       path: path,
       version: 7,
     );
-    final row = event().toMap()..remove('companyId');
+    final row = event().toMap()
+      ..remove('companyId')
+      ..remove('faceMethod')
+      ..remove('faceScore')
+      ..remove('faceVerified');
     await v7.insert('offline_events', row);
     await v7.close();
 
     final v8 = await OfflineDatabase.open(
       factory: databaseFactoryFfi,
       path: path,
+      version: 8,
     );
     expect(await v8.getVersion(), 8);
     final cols = (await v8.rawQuery(
@@ -117,6 +122,32 @@ void main() {
     expect(back, isNotNull);
     expect(back!.companyId, isNull);
     await v8.close();
+  });
+
+  test('migration 8->9 keeps rows and reads them as no face check', () async {
+    final path = dbPath();
+    final v8 = await OfflineDatabase.open(
+      factory: databaseFactoryFfi,
+      path: path,
+      version: 8,
+    );
+    final row = event().toMap()
+      ..remove('faceMethod')
+      ..remove('faceScore')
+      ..remove('faceVerified');
+    await v8.insert('offline_events', row);
+    await v8.close();
+
+    final v9 = await OfflineDatabase.open(
+      factory: databaseFactoryFfi,
+      path: path,
+    );
+    expect(await v9.getVersion(), 9);
+    final back = await OfflineQueue(v9).getById(row['eventId'] as String);
+    expect(back, isNotNull);
+    expect(back!.face.method, 'none');
+    expect(back.face.verified, isFalse);
+    await v9.close();
   });
 
   test('offline event keeps its company after scope switch', () async {

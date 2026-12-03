@@ -50,7 +50,7 @@ class OfflineDatabase {
   static const String fileName = 'attendance_offline.db';
 
   /// Current schema version created by a fresh [open].
-  static const int latestVersion = 8;
+  static const int latestVersion = 9;
 
   OfflineDatabase._();
 
@@ -184,6 +184,9 @@ class OfflineDatabase {
             }
             if (version >= 8) {
               await _createV8Delta(db);
+            }
+            if (version >= 9) {
+              await _createV9Delta(db);
             }
           },
           onUpgrade: (db, oldVersion, newVersion) async {
@@ -325,6 +328,14 @@ class OfflineDatabase {
       'ALTER TABLE offline_session ADD COLUMN companyId TEXT',
       'ALTER TABLE offline_session ADD COLUMN companyName TEXT',
     ],
+    9: [
+      // On-device face result captured with the punch (numbers only, no
+      // image). Absent on older rows, which read back as "no face check".
+      'ALTER TABLE offline_events ADD COLUMN faceMethod TEXT',
+      'ALTER TABLE offline_events ADD COLUMN faceScore REAL',
+      'ALTER TABLE offline_events '
+          'ADD COLUMN faceVerified INTEGER NOT NULL DEFAULT 0',
+    ],
   };
 
   static Future<void> _createV1(Database db) async {
@@ -444,6 +455,12 @@ CREATE TABLE offline_session(
   /// v8 delta: company id on events and the cached session.
   static Future<void> _createV8Delta(Database db) async {
     for (final sql in productionMigrations[8]!) {
+      await db.execute(sql);
+    }
+  }
+
+  static Future<void> _createV9Delta(Database db) async {
+    for (final sql in productionMigrations[9]!) {
       await db.execute(sql);
     }
   }

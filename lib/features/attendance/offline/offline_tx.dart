@@ -9,6 +9,8 @@
 /// pure function of (existing document, queued event).
 library;
 
+import 'package:attendance/features/face/core/face_check_result.dart';
+
 /// Offline time policy (approved P3 defaults, mirrored by the rules):
 /// events older than 7 days are permanently invalid; up to +2 minutes
 /// of future clock is tolerated (matches the online +2 minute bound).
@@ -91,7 +93,11 @@ class PendingCheckIn {
     this.photoUrl,
     required this.siteId,
     required this.siteName,
+    this.face = FaceCheckResult.none,
   });
+
+  /// On-device face result captured with the punch.
+  final FaceCheckResult face;
 }
 
 /// Millisecond-normalized view of one queued offline event (check-out).
@@ -114,7 +120,11 @@ class PendingCheckOut {
     this.photoUrl,
     required this.siteId,
     required this.siteName,
+    this.face = FaceCheckResult.none,
   });
+
+  /// On-device face result captured with the punch.
+  final FaceCheckResult face;
 }
 
 /// Transaction decision for one event. `write` is true only for genuine
