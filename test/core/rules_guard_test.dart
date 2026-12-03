@@ -72,26 +72,66 @@ void main() {
     );
   });
 
-  test('companyId is protected', () {
+  test('company membership is protected', () {
     final fn = rules.substring(
       rules.indexOf('function touchesProtectedUserFields()'),
       rules.indexOf('function validUserCreate()'),
     );
     expect(fn, contains("('companyId' in changed)"));
+    expect(fn, contains("('companyIds' in changed)"));
     final binding = rules.substring(
       rules.indexOf('function firstBindingAllowed(uid)'),
       rules.indexOf('function validSiteData()'),
     );
-    expect(binding, contains("after.get('companyId', null) == before.get('companyId', null)"));
+    expect(
+      binding,
+      contains("after.get('companyIds', []) == before.get('companyIds', [])"),
+    );
+    final adminUpdate = rules.substring(
+      rules.indexOf('function adminUserUpdateOk()'),
+      rules.indexOf('function ownerMembershipUpdateOk()'),
+    );
+    expect(adminUpdate, isNot(contains("'companyIds'")));
   });
 
-  test('user creation is pinned to the creator company', () {
+  test('membership is a list of companies', () {
+    expect(rules, contains("return requesterData().get('companyIds', []);"));
+    expect(rules, isNot(contains('function myCompany()')));
+    final create = rules.substring(
+      rules.indexOf('function validUserCreate()'),
+      rules.indexOf('function adminUserUpdateOk()'),
+    );
+    expect(create, contains("d.get('companyIds', null) is list"));
+    expect(create, isNot(contains("'companyId'")));
+  });
+
+  test('user creation is pinned to the creator companies', () {
     final users = rules.substring(
       rules.indexOf('match /users/{uid} {'),
       rules.indexOf('match /companies/{companyId} {'),
     );
-    expect(users, contains('request.resource.data.companyId == myCompany()'));
-    expect(users, contains("resource.data.get('companyId', null) == myCompany()"));
+    expect(
+      users,
+      contains('request.resource.data.companyIds.hasOnly(myCompanies())'),
+    );
+    expect(
+      users,
+      contains("resource.data.get('companyIds', []).hasAny(myCompanies())"),
+    );
+  });
+
+  test('only the owner changes membership, never for the owner', () {
+    final fn = rules.substring(
+      rules.indexOf('function ownerMembershipUpdateOk()'),
+      rules.indexOf('function firstBindingAllowed(uid)'),
+    );
+    expect(fn, contains("hasOnly(['companyIds', 'companyId'])"));
+    expect(fn, contains("resource.data.get('role', '') != 'owner'"));
+    final users = rules.substring(
+      rules.indexOf('match /users/{uid} {'),
+      rules.indexOf('match /companies/{companyId} {'),
+    );
+    expect(users, contains('(isOwner() && ownerMembershipUpdateOk())'));
   });
 
   test('admin without a company cannot edit company-less docs or the owner',
@@ -101,8 +141,18 @@ void main() {
       rules.indexOf('match /companies/{companyId} {'),
     );
     final update = users.substring(users.indexOf('allow update:'));
-    expect(update, contains('myCompany() != null'));
+    expect(update, contains('myCompanies().size() > 0'));
     expect(update, contains("resource.data.get('role', '') != 'owner'"));
+  });
+
+  test('inside a company, membership is checked against the list', () {
+    expect(rules, contains('(isOwner() || companyId in myCompanies())'));
+    expect(
+      rules,
+      contains(".data.get('companyIds', []);"),
+    );
+    final storage = File('$root/storage.rules').readAsStringSync();
+    expect(storage, contains("companyId in requester().get('companyIds', [])"));
   });
 
   test('storage: only the photo owner writes, nobody deletes', () {

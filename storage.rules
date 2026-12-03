@@ -4,7 +4,7 @@ rules_version = '2';
 //
 // Objects live under companies/{companyId}/attendance/{uid}/... (online
 // check-in photos and offline evidence photos). A user reaches only their
-// own company (users/{uid}.companyId in Firestore); the owner reaches every
+// companies (users/{uid}.companyIds in Firestore); the owner reaches every
 // company. Photos are evidence: only their owner writes them, nobody
 // deletes them. Anything else is closed.
 service firebase.storage {
@@ -19,7 +19,7 @@ service firebase.storage {
         && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
         && requester().get('status', 'active') == 'active'
         && (requester().role == 'owner'
-          || requester().get('companyId', null) == companyId);
+          || companyId in requester().get('companyIds', []));
     }
 
     match /companies/{companyId}/attendance/{uid}/{rest=**} {

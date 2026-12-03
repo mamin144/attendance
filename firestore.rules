@@ -3,8 +3,9 @@ rules_version = '2';
 // Firestore Security Rules — Attendance (multi-company).
 //
 // Every company's data lives under companies/{companyId}/...; a user
-// reaches only their own company (users/{uid}.companyId), the owner
-// reaches every company. users/{uid} and system/{docId} stay top-level
+// reaches only the companies they belong to (users/{uid}.companyIds:
+// one account can work in several companies with the same role), the
+// owner reaches every company. users/{uid} and system/{docId} stay top-level
 // (sign-in needs the user before the company is known; system holds
 // the app-wide update floor).
 //
@@ -12,7 +13,7 @@ rules_version = '2';
 // here, and any edit needs an explicit redeploy
 // (`firebase deploy --only firestore:rules --project attendance-c4f81`).
 // - The OWNER account MUST be created in the Firebase console (Auth user +
-//   users/{uid} with role='owner' and no companyId). The app can never
+//   users/{uid} with role='owner' and no companyIds). The app can never
 //   assign the owner role. The owner creates companies and their admins.
 
 service cloud.firestore {
@@ -52,8 +53,10 @@ service cloud.firestore {
         && requesterData().role == 'owner';
     }
 
-    function myCompany() {
-      return requesterData().get('companyId', null);
+    // Companies the caller belongs to. Only `companyIds` counts: legacy
+    // documents with a single `companyId` must be migrated first.
+    function myCompanies() {
+      return requesterData().get('companyIds', []);
     }
 
     // Active-account gate for writes. Missing `status` on old documents
@@ -123,7 +126,8 @@ service cloud.firestore {
         // Item 5 site binding is an access control (which sites a punch
         // may use). Clearing it means "anywhere", so it is admin-only.
         || ('assignedSiteIds' in changed)
-        || ('companyId' in changed);
+        || ('companyId' in changed)
+        || ('companyIds' in changed);
     }
 
     // Shape of the per-user site binding (Item 5). An empty list means
@@ -144,10 +148,11 @@ service cloud.firestore {
       return d.keys().hasOnly(
           ['name', 'email', 'phoneNumber', 'title', 'department',
            'role', 'status', 'employeeId', 'createdAt',
-           'isOnline', 'lastSeenAt', 'assignedSiteIds', 'companyId'])
+           'isOnline', 'lastSeenAt', 'assignedSiteIds', 'companyIds'])
         && validAssignedSiteIds(d)
-        && d.get('companyId', null) is string
-        && d.get('companyId', '').size() > 0
+        && d.get('companyIds', null) is list
+        && d.get('companyIds', []).size() > 0
+        && d.get('companyIds', []).size() <= 20
         && d.get('name', null) is string
         && d.get('name', '').size() > 0
         && d.get('email', null) is string
@@ -188,6 +193,18 @@ service cloud.firestore {
         && after.get('title', '').size() <= 100;
     }
 
+    // Owner-only membership change (link an existing account to another
+    // company, or unlink it). Nothing else may move in the same write,
+    // the list stays bounded, and the owner account never joins one.
+    function ownerMembershipUpdateOk() {
+      let after = request.resource.data;
+      return after.diff(resource.data).affectedKeys()
+          .hasOnly(['companyIds', 'companyId'])
+        && after.get('companyIds', null) is list
+        && after.get('companyIds', []).size() <= 20
+        && resource.data.get('role', '') != 'owner';
+    }
+
     // Phase 3 first-device binding: the ONLY binding write a non-admin
     // may ever perform. Allowed exactly when no binding exists yet, the
     // new id is a non-empty string, role/department are byte-identical
@@ -208,6 +225,7 @@ service cloud.firestore {
         && after.get('role', null) == before.get('role', null)
         && after.get('department', null) == before.get('department', null)
         && after.get('companyId', null) == before.get('companyId', null)
+        && after.get('companyIds', []) == before.get('companyIds', [])
         && after.get('boundDeviceLabel', '') is string
         && after.get('boundDeviceAt', null) == request.time;
     }
@@ -315,13 +333,13 @@ service cloud.firestore {
     // Writes are strictly hardened (P0: privilege escalation prevention).
 
     match /users/{uid} {
-      // Own profile, the owner, or someone from the same company. List
-      // queries must filter on companyId for this to be provable.
+      // Own profile, the owner, or someone sharing a company. List
+      // queries must filter with companyIds array-contains one of the
+      // caller's companies for this to be provable.
       allow read: if isSignedIn()
         && (requesterUid() == uid
           || isOwner()
-          || (myCompany() != null
-            && resource.data.get('companyId', null) == myCompany()));
+          || resource.data.get('companyIds', []).hasAny(myCompanies()));
 
       // Admin-only creation. The old public self-registration branch was
       // removed with public signup: no legitimate client self-create path
@@ -330,7 +348,8 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && isAdmin()
         && validUserCreate()
-        && (isOwner() || request.resource.data.companyId == myCompany());
+        && (isOwner()
+          || request.resource.data.companyIds.hasOnly(myCompanies()));
 
       // Admins manage approved fields (see adminUserUpdateOk); first-device
       // binding keeps its narrow branch; everyone else may only touch
@@ -339,9 +358,10 @@ service cloud.firestore {
       allow update: if isSignedIn()
         && ((isAdmin() && adminUserUpdateOk()
             && (isOwner()
-              || (myCompany() != null
-                && resource.data.get('companyId', null) == myCompany()
+              || (myCompanies().size() > 0
+                && resource.data.get('companyIds', []).hasAny(myCompanies())
                 && resource.data.get('role', '') != 'owner')))
+          || (isOwner() && ownerMembershipUpdateOk())
           || firstBindingAllowed(uid)
           || (requesterUid() == uid && !touchesProtectedUserFields()));
 
@@ -355,16 +375,17 @@ service cloud.firestore {
     match /companies/{companyId} {
       function inCompany() {
         return isSignedIn() && requesterExists()
-          && (isOwner() || myCompany() == companyId);
+          && (isOwner() || companyId in myCompanies());
       }
 
       function targetInCompany(uid) {
-        return get(/databases/$(database)/documents/users/$(uid))
-          .data.get('companyId', null) == companyId;
+        return companyId in get(/databases/$(database)/documents/users/$(uid))
+          .data.get('companyIds', []);
       }
 
       // The company document: members read it, only the owner writes.
-      allow read: if isOwner() || (isSignedIn() && myCompany() == companyId);
+      allow read: if isOwner()
+        || (isSignedIn() && requesterExists() && companyId in myCompanies());
       allow create, update: if isOwner()
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0;
