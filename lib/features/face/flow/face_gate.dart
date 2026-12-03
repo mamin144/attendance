@@ -10,7 +10,7 @@ enum FaceGateStep {
   /// Face check is on but this member has no template yet.
   enroll,
 
-  /// Compare a live face with [FaceGatePlan.template].
+  /// Compare a live face with [FaceGatePlan.templates].
   verify,
 
   /// Face check is on but no template is reachable (offline, never
@@ -21,8 +21,8 @@ enum FaceGateStep {
 class FaceGatePlan {
   final FaceGateStep step;
   final FacePolicy policy;
-  final List<double>? template;
-  const FaceGatePlan(this.step, this.policy, [this.template]);
+  final List<List<double>>? templates;
+  const FaceGatePlan(this.step, this.policy, [this.templates]);
 }
 
 /// Decides the face step for one punch. Online it reads Firestore and
@@ -64,8 +64,8 @@ class FaceGate {
       await _cache.clearTemplate(companyId, uid);
       return FaceGatePlan(FaceGateStep.enroll, policy);
     }
-    await _cache.saveTemplate(companyId, uid, t.embedding);
-    return FaceGatePlan(FaceGateStep.verify, policy, t.embedding);
+    await _cache.saveTemplates(companyId, uid, t.all);
+    return FaceGatePlan(FaceGateStep.verify, policy, t.all);
   }
 
   FaceGatePlan _offline(String uid, String companyId) {
@@ -73,7 +73,7 @@ class FaceGate {
     if (policy == null || !policy.required) {
       return FaceGatePlan(FaceGateStep.skip, policy ?? const FacePolicy());
     }
-    final t = _cache.template(companyId, uid);
+    final t = _cache.templates(companyId, uid);
     if (t == null) return FaceGatePlan(FaceGateStep.unavailable, policy);
     return FaceGatePlan(FaceGateStep.verify, policy, t);
   }

@@ -136,9 +136,9 @@ class FaceFlowController extends ChangeNotifier {
   /// the punch after the last failure.
   Future<FaceCheckResult?> verify({
     required FacePolicy policy,
-    required List<double> template,
+    required List<List<double>> templates,
   }) async {
-    final verifier = FaceVerifier(policy: policy, template: template);
+    final verifier = FaceVerifier(policy: policy, templates: templates);
     double? best;
     for (attempt = 1; attempt <= FacePolicy.maxAttempts; attempt++) {
       if (attempt > 1) _set(FacePhase.retry);

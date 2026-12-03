@@ -10,7 +10,7 @@ void main() {
   final other = List<double>.generate(128, (i) => i.isEven ? 0.0 : 1.0);
 
   test('a match on the first attempt verifies', () {
-    final v = FaceVerifier(policy: policy, template: template);
+    final v = FaceVerifier(policy: policy, templates: [template]);
     final step = v.attempt(same);
     expect(step.outcome, FaceOutcome.verified);
     expect(step.result!.verified, isTrue);
@@ -18,7 +18,7 @@ void main() {
   });
 
   test('misses retry, then go to review with the best score', () {
-    final v = FaceVerifier(policy: policy, template: template);
+    final v = FaceVerifier(policy: policy, templates: [template]);
     expect(v.attempt(other).outcome, FaceOutcome.retry);
     expect(v.attempt(other).result, isNull);
     final last = v.attempt(other);
@@ -29,8 +29,22 @@ void main() {
   });
 
   test('no attempts after the session ended', () {
-    final v = FaceVerifier(policy: policy, template: template);
+    final v = FaceVerifier(policy: policy, templates: [template]);
     v.attempt(same);
     expect(() => v.attempt(same), throwsStateError);
+  });
+
+  test('the score is the best match over all enrolled poses', () {
+    final v = FaceVerifier(policy: policy, templates: [other, template]);
+    final step = v.attempt(same);
+    expect(step.outcome, FaceOutcome.verified);
+    expect(step.score, closeTo(1, 1e-9));
+  });
+
+  test('at least one template is needed', () {
+    expect(
+      () => FaceVerifier(policy: policy, templates: const []),
+      throwsArgumentError,
+    );
   });
 }

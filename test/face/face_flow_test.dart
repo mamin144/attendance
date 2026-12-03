@@ -33,7 +33,7 @@ void main() {
     final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
     final f = flow(cam);
     await f.start();
-    final r = await f.verify(policy: const FacePolicy(required: true), template: unitVector(0));
+    final r = await f.verify(policy: const FacePolicy(required: true), templates: [unitVector(0)]);
     expect(r!.verified, isTrue);
     expect(r.score, closeTo(1, 1e-9));
     expect(cam.embedCalls, 1);
@@ -43,7 +43,7 @@ void main() {
     final cam = FakeFaceCamera(embeddings: [unitVector(5)]);
     final f = flow(cam);
     await f.start();
-    final r = await f.verify(policy: const FacePolicy(required: true), template: unitVector(0));
+    final r = await f.verify(policy: const FacePolicy(required: true), templates: [unitVector(0)]);
     expect(cam.embedCalls, FacePolicy.maxAttempts);
     expect(r!.verified, isFalse);
     expect(r.needsReview, isTrue);
@@ -56,7 +56,7 @@ void main() {
     await f.start();
     final r = await f.verify(
       policy: const FacePolicy(required: true, failMode: FaceFailMode.block),
-      template: unitVector(0),
+      templates: [unitVector(0)],
     );
     expect(r, isNull);
   });
@@ -67,7 +67,7 @@ void main() {
     await f.start();
     final r = await f.verify(
       policy: const FacePolicy(required: true),
-      template: unitVector(0),
+      templates: [unitVector(0)],
     );
     expect(r!.verified, isFalse);
     expect(r.needsReview, isTrue);
@@ -86,7 +86,7 @@ void main() {
     final cam = FakeFaceCamera(embeddings: [unitVector(0)], twoFaces: true);
     final f = flow(cam);
     await f.start();
-    final r = await f.verify(policy: const FacePolicy(required: true), template: unitVector(0));
+    final r = await f.verify(policy: const FacePolicy(required: true), templates: [unitVector(0)]);
     expect(cam.embedCalls, 0);
     expect(r!.verified, isFalse);
     expect(r.score, isNull);

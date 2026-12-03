@@ -12,12 +12,15 @@ class FaceStep {
 }
 
 /// One check-in/out face session: up to [FacePolicy.maxAttempts] live
-/// embeddings compared with the enrolled [template].
+/// embeddings, each scored as its best match over the enrolled
+/// [templates] (overall mean plus one per enrolled head pose).
 class FaceVerifier {
-  FaceVerifier({required this.policy, required this.template});
+  FaceVerifier({required this.policy, required this.templates}) {
+    if (templates.isEmpty) throw ArgumentError('no enrolled template');
+  }
 
   final FacePolicy policy;
-  final List<double> template;
+  final List<List<double>> templates;
   int _attempts = 0;
   double _best = double.negativeInfinity;
   bool _done = false;
@@ -25,7 +28,11 @@ class FaceVerifier {
   FaceStep attempt(List<double> live) {
     if (_done) throw StateError('face session already finished');
     _attempts++;
-    final score = cosineSimilarity(live, template);
+    var score = double.negativeInfinity;
+    for (final t in templates) {
+      final s = cosineSimilarity(live, t);
+      if (s > score) score = s;
+    }
     if (score > _best) _best = score;
     final outcome = policy.decide(score: score, attempt: _attempts);
     if (outcome == FaceOutcome.retry) return FaceStep(outcome, score, null);

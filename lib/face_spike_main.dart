@@ -82,7 +82,7 @@ class _FaceSpikePageState extends State<FaceSpikePage> {
     if (t == null) return _say('Enroll first');
     final r = await _flow.verify(
       policy: const FacePolicy(required: true),
-      template: t,
+      templates: [t],
     );
     final score = r?.score?.toStringAsFixed(3) ?? '-';
     final spoof = _flow.spoofSuspected ? '  (photo/screen suspected)' : '';

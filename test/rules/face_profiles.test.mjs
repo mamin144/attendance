@@ -126,6 +126,27 @@ describe('faceProfiles', () => {
     await assertFails(setDoc(faceDoc('empA', 'empA'), noConsent));
   });
 
+  test('per-pose templates and up to 30 samples are accepted', async () => {
+    await assertSucceeds(
+      setDoc(
+        faceDoc('empA', 'empA'),
+        profile({
+          samples: 30,
+          poses: { front: emb(), left: emb(), right: emb(), up: emb(), down: emb() },
+        }),
+      ),
+    );
+  });
+
+  test('pose templates are checked', async () => {
+    const bad = (extra) => setDoc(faceDoc('empA', 'empA'), profile(extra));
+    await assertFails(bad({ samples: 31 }));
+    await assertFails(bad({ poses: { front: emb(127) } }));
+    await assertFails(bad({ poses: { sideways: emb() } }));
+    await assertFails(bad({ poses: { front: 'x' } }));
+    await assertFails(bad({ poses: 'front' }));
+  });
+
   test('the company admin enrolls an employee of their company', async () => {
     await assertSucceeds(
       setDoc(faceDoc('empA', 'adminA'), profile({ enrolledBy: 'adminA' })),
@@ -163,9 +184,13 @@ describe('company face settings', () => {
 
   test('values are bounded', async () => {
     await assertFails(updateDoc(company('adminA'), { faceThreshold: 0.1 }));
-    await assertFails(updateDoc(company('adminA'), { faceThreshold: 0.9 }));
+    await assertFails(updateDoc(company('adminA'), { faceThreshold: 0.85 }));
     await assertFails(updateDoc(company('adminA'), { faceFailMode: 'off' }));
     await assertFails(updateDoc(company('adminA'), { faceRequired: 'yes' }));
+  });
+
+  test('a strict company may require up to 0.80', async () => {
+    await assertSucceeds(updateDoc(company('adminA'), { faceThreshold: 0.8 }));
   });
 
   test('the admin cannot rename the company or touch another one', async () => {

@@ -389,7 +389,7 @@ service cloud.firestore {
         return d.get('faceRequired', false) is bool
           && d.get('faceThreshold', 0.4) is number
           && d.get('faceThreshold', 0.4) >= 0.3
-          && d.get('faceThreshold', 0.4) <= 0.6
+          && d.get('faceThreshold', 0.4) <= 0.8
           && d.get('faceFailMode', 'review') in ['review', 'block'];
       }
 
@@ -1226,11 +1226,24 @@ service cloud.firestore {
       // company admin), never edited; re-enrollment = admin deletes, the
       // person enrolls again. Readable by the person and the admin only.
       match /faceProfiles/{uid} {
+        // Optional per-pose means (front/left/right/up/down), 128 each.
+        function poseOk(p, k) {
+          return !(k in p) || (p[k] is list && p[k].size() == 128);
+        }
+        function posesOk(d) {
+          let p = d.get('poses', {});
+          return p is map
+            && p.keys().hasOnly(['front', 'left', 'right', 'up', 'down'])
+            && poseOk(p, 'front') && poseOk(p, 'left')
+            && poseOk(p, 'right') && poseOk(p, 'up')
+            && poseOk(p, 'down');
+        }
         function faceProfileShapeOk() {
           let d = request.resource.data;
           return d.keys().hasOnly(
-              ['embedding', 'model', 'samples', 'consentAt',
+              ['embedding', 'poses', 'model', 'samples', 'consentAt',
                'enrolledAt', 'enrolledBy'])
+            && posesOk(d)
             && d.get('embedding', null) is list
             && d.get('embedding', []).size() == 128
             && d.get('model', null) is string
@@ -1238,7 +1251,7 @@ service cloud.firestore {
             && d.get('model', '').size() <= 64
             && d.get('samples', null) is int
             && d.get('samples', 0) >= 1
-            && d.get('samples', 0) <= 10
+            && d.get('samples', 0) <= 30
             && d.get('consentAt', null) == request.time
             && d.get('enrolledAt', null) == request.time
             && d.get('enrolledBy', null) == requesterUid();
