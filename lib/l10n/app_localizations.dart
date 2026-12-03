@@ -2664,6 +2664,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Face verified'**
   String get faceVerified;
+
+  /// No description provided for @faceUnavailableBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved face on this device and you are offline. Connect to the internet and try again.'**
+  String get faceUnavailableBlocked;
 }
 
 class _AppLocalizationsDelegate

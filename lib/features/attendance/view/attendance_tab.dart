@@ -20,6 +20,8 @@ import 'package:attendance/features/attendance/view/position_map_view.dart';
 import 'package:attendance/features/attendance/view/camera_screen.dart';
 import 'package:attendance/features/attendance/view/offline_queue_sheet.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
+import 'package:attendance/features/face/core/face_check_result.dart';
+import 'package:attendance/features/face/flow/punch_face_step.dart';
 import 'package:attendance/l10n/app_localizations.dart';
 import 'package:attendance/l10n/l10n_ext.dart';
 
@@ -27,7 +29,16 @@ class AttendanceTab extends StatelessWidget {
   final UserModel user;
   final AttendanceCubit? attendanceCubit;
 
-  const AttendanceTab({super.key, required this.user, this.attendanceCubit});
+  /// Face check before each punch; the company's setting decides whether
+  /// it asks for a face at all. Tests inject their own.
+  final PunchFaceStep? faceStep;
+
+  const AttendanceTab({
+    super.key,
+    required this.user,
+    this.attendanceCubit,
+    this.faceStep,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,15 +53,19 @@ class AttendanceTab extends StatelessWidget {
             currentUser: user,
             trackingService: TrackingService(),
           ),
-      child: _AttendanceTabContent(user: user),
+      child: _AttendanceTabContent(
+        user: user,
+        faceStep: faceStep ?? FacePunchStep.production(),
+      ),
     );
   }
 }
 
 class _AttendanceTabContent extends StatefulWidget {
   final UserModel user;
+  final PunchFaceStep faceStep;
 
-  const _AttendanceTabContent({required this.user});
+  const _AttendanceTabContent({required this.user, required this.faceStep});
 
   @override
   State<_AttendanceTabContent> createState() => _AttendanceTabContentState();
@@ -91,8 +106,13 @@ class _AttendanceTabContentState extends State<_AttendanceTabContent>
     AttendanceCubit cubit,
     bool isCheckingIn,
   ) async {
+    // Identity first: a live face matching this member (when the
+    // company requires it). Location, mock-location and device checks
+    // follow inside the punch itself.
+    final face = await widget.faceStep.run(context, uid: widget.user.uid);
+    if (face == null || !context.mounted) return;
     if (AttendanceService.requirePhoto) {
-      await _openCamera(context, cubit, isCheckingIn);
+      await _openCamera(context, cubit, isCheckingIn, face);
       return;
     }
     // Show a full-screen loading animation while the request runs.
@@ -105,9 +125,9 @@ class _AttendanceTabContentState extends State<_AttendanceTabContent>
     }
     try {
       if (isCheckingIn) {
-        await cubit.checkIn();
+        await cubit.checkIn(face: face);
       } else {
-        await cubit.checkOut();
+        await cubit.checkOut(face: face);
       }
     } finally {
       if (context.mounted) {
@@ -120,6 +140,7 @@ class _AttendanceTabContentState extends State<_AttendanceTabContent>
     BuildContext context,
     AttendanceCubit cubit,
     bool isCheckingIn,
+    FaceCheckResult face,
   ) async {
     final hasPermissions = await cubit.ensureLocationReady();
 
@@ -142,9 +163,9 @@ class _AttendanceTabContentState extends State<_AttendanceTabContent>
             isCheckingIn: isCheckingIn,
             onPhotoCapture: (photo) {
               if (isCheckingIn) {
-                cubit.checkIn(photo: photo);
+                cubit.checkIn(photo: photo, face: face);
               } else {
-                cubit.checkOut(photo: photo);
+                cubit.checkOut(photo: photo, face: face);
               }
             },
             onCancel: () => Navigator.pop(context),

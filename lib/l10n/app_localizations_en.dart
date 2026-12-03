@@ -1428,4 +1428,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faceVerified => 'Face verified';
+
+  @override
+  String get faceUnavailableBlocked =>
+      'No saved face on this device and you are offline. Connect to the internet and try again.';
 }

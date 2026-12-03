@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:attendance/core/theme/app_theme.dart';
 import 'package:attendance/features/attendance/service/mock_geolocator.dart';
 import 'package:attendance/features/attendance/view/attendance_tab.dart';
+import 'package:attendance/features/face/core/face_check_result.dart';
+import 'package:attendance/features/face/core/face_policy.dart';
+import 'package:attendance/features/face/flow/punch_face_step.dart';
 import 'package:attendance/l10n/app_localizations.dart';
 
 import 'fake_attendance_service.dart'
@@ -20,7 +23,10 @@ void main() {
   /// Redesigned surfaces resolve theme extensions (AppStatusColors) and
   /// responsive units, so the harness provides the real theme plus an
   /// initialized ScreenUtil — same contract as test/helpers/test_app.dart.
-  Widget wrap(TestAttendanceCubit cubit) {
+  Widget wrap(
+    TestAttendanceCubit cubit, {
+    PunchFaceStep faceStep = const NoFaceStep(),
+  }) {
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
@@ -30,7 +36,11 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: Scaffold(
-          body: AttendanceTab(user: testEmployee(), attendanceCubit: cubit),
+          body: AttendanceTab(
+            user: testEmployee(),
+            attendanceCubit: cubit,
+            faceStep: faceStep,
+          ),
         ),
       ),
     );
@@ -194,4 +204,47 @@ void main() {
       expect(find.textContaining('outside the allowed range'), findsWidgets);
     });
   });
+
+  group('face step before the punch', () {
+    testWidgets('the face result goes with the check-in', (tester) async {
+      final service = FakeAttendanceService();
+      final cubit = buildCubit(service: service);
+      final face = FaceCheckResult.fromOutcome(FaceOutcome.verified, 0.83);
+      final step = _FixedFaceStep(face);
+
+      await tester.pumpWidget(wrap(cubit, faceStep: step));
+      await settleShort(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Check in'));
+      await settleShort(tester);
+
+      expect(step.uids, [testEmployee().uid]);
+      expect(service.lastCheckInFace, face);
+      expect(find.widgetWithText(FilledButton, 'Checked in'), findsOneWidget);
+    });
+
+    testWidgets('no face result: no check-in at all', (tester) async {
+      final service = FakeAttendanceService();
+      final cubit = buildCubit(service: service);
+
+      await tester.pumpWidget(wrap(cubit, faceStep: _FixedFaceStep(null)));
+      await settleShort(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Check in'));
+      await settleShort(tester);
+
+      expect(service.lastCheckInFace, isNull);
+      expect(find.widgetWithText(FilledButton, 'Check in'), findsOneWidget);
+    });
+  });
+}
+
+class _FixedFaceStep implements PunchFaceStep {
+  _FixedFaceStep(this.result);
+  final FaceCheckResult? result;
+  final uids = <String>[];
+
+  @override
+  Future<FaceCheckResult?> run(BuildContext context, {required String uid}) async {
+    uids.add(uid);
+    return result;
+  }
 }

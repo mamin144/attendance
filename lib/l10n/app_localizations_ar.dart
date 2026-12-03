@@ -1421,4 +1421,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faceVerified => 'تم التحقق من وشك';
+
+  @override
+  String get faceUnavailableBlocked =>
+      'مفيش بصمة وش محفوظة على الجهاز ده وإنت مش متصل بالنت. اتصل وجرّب تاني.';
 }

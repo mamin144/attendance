@@ -470,5 +470,6 @@
   "faceSpoof": "This looks like a photo or a screen. Use your real face.",
   "faceEnrollTitle": "Set up face check",
   "faceEnrollTips": "Stand in good light, take off sunglasses or a mask, and hold the phone at eye level. You will turn your head slowly in a few directions.",
-  "faceVerified": "Face verified"
+  "faceVerified": "Face verified",
+  "faceUnavailableBlocked": "No saved face on this device and you are offline. Connect to the internet and try again."
 }

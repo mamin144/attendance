@@ -20,6 +20,7 @@ import 'package:attendance/features/attendance/service/mock_geolocator.dart';
 import 'package:attendance/features/attendance/view/attendance_tab.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
 
+import 'package:attendance/features/face/flow/punch_face_step.dart';
 import 'package:attendance/l10n/app_localizations.dart';
 
 import '../fake_attendance_service.dart'
@@ -42,7 +43,11 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: Scaffold(
-          body: AttendanceTab(user: testEmployee(), attendanceCubit: cubit),
+          body: AttendanceTab(
+            user: testEmployee(),
+            attendanceCubit: cubit,
+            faceStep: const NoFaceStep(),
+          ),
         ),
       ),
     );
