@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:attendance/features/face/core/face_check_result.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:attendance/core/company/company_scope.dart';
 import 'package:attendance/features/attendance/cubit/attendance_cubit.dart';
@@ -244,6 +245,7 @@ class _DeniedService extends FakeAttendanceService {
     required GeoPoint location,
     double? accuracy,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     throw FirebaseException(plugin: 'firestore', code: 'permission-denied');
   }
@@ -260,6 +262,7 @@ class _TimeoutService extends FakeAttendanceService {
     required GeoPoint location,
     double? accuracy,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     throw TimeoutException('hung commit');
   }

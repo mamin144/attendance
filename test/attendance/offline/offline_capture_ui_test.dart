@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:attendance/features/face/core/face_check_result.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:attendance/core/theme/app_theme.dart';
@@ -399,6 +400,7 @@ class _TimeoutService extends FakeAttendanceService {
     required GeoPoint location,
     double? accuracy,
     List<String>? allowedSiteIds,
+    FaceCheckResult face = FaceCheckResult.none,
   }) async {
     throw TimeoutException('hung commit');
   }
