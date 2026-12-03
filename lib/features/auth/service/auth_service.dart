@@ -533,6 +533,15 @@ class AuthService {
         password: _randomPassword(),
       );
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'email-already-in-use') {
+        // The account may already work in another company: only the
+        // owner can link it here (companies screen), never an admin.
+        throw AppException(
+          message:
+              'الإيميل ده عنده حساب بالفعل. لو الموظف شغال في شركة تانية، '
+              'المالك هو اللي يربطه بالشركة دي من شاشة الشركات.',
+        );
+      }
       throw AppException.fromFirebaseException(e);
     }
 

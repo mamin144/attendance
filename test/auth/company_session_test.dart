@@ -28,6 +28,15 @@ class FakeCompanyRepository implements CompanyRepository {
     companies[id] = name.trim();
     return CompanyInfo(id: id, name: name.trim());
   }
+
+  final links = <(String, String)>[];
+  LinkResult linkResult = LinkResult.linked;
+
+  @override
+  Future<LinkResult> linkMemberByEmail(String email, String companyId) async {
+    links.add((email, companyId));
+    return linkResult;
+  }
 }
 
 class _Devices extends DeviceIdentityProvider {
@@ -109,34 +118,35 @@ void main() {
     expect(CompanyScope.currentId, isNull);
   });
 
-  test('member of two companies without a remembered pick gets the picker',
-      () async {
+  test(
+    'member of two companies without a remembered pick gets the picker',
+    () async {
+      final r = restorerFor(user(companyIds: ['A', 'B']), {
+        'A': 'Co A',
+        'B': 'Co B',
+      });
+      final result = await r.restorer.restore();
+      expect(result.verdict, SessionRestoreVerdict.needsCompany);
+      expect(CompanyScope.currentId, isNull);
+    },
+  );
+
+  test('member of two companies enters the remembered one', () async {
     final r = restorerFor(user(companyIds: ['A', 'B']), {
       'A': 'Co A',
       'B': 'Co B',
-    });
-    final result = await r.restorer.restore();
-    expect(result.verdict, SessionRestoreVerdict.needsCompany);
-    expect(CompanyScope.currentId, isNull);
-  });
-
-  test('member of two companies enters the remembered one', () async {
-    final r = restorerFor(
-      user(companyIds: ['A', 'B']),
-      {'A': 'Co A', 'B': 'Co B'},
-      remembered: 'B',
-    );
+    }, remembered: 'B');
     final result = await r.restorer.restore();
     expect(result.verdict, SessionRestoreVerdict.restored);
     expect(CompanyScope.currentId, 'B');
   });
 
   test('a remembered company the member left is ignored', () async {
-    final r = restorerFor(
-      user(companyIds: ['A', 'B']),
-      {'A': 'Co A', 'B': 'Co B', 'C': 'Co C'},
-      remembered: 'C',
-    );
+    final r = restorerFor(user(companyIds: ['A', 'B']), {
+      'A': 'Co A',
+      'B': 'Co B',
+      'C': 'Co C',
+    }, remembered: 'C');
     final result = await r.restorer.restore();
     expect(result.verdict, SessionRestoreVerdict.needsCompany);
   });
@@ -166,6 +176,9 @@ void main() {
       ['A', 'B'],
     );
     expect(user(companyId: 'A').toFirestore()['companyIds'], ['A']);
-    expect(user(companyId: 'A').toFirestore().containsKey('companyId'), isFalse);
+    expect(
+      user(companyId: 'A').toFirestore().containsKey('companyId'),
+      isFalse,
+    );
   });
 }

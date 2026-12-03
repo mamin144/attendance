@@ -76,9 +76,7 @@ class CompanySessionResolver {
       yield* _repository.watchAll();
       return;
     }
-    yield [
-      for (final id in user.companyIds) ?await _repository.load(id),
-    ];
+    yield [for (final id in user.companyIds) ?await _repository.load(id)];
   }
 
   CompanyResolution _enter(CompanyInfo company) {

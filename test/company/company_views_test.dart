@@ -110,7 +110,10 @@ void main() {
   });
 
   test('picker is for the owner and multi-company members only', () {
-    final one = UserModel.fromMap('a', {'role': 'admin', 'companyIds': ['A']});
+    final one = UserModel.fromMap('a', {
+      'role': 'admin',
+      'companyIds': ['A'],
+    });
     final two = UserModel.fromMap('b', {
       'role': 'employee',
       'companyIds': ['A', 'B'],
@@ -123,7 +126,10 @@ void main() {
 
   test('non-owner cannot open companies admin or picker', () {
     expect(AppRouter.redirectsNonOwner(null), isTrue);
-    final admin = UserModel.fromMap('a', {'role': 'admin', 'companyIds': ['A']});
+    final admin = UserModel.fromMap('a', {
+      'role': 'admin',
+      'companyIds': ['A'],
+    });
     expect(AppRouter.redirectsNonOwner(admin), isTrue);
     expect(AppRouter.redirectsNonOwner(owner()), isFalse);
   });

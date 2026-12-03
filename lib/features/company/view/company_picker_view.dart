@@ -25,7 +25,9 @@ class CompanyPickerView extends StatelessWidget {
       appBar: AppBar(title: const Text('اختار الشركة')),
       body: StreamBuilder<List<CompanyInfo>>(
         // Owner: every company. Member: only the companies on the account.
-        stream: CompanySessionResolver(repository: repository).companiesFor(user),
+        stream: CompanySessionResolver(
+          repository: repository,
+        ).companiesFor(user),
         builder: (context, snap) {
           if (snap.hasError) {
             return AppEmptyState(

@@ -41,6 +41,35 @@ class CompaniesAdminView extends StatelessWidget {
     }
   }
 
+  Future<void> _link(BuildContext context, CompanyInfo company) async {
+    final email = await showDialog<String>(
+      context: context,
+      builder: (_) => _LinkMemberDialog(companyName: company.name),
+    );
+    if (email == null || email.trim().isEmpty) return;
+    try {
+      final result = await repository.linkMemberByEmail(email, company.id);
+      if (!context.mounted) return;
+      final (text, kind) = switch (result) {
+        LinkResult.linked => ('اتربط بـ ${company.name}', AppSnackKind.success),
+        LinkResult.alreadyMember => (
+          'الموظف ده في ${company.name} بالفعل',
+          AppSnackKind.info,
+        ),
+        LinkResult.notFound => (
+          'مفيش حساب بالإيميل ده. اعمله من شاشة الموظفين.',
+          AppSnackKind.error,
+        ),
+        LinkResult.owner => ('حساب المالك مش بيتربط بشركة', AppSnackKind.error),
+      };
+      showAppSnack(context, text, kind: kind);
+    } catch (e) {
+      if (context.mounted) {
+        showAppSnack(context, 'تعذّر الربط: $e', kind: AppSnackKind.error);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -97,6 +126,12 @@ class CompaniesAdminView extends StatelessWidget {
                         ),
                       ),
                       IconButton(
+                        key: Key('companyLink-${c.id}'),
+                        tooltip: 'ربط موظف موجود بالإيميل',
+                        icon: const Icon(Icons.link),
+                        onPressed: () => _link(context, c),
+                      ),
+                      IconButton(
                         key: Key('companyEnter-${c.id}'),
                         tooltip: 'دخول الشركة',
                         icon: const Icon(Icons.login),
@@ -150,6 +185,51 @@ class _AddCompanyDialogState extends State<_AddCompanyDialog> {
         FilledButton(
           onPressed: () => Navigator.pop(context, _controller.text),
           child: const Text('حفظ'),
+        ),
+      ],
+    );
+  }
+}
+
+class _LinkMemberDialog extends StatefulWidget {
+  const _LinkMemberDialog({required this.companyName});
+  final String companyName;
+
+  @override
+  State<_LinkMemberDialog> createState() => _LinkMemberDialogState();
+}
+
+class _LinkMemberDialogState extends State<_LinkMemberDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('ربط موظف موجود بـ ${widget.companyName}'),
+      content: TextField(
+        key: const Key('linkEmail'),
+        controller: _controller,
+        autofocus: true,
+        keyboardType: TextInputType.emailAddress,
+        decoration: const InputDecoration(
+          labelText: 'الإيميل',
+          helperText: 'بنفس الدور اللي عنده في شركته',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: const Text('ربط'),
         ),
       ],
     );

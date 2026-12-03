@@ -13,6 +13,9 @@ class CompanyInfo extends Equatable {
   List<Object?> get props => [id, name];
 }
 
+/// Outcome of [CompanyRepository.linkMemberByEmail].
+enum LinkResult { linked, alreadyMember, notFound, owner }
+
 /// Reads and creates `companies/{companyId}` documents.
 class CompanyRepository {
   CompanyRepository({FirebaseFirestore? firestore})
@@ -45,5 +48,33 @@ class CompanyRepository {
     final ref = _companies.doc();
     await ref.set({'name': clean, 'createdAt': FieldValue.serverTimestamp()});
     return CompanyInfo(id: ref.id, name: clean);
+  }
+
+  /// Owner-only (enforced by the rules): adds [companyId] to the
+  /// `companyIds` of the existing user with [email]. A legacy single
+  /// `companyId` is folded into the list so the old company is kept.
+  Future<LinkResult> linkMemberByEmail(String email, String companyId) async {
+    final clean = email.trim().toLowerCase();
+    final found = await _firestore
+        .collection(AppConstants.usersCollection)
+        .where('email', isEqualTo: clean)
+        .limit(1)
+        .get();
+    if (found.docs.isEmpty) return LinkResult.notFound;
+    final doc = found.docs.first;
+    final data = doc.data();
+    if (data['role'] == 'owner') return LinkResult.owner;
+    final current = <String>[
+      ...((data['companyIds'] as List?)?.whereType<String>() ?? const []),
+    ];
+    final legacy = data['companyId'];
+    if (current.isEmpty && legacy is String && legacy.isNotEmpty) {
+      current.add(legacy);
+    }
+    if (current.contains(companyId)) return LinkResult.alreadyMember;
+    await doc.reference.update({
+      'companyIds': [...current, companyId],
+    });
+    return LinkResult.linked;
   }
 }
