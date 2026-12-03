@@ -1,10 +1,12 @@
 import 'dart:typed_data';
 
+import 'antispoof.dart';
 import 'face_math.dart';
 import 'face_warp.dart';
 
-/// Runs the SFace model on a 1x3x112x112 tensor (platform specific:
-/// ONNX Runtime on Android, onnxruntime-web in the browser).
+/// Runs one ONNX model on its input tensor (platform specific: ONNX
+/// Runtime on Android, onnxruntime-web in the browser). SFace takes
+/// 1x3x112x112, MiniFASNet 1x3x80x80.
 abstract class FaceModelRunner {
   Future<Float32List> run(Float32List input);
 }
@@ -31,4 +33,32 @@ Future<List<double>> embedFace({
     throw StateError('model returned ${out.length} values, expected 128');
   }
   return l2Normalize([for (final x in out) x.toDouble()]);
+}
+
+/// MiniFASNet V2 + V1SE on the face [box]; mean "real" probability.
+Future<double> antiSpoofScore({
+  required Uint8List rgb,
+  required int width,
+  required int height,
+  required FaceBox box,
+  required FaceModelRunner v2,
+  required FaceModelRunner v1se,
+}) async {
+  Future<List<double>> logits(FaceModelRunner r, double scale) async {
+    final out = await r.run(
+      antiSpoofInput(
+        rgb: rgb,
+        width: width,
+        height: height,
+        box: box,
+        scale: scale,
+      ),
+    );
+    return [for (final x in out) x.toDouble()];
+  }
+
+  return combinedRealScore([
+    await logits(v2, antiSpoofScaleV2),
+    await logits(v1se, antiSpoofScaleV1se),
+  ]);
 }

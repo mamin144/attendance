@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'features/face/camera/face_camera.dart';
+import 'features/face/core/antispoof.dart';
 import 'features/face/core/face_math.dart';
 import 'features/face/core/face_policy.dart';
 import 'features/face/core/liveness.dart';
@@ -75,15 +76,20 @@ class _FaceSpikePageState extends State<FaceSpikePage> {
   }
 
   Future<List<double>?> _embed() async {
-    final p = _last?.points;
-    if (p == null) {
+    final o = _last;
+    if (o == null || o.points == null || o.box == null) {
       _say('Need exactly one face');
       return null;
     }
     final sw = Stopwatch()..start();
-    final e = await _camera.embedCurrent(p);
-    _say('Embedded in ${sw.elapsedMilliseconds} ms');
-    return e;
+    final c = await _camera.captureCurrent(o);
+    final real = c.realScore.toStringAsFixed(2);
+    _say('Captured in ${sw.elapsedMilliseconds} ms, real $real');
+    if (c.realScore < antiSpoofMinReal) {
+      _say('Looks like a photo/screen (real $real): rejected');
+      return null;
+    }
+    return c.embedding;
   }
 
   Future<void> _run(Future<void> Function() f) async {

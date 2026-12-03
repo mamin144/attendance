@@ -4,7 +4,8 @@
 // models are self-hosted under web/face/vendor (no CDN):
 //   - MediaPipe Face Landmarker (Apache-2.0): face count, landmarks,
 //     eye-blink blendshapes.
-//   - onnxruntime-web (MIT): runs the SFace recognizer (Apache-2.0).
+//   - onnxruntime-web (MIT): runs the SFace recognizer (Apache-2.0) and
+//     the MiniFASNet anti-spoofing models (Apache-2.0).
 // Dart (lib/features/face/web/web_face_engine.dart) drives it through
 // window.attendanceFace; alignment and the SFace tensor are built in
 // Dart so every platform shares the same preprocessing.
@@ -16,6 +17,8 @@ const base = new URL('.', import.meta.url).href;
 
 let landmarker = null;
 let session = null;
+let fasV2 = null;
+let fasV1se = null;
 let video = null;
 let stream = null;
 let canvas = null;
@@ -27,7 +30,7 @@ const NOSE = 1;
 const MOUTH_A = 61;
 const MOUTH_B = 291;
 
-async function init(modelUrl) {
+async function init(modelUrl, fasV2Url, fasV1seUrl) {
   if (!landmarker) {
     const fileset = await FilesetResolver.forVisionTasks(`${base}vendor/mediapipe`);
     landmarker = await FaceLandmarker.createFromOptions(fileset, {
@@ -44,6 +47,10 @@ async function init(modelUrl) {
     session = await ort.InferenceSession.create(modelUrl, {
       executionProviders: ['wasm'],
     });
+  }
+  if (!fasV2) {
+    fasV2 = await ort.InferenceSession.create(fasV2Url, { executionProviders: ['wasm'] });
+    fasV1se = await ort.InferenceSession.create(fasV1seUrl, { executionProviders: ['wasm'] });
   }
 }
 
@@ -86,6 +93,13 @@ function detect(nowMs) {
     out.eyes = [px(IRIS_A), px(IRIS_B)];
     out.nose = px(NOSE);
     out.mouth = [px(MOUTH_A), px(MOUTH_B)];
+    // Face box from the whole mesh (MiniFASNet crops around it).
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    for (const p of lm) {
+      x1 = Math.min(x1, p.x); y1 = Math.min(y1, p.y);
+      x2 = Math.max(x2, p.x); y2 = Math.max(y2, p.y);
+    }
+    out.box = [x1 * w, y1 * h, (x2 - x1) * w, (y2 - y1) * h];
     const bs = r.faceBlendshapes?.[0]?.categories ?? [];
     out.blinkLeft = blend(bs, 'eyeBlinkLeft');
     out.blinkRight = blend(bs, 'eyeBlinkRight');
@@ -114,5 +128,14 @@ async function embed(tensorData) {
   return res[session.outputNames[0]].data;
 }
 
-window.attendanceFace = { init, startCamera, stopCamera, detect, grabFrame, embed };
+/// Runs a MiniFASNet ('v2' or 'v1se') on a 1x3x80x80 Float32Array;
+/// returns its 3 logits.
+async function antiSpoof(which, tensorData) {
+  const s = which === 'v2' ? fasV2 : fasV1se;
+  const input = new ort.Tensor('float32', tensorData, [1, 3, 80, 80]);
+  const res = await s.run({ [s.inputNames[0]]: input });
+  return res[s.outputNames[0]].data;
+}
+
+window.attendanceFace = { init, startCamera, stopCamera, detect, grabFrame, embed, antiSpoof };
 window.dispatchEvent(new Event('attendanceFaceReady'));

@@ -6,6 +6,7 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
+import '../core/antispoof.dart';
 import '../core/face_math.dart';
 import '../core/face_pipeline.dart';
 import '../core/landmarks.dart';
@@ -13,18 +14,28 @@ import '../core/liveness.dart';
 import 'face_camera.dart';
 
 const _modelAsset = 'assets/models/face_recognition_sface_2021dec.onnx';
+const _fasV2Asset = 'assets/models/minifasnet_v2.onnx';
+const _fasV1seAsset = 'assets/models/minifasnet_v1se.onnx';
 const _viewType = 'attendance-face-camera';
 
 @JS('attendanceFace')
 external _Engine? get _engine;
 
 extension type _Engine._(JSObject _) implements JSObject {
-  external JSPromise<JSAny?> init(JSString modelUrl);
+  external JSPromise<JSAny?> init(
+    JSString modelUrl,
+    JSString fasV2Url,
+    JSString fasV1seUrl,
+  );
   external JSPromise<JSAny?> startCamera(web.HTMLVideoElement video);
   external void stopCamera();
   external _Detection? detect(JSNumber nowMs);
   external _Frame? grabFrame();
   external JSPromise<JSFloat32Array> embed(JSFloat32Array input);
+  external JSPromise<JSFloat32Array> antiSpoof(
+    JSString which,
+    JSFloat32Array input,
+  );
 }
 
 extension type _Detection._(JSObject _) implements JSObject {
@@ -32,6 +43,7 @@ extension type _Detection._(JSObject _) implements JSObject {
   external JSArray<JSArray<JSNumber>>? get eyes;
   external JSArray<JSNumber>? get nose;
   external JSArray<JSArray<JSNumber>>? get mouth;
+  external JSArray<JSNumber>? get box;
   external double? get blinkLeft;
   external double? get blinkRight;
 }
@@ -49,6 +61,15 @@ class _WebRunner implements FaceModelRunner {
   @override
   Future<Float32List> run(Float32List input) async =>
       (await _engine!.embed(input.toJS).toDart).toDart;
+}
+
+class _WebAntiSpoof implements FaceModelRunner {
+  const _WebAntiSpoof(this.which);
+  final String which;
+
+  @override
+  Future<Float32List> run(Float32List input) async =>
+      (await _engine!.antiSpoof(which.toJS, input.toJS).toDart).toDart;
 }
 
 /// Lazily loads web/face/face_engine.mjs once per page.
@@ -99,8 +120,10 @@ class WebFaceCamera implements FaceCamera {
       );
       _registered = true;
     }
-    final url = ui_web.assetManager.getAssetUrl(_modelAsset);
-    await _engine!.init(url.toJS).toDart;
+    String url(String a) => ui_web.assetManager.getAssetUrl(a);
+    await _engine!
+        .init(url(_modelAsset).toJS, url(_fasV2Asset).toJS, url(_fasV1seAsset).toJS)
+        .toDart;
     await _engine!.startCamera(video).toDart;
   }
 
@@ -112,7 +135,13 @@ class WebFaceCamera implements FaceCamera {
     final d = _engine?.detect(_clock.elapsedMilliseconds.toDouble().toJS);
     if (d == null) return null;
     final now = _clock.elapsedMilliseconds;
-    if (d.faces != 1 || d.eyes == null || d.nose == null || d.mouth == null) {
+    final b = d.box?.toDart;
+    if (d.faces != 1 ||
+        d.eyes == null ||
+        d.nose == null ||
+        d.mouth == null ||
+        b == null ||
+        b.length != 4) {
       return FaceObservation(
         FaceFrame(
           faceCount: d.faces,
@@ -138,21 +167,39 @@ class WebFaceCamera implements FaceCamera {
         atMs: now,
       ),
       points,
+      FaceBox(
+        left: b[0].toDartDouble,
+        top: b[1].toDartDouble,
+        width: b[2].toDartDouble,
+        height: b[3].toDartDouble,
+      ),
     );
   }
 
   @override
-  Future<List<double>> embedCurrent(List<FacePoint> points) async {
+  Future<FaceCapture> captureCurrent(FaceObservation obs) async {
+    final points = obs.points;
+    final box = obs.box;
+    if (points == null || box == null) throw StateError('no single face');
     final f = _engine!.grabFrame();
     if (f == null) throw StateError('no camera frame');
-    final rgba = Uint8List.view(f.rgba.toDart.buffer);
-    return embedFace(
-      rgb: rgbaToRgb(rgba),
+    final rgb = rgbaToRgb(Uint8List.view(f.rgba.toDart.buffer));
+    final embedding = await embedFace(
+      rgb: rgb,
       width: f.width,
       height: f.height,
       points: points,
       runner: _runner,
     );
+    final real = await antiSpoofScore(
+      rgb: rgb,
+      width: f.width,
+      height: f.height,
+      box: box,
+      v2: const _WebAntiSpoof('v2'),
+      v1se: const _WebAntiSpoof('v1se'),
+    );
+    return FaceCapture(embedding: embedding, realScore: real);
   }
 
   @override

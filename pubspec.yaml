@@ -170,6 +170,8 @@ flutter:
   assets:
     - assets/lottie/loading.json
     - assets/models/face_recognition_sface_2021dec.onnx
+    - assets/models/minifasnet_v2.onnx
+    - assets/models/minifasnet_v1se.onnx
     - shorebird.yaml
 
   # An image asset can refer to one or more resolution-specific "variants", see

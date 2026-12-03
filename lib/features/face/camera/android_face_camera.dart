@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
+import '../core/antispoof.dart';
 import '../core/face_math.dart';
 import '../core/face_pipeline.dart';
 import '../core/landmarks.dart';
@@ -16,14 +17,19 @@ import '../core/yuv.dart';
 import 'face_camera.dart';
 
 const _modelAsset = 'assets/models/face_recognition_sface_2021dec.onnx';
+const _fasV2Asset = 'assets/models/minifasnet_v2.onnx';
+const _fasV1seAsset = 'assets/models/minifasnet_v1se.onnx';
 
 class _OrtRunner implements FaceModelRunner {
-  _OrtRunner(this.session);
+  _OrtRunner(this.session, this.side);
   final OrtSession session;
+
+  /// Square input size (112 for SFace, 80 for MiniFASNet).
+  final int side;
 
   @override
   Future<Float32List> run(Float32List input) async {
-    final t = await OrtValue.fromList(input, [1, 3, 112, 112]);
+    final t = await OrtValue.fromList(input, [1, 3, side, side]);
     try {
       final out = await session.run({session.inputNames.first: t});
       final v = out[session.outputNames.first]!;
@@ -42,17 +48,23 @@ class _OrtRunner implements FaceModelRunner {
 
 /// Android: `camera` image stream (NV21) -> ML Kit face detection
 /// (classification for eyes, contours for the nose tip) -> shared Dart
-/// alignment -> SFace through ONNX Runtime.
+/// alignment -> SFace and MiniFASNet through ONNX Runtime.
 class AndroidFaceCamera implements FaceCamera {
   CameraController? _controller;
   FaceDetector? _detector;
-  OrtSession? _session;
+  final _sessions = <OrtSession>[];
   _OrtRunner? _runner;
+  _OrtRunner? _fasV2;
+  _OrtRunner? _fasV1se;
   final _clock = Stopwatch()..start();
 
   CameraImage? _lastImage;
   int _rotation = 0;
   FaceObservation? _lastObs;
+
+  /// The frame [_lastObs] was detected on, so the embedding and the
+  /// spoof check use exactly the face the landmarks describe.
+  CameraImage? _obsImage;
   bool _detecting = false;
 
   @override
@@ -60,8 +72,15 @@ class AndroidFaceCamera implements FaceCamera {
     if (!Platform.isAndroid) {
       throw UnsupportedError('Face camera: Android and web only for now');
     }
-    _session ??= await OnnxRuntime().createSessionFromAsset(_modelAsset);
-    _runner ??= _OrtRunner(_session!);
+    Future<_OrtRunner> load(String asset, int side) async {
+      final s = await OnnxRuntime().createSessionFromAsset(asset);
+      _sessions.add(s);
+      return _OrtRunner(s, side);
+    }
+
+    _runner ??= await load(_modelAsset, 112);
+    _fasV2 ??= await load(_fasV2Asset, antiSpoofSize);
+    _fasV1se ??= await load(_fasV1seAsset, antiSpoofSize);
     _detector ??= FaceDetector(
       options: FaceDetectorOptions(
         enableClassification: true,
@@ -123,6 +142,7 @@ class AndroidFaceCamera implements FaceCamera {
       return;
     }
     final f = faces.first;
+    _obsImage = image;
     final points = _points(f);
     _lastObs = FaceObservation(
       FaceFrame(
@@ -133,6 +153,12 @@ class AndroidFaceCamera implements FaceCamera {
         atMs: now,
       ),
       points,
+      FaceBox(
+        left: f.boundingBox.left,
+        top: f.boundingBox.top,
+        width: f.boundingBox.width,
+        height: f.boundingBox.height,
+      ),
     );
   }
 
@@ -166,9 +192,12 @@ class AndroidFaceCamera implements FaceCamera {
   FaceObservation? observe() => _lastObs;
 
   @override
-  Future<List<double>> embedCurrent(List<FacePoint> points) async {
-    final img = _lastImage;
+  Future<FaceCapture> captureCurrent(FaceObservation obs) async {
+    final img = _obsImage ?? _lastImage;
+    final points = obs.points;
+    final box = obs.box;
     if (img == null) throw StateError('no camera frame');
+    if (points == null || box == null) throw StateError('no single face');
     final p = img.planes.first;
     final rgb = await compute(_toRgb, (
       Uint8List.fromList(p.bytes),
@@ -176,13 +205,22 @@ class AndroidFaceCamera implements FaceCamera {
       img.height,
       _rotation,
     ));
-    return embedFace(
+    final embedding = await embedFace(
       rgb: rgb.rgb,
       width: rgb.width,
       height: rgb.height,
       points: points,
       runner: _runner!,
     );
+    final real = await antiSpoofScore(
+      rgb: rgb.rgb,
+      width: rgb.width,
+      height: rgb.height,
+      box: box,
+      v2: _fasV2!,
+      v1se: _fasV1se!,
+    );
+    return FaceCapture(embedding: embedding, realScore: real);
   }
 
   @override
@@ -195,9 +233,13 @@ class AndroidFaceCamera implements FaceCamera {
     }
     await _detector?.close();
     _detector = null;
-    await _session?.close();
-    _session = null;
+    for (final s in _sessions) {
+      await s.close();
+    }
+    _sessions.clear();
     _runner = null;
+    _fasV2 = null;
+    _fasV1se = null;
   }
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../core/antispoof.dart';
 import '../core/face_math.dart';
 import '../core/liveness.dart';
 import 'face_camera_stub.dart'
@@ -8,11 +9,21 @@ import 'face_camera_stub.dart'
     as impl;
 
 /// One detector pass: the liveness frame plus the five ordered
-/// landmarks (null when there is not exactly one face).
+/// landmarks and the face box (null when there is not exactly one face).
 class FaceObservation {
   final FaceFrame frame;
   final List<FacePoint>? points;
-  const FaceObservation(this.frame, this.points);
+  final FaceBox? box;
+  const FaceObservation(this.frame, this.points, [this.box]);
+}
+
+/// What one frame gave: the SFace embedding and how likely the face is
+/// a live person rather than a photo, screen or mask (MiniFASNet, 0..1).
+/// Both come from the same frame.
+class FaceCapture {
+  final List<double> embedding;
+  final double realScore;
+  const FaceCapture({required this.embedding, required this.realScore});
 }
 
 /// Front camera + face detector + SFace, per platform.
@@ -26,8 +37,8 @@ abstract class FaceCamera {
   /// Latest detection, or null while the camera warms up.
   FaceObservation? observe();
 
-  /// Embeds the face at [points] in the current frame.
-  Future<List<double>> embedCurrent(List<FacePoint> points);
+  /// Embeds the face in [obs] and scores it for spoofing, on one frame.
+  Future<FaceCapture> captureCurrent(FaceObservation obs);
 
   Future<void> stop();
 }

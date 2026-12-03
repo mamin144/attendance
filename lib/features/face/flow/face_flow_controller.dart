@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../camera/face_camera.dart';
+import '../core/antispoof.dart';
 import '../core/face_check_result.dart';
 import '../core/face_policy.dart';
 import '../core/face_verifier.dart';
@@ -41,6 +42,9 @@ class FaceFlowController extends ChangeNotifier {
   int attempt = 0;
   int samplesTaken = 0;
   String? error;
+
+  /// Set when a capture looked like a photo, a screen or a mask.
+  bool spoofSuspected = false;
   bool _closed = false;
 
   FaceCamera get camera => _camera;
@@ -81,14 +85,23 @@ class FaceFlowController extends ChangeNotifier {
     return false;
   }
 
-  /// Embedding of the single face now in frame, or null when there is
-  /// not exactly one face in time.
+  /// Embedding of the single live face now in frame, or null when there
+  /// is not exactly one face in time or the face looks like a photo,
+  /// screen or mask (then [spoofSuspected] is set).
   Future<List<double>?> captureEmbedding() async {
     _set(FacePhase.capturing);
     final wall = Stopwatch()..start();
     while (!_closed && wall.elapsed < _captureWall) {
-      final p = _camera.observe()?.points;
-      if (p != null) return _camera.embedCurrent(p);
+      final o = _camera.observe();
+      if (o != null && o.points != null && o.box != null) {
+        final c = await _camera.captureCurrent(o);
+        if (c.realScore < antiSpoofMinReal) {
+          spoofSuspected = true;
+          notifyListeners();
+          return null;
+        }
+        return c.embedding;
+      }
       await _wait();
     }
     return null;
