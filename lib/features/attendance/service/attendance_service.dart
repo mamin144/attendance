@@ -1,3 +1,4 @@
+import 'package:attendance/features/face/core/face_check_result.dart';
 import 'dart:typed_data';
 import 'package:attendance/core/company/company_scope.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -247,6 +248,9 @@ class AttendanceService {
     'checkOutVerified',
     // Build stamp for the rules' mandatory-update floor (clientBuildOk).
     'checkOutClientBuild',
+    // On-device face result (faceFieldsOk in the rules).
+    'checkOutFaceMethod',
+    'checkOutFaceScore',
   ];
 
   /// Payload for creating an attendance record.
@@ -275,16 +279,19 @@ class AttendanceService {
     required String? photoUrl,
     required String siteId,
     required String siteName,
+    FaceCheckResult face = FaceCheckResult.none,
   }) => {
     'checkOutTime': FieldValue.serverTimestamp(),
     'checkOutLocation': location,
     'checkOutPhotoUrl': photoUrl,
     'checkOutSiteId': siteId,
     'checkOutSiteName': siteName,
-    // Face verification is retired: a normal GPS check-out is not verified.
-    'checkOutVerified': false,
+    // True only for a real on-device face match (rules: faceFieldsOk).
+    'checkOutVerified': face.verified,
     // Installed build, checked by the rules (clientBuildOk).
     'checkOutClientBuild': ClientBuild.value,
+    'checkOutFaceMethod': face.method,
+    'checkOutFaceScore': face.score,
   };
 
   /// True when Firestore refused the write because the security rules
@@ -492,9 +499,9 @@ class AttendanceService {
         if (saved.data() != null) {
           // Carry the in-memory verification state: the persisted flag cannot
           // distinguish this session's "not attempted" from legacy rows.
-          return AttendanceRecord.fromFirestore(saved).copyWith(
-            checkInVerification: record.checkInVerification,
-          );
+          return AttendanceRecord.fromFirestore(
+            saved,
+          ).copyWith(checkInVerification: record.checkInVerification);
         }
       } else {
         print('⚡ MOCK MODE: Skipping Firestore save');
@@ -730,8 +737,11 @@ class AttendanceService {
   ) async {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final ref = _storage.ref().child(companyStoragePath(CompanyScope.requireId, 
-        'attendance/$userId/${_normalizeDate(DateTime.now()).toIso8601String()}/${type}_$timestamp.jpg',)
+      final ref = _storage.ref().child(
+        companyStoragePath(
+          CompanyScope.requireId,
+          'attendance/$userId/${_normalizeDate(DateTime.now()).toIso8601String()}/${type}_$timestamp.jpg',
+        ),
       );
 
       await ref.putData(photoBytes);

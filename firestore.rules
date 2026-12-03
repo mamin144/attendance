@@ -383,12 +383,30 @@ service cloud.firestore {
           .data.get('companyIds', []);
       }
 
-      // The company document: members read it, only the owner writes.
+      // Face-check settings on the company document (face phase,
+      // 2026-12-03). Missing keys read as the app defaults.
+      function validFaceSettings(d) {
+        return d.get('faceRequired', false) is bool
+          && d.get('faceThreshold', 0.4) is number
+          && d.get('faceThreshold', 0.4) >= 0.3
+          && d.get('faceThreshold', 0.4) <= 0.6
+          && d.get('faceFailMode', 'review') in ['review', 'block'];
+      }
+
+      // The company document: members read it, only the owner writes it,
+      // except the face-check settings, which the company admin manages.
       allow read: if isOwner()
         || (isSignedIn() && requesterExists() && companyId in myCompanies());
       allow create, update: if isOwner()
         && request.resource.data.name is string
-        && request.resource.data.name.size() > 0;
+        && request.resource.data.name.size() > 0
+        && validFaceSettings(request.resource.data);
+      allow update: if inCompany()
+        && requesterIsActive()
+        && isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['faceRequired', 'faceThreshold', 'faceFailMode'])
+        && validFaceSettings(request.resource.data);
       allow delete: if false;
 
       // ---------------- attendance clock guards ----------------
@@ -426,8 +444,22 @@ service cloud.firestore {
           && d.get('checkOutTime', null) == null
           && d.get('status', null) in ['present', 'late']
           && d.get('checkInVerified', null) is bool
+          && faceFieldsOk(d, 'checkIn')
           && withinServerSkew(d.get('checkInTime', null))
           && attendanceDayOk();
+      }
+
+      // On-device face result on a check-in/out ([side] = 'checkIn' or
+      // 'checkOut'). `<side>Verified` may be true only with a real face
+      // match (decision D-01): method onDeviceFace plus a score.
+      function faceFieldsOk(d, side) {
+        let method = d.get(side + 'FaceMethod', 'none');
+        let score = d.get(side + 'FaceScore', null);
+        return method in ['none', 'onDeviceFace']
+          && (score == null
+            || (score is number && score >= -1 && score <= 1))
+          && (d.get(side + 'Verified', false) != true
+            || (method == 'onDeviceFace' && score is number));
       }
 
       // A check-out may touch ONLY the check-out fields. Everything that says
@@ -441,8 +473,10 @@ service cloud.firestore {
         return changed.hasOnly(
             ['checkOutTime', 'checkOutLocation', 'checkOutPhotoUrl',
              'checkOutSiteId', 'checkOutSiteName', 'checkOutVerified',
-             'checkOutClientBuild'])
+             'checkOutClientBuild', 'checkOutFaceMethod',
+             'checkOutFaceScore'])
           && 'checkOutTime' in changed
+          && faceFieldsOk(after, 'checkOut')
           && before.get('checkInTime', null) is timestamp
           && before.get('checkOutTime', null) == null
           && withinServerSkew(after.get('checkOutTime', null))
@@ -1181,8 +1215,44 @@ service cloud.firestore {
           && isAdmin());
       }
 
-      // faceProfiles is declared in app constants but unused by current code.
-      // Deny by default until a feature legitimately needs it.
+      // ---------------- Face enrollment (face phase) ----------------
+      // One on-device face template per member: numbers only, never a
+      // photo. Written once (by the person after consent, or by the
+      // company admin), never edited; re-enrollment = admin deletes, the
+      // person enrolls again. Readable by the person and the admin only.
+      match /faceProfiles/{uid} {
+        function faceProfileShapeOk() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(
+              ['embedding', 'model', 'samples', 'consentAt',
+               'enrolledAt', 'enrolledBy'])
+            && d.get('embedding', null) is list
+            && d.get('embedding', []).size() == 128
+            && d.get('model', null) is string
+            && d.get('model', '').size() > 0
+            && d.get('model', '').size() <= 64
+            && d.get('samples', null) is int
+            && d.get('samples', 0) >= 1
+            && d.get('samples', 0) <= 10
+            && d.get('consentAt', null) == request.time
+            && d.get('enrolledAt', null) == request.time
+            && d.get('enrolledBy', null) == requesterUid();
+        }
+
+        allow get: if inCompany()
+          && (requesterUid() == uid || isAdmin());
+        allow list: if inCompany() && isAdmin();
+        allow create: if inCompany()
+          && requesterIsActive()
+          && faceProfileShapeOk()
+          && (requesterUid() == uid
+            || (isAdmin() && targetInCompany(uid)));
+        allow update: if false;
+        allow delete: if inCompany()
+          && requesterIsActive()
+          && isAdmin();
+      }
+
       // ---------------- Mock-location fraud alerts (Item 3) ----------------
       //
       // `mockLocationAlerts` is immutable audit evidence: one document per

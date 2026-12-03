@@ -105,6 +105,9 @@ void main() {
         'checkOutVerified',
         // Mandatory-update floor stamp (firestore.rules clientBuildOk).
         'checkOutClientBuild',
+        // On-device face result (firestore.rules faceFieldsOk).
+        'checkOutFaceMethod',
+        'checkOutFaceScore',
       });
     });
 
