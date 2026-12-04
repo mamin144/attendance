@@ -506,5 +506,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "faceStarting": "بنجهّز الكاميرا…",
+  "faceStartRetry": "جرّب الكاميرا تاني"
 }

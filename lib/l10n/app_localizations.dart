@@ -2802,6 +2802,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No match (score {score})'**
   String myFaceNoMatch(String score);
+
+  /// No description provided for @faceStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the camera ready…'**
+  String get faceStarting;
+
+  /// No description provided for @faceStartRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the camera again'**
+  String get faceStartRetry;
 }
 
 class _AppLocalizationsDelegate

@@ -147,6 +147,30 @@ void main() {
     expect(results, [null]);
   });
 
+  testWidgets('enroll: a camera that fails shows why and can retry', (
+    tester,
+  ) async {
+    final cam = FakeFaceCamera(embeddings: [unitVector(0)], startFailures: 1);
+    await open(
+      tester,
+      FaceCheckScreen.enroll(
+        onEnrolled: (_) async {},
+        cameraFactory: () => cam,
+        flowFactory: (_) => flowFor(cam),
+      ),
+    );
+    expect(find.textContaining('camera permission denied'), findsOneWidget);
+    final retry = find.byKey(const Key('faceStartRetry'));
+    expect(retry, findsOneWidget);
+    await tester.tap(retry);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(cam.started, isTrue);
+    final agree = tester.widget<FilledButton>(
+      find.byKey(const Key('faceConsentAgree')),
+    );
+    expect(agree.onPressed, isNotNull);
+  });
+
   testWidgets('cancel closes without a result', (tester) async {
     final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
     final results = await open(

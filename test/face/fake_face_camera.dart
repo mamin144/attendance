@@ -58,7 +58,11 @@ class FakeFaceCamera implements FaceCamera {
     this.realScore = 0.99,
     this.obedient = true,
     this.box = _box,
+    this.startFailures = 0,
   });
+
+  /// How many start() calls throw before one works (camera refused).
+  int startFailures;
   final List<List<double>> embeddings;
   final bool twoFaces;
   final double realScore;
@@ -77,7 +81,13 @@ class FakeFaceCamera implements FaceCamera {
   void follow(FaceFlowController f) => _flow = f;
 
   @override
-  Future<void> start() async => started = true;
+  Future<void> start() async {
+    if (startFailures > 0) {
+      startFailures--;
+      throw StateError('camera permission denied');
+    }
+    started = true;
+  }
 
   @override
   Widget preview() => const SizedBox();

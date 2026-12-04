@@ -1497,4 +1497,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String myFaceNoMatch(String score) {
     return 'مش مطابق (النتيجة $score)';
   }
+
+  @override
+  String get faceStarting => 'بنجهّز الكاميرا…';
+
+  @override
+  String get faceStartRetry => 'جرّب الكاميرا تاني';
 }

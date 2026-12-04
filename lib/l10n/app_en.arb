@@ -507,5 +507,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "faceStarting": "Getting the camera ready…",
+  "faceStartRetry": "Try the camera again"
 }

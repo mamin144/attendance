@@ -1505,4 +1505,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String myFaceNoMatch(String score) {
     return 'No match (score $score)';
   }
+
+  @override
+  String get faceStarting => 'Getting the camera ready…';
+
+  @override
+  String get faceStartRetry => 'Try the camera again';
 }

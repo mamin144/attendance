@@ -89,14 +89,20 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
   }
 
   Future<void> _boot() async {
+    if (_error != null) setState(() => _error = null);
     try {
       await _flow.start();
-    } catch (_) {
+    } catch (e) {
+      // Say why (permission refused, no camera, models not loaded), so
+      // the person can fix it, then retry from the same screen.
       if (mounted) {
-        setState(() => _error = AppLocalizations.of(context)!.faceCameraError);
+        setState(
+          () => _error = '${AppLocalizations.of(context)!.faceCameraError}\n$e',
+        );
       }
       return;
     }
+    if (mounted) setState(() {});
     if (!widget.isEnroll) await _verify();
   }
 
@@ -180,7 +186,9 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
   };
 
   String _instruction(AppLocalizations l10n) {
-    if (_success) return widget.isEnroll ? l10n.faceEnrolled : l10n.faceVerified;
+    if (_success) {
+      return widget.isEnroll ? l10n.faceEnrolled : l10n.faceVerified;
+    }
     switch (_flow.phase) {
       case FacePhase.liveness:
         return switch (_flow.challengeKind) {
@@ -246,13 +254,41 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
                   child: showIntro ? _intro(l10n) : _cameraCircle(context),
                 ),
                 const SizedBox(height: 16),
-                if (showIntro)
+                if (showIntro) ...[
+                  if (_flow.phase == FacePhase.starting && _error == null)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          l10n.faceStarting,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  if (_error != null) ...[
+                    Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.redAccent),
+                    ),
+                    TextButton(
+                      key: const Key('faceStartRetry'),
+                      onPressed: _boot,
+                      child: Text(l10n.faceStartRetry),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
                   FilledButton(
                     key: const Key('faceConsentAgree'),
                     onPressed: _flow.phase == FacePhase.ready ? _enroll : null,
                     child: Text(l10n.faceConsentAgree),
-                  )
-                else ...[
+                  ),
+                ] else ...[
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     child: Text(
@@ -260,9 +296,7 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
                       key: ValueKey(_error ?? _instruction(l10n)),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        color: _error != null
-                            ? Colors.redAccent
-                            : Colors.white,
+                        color: _error != null ? Colors.redAccent : Colors.white,
                       ),
                     ),
                   ),
@@ -276,7 +310,10 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
                     ),
                   ),
                 ],
-                if (widget.isEnroll && _consented && !_running && _error != null)
+                if (widget.isEnroll &&
+                    _consented &&
+                    !_running &&
+                    _error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: FilledButton(
@@ -338,8 +375,9 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
       builder: (context, box) {
         final side = (box.biggest.shortestSide).clamp(0.0, 340.0);
         final inner = side * 0.82;
-        final direction =
-            _flow.phase == FacePhase.posing ? _flow.targetPose : null;
+        final direction = _flow.phase == FacePhase.posing
+            ? _flow.targetPose
+            : null;
         return Center(
           child: SizedBox.square(
             dimension: side,
