@@ -1437,7 +1437,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get faceEnrollTips =>
-      'خليك في مكان منوّر، اقلع نضارة الشمس أو الماسك، وامسك الموبايل في مستوى عينك. هتلف وشك بالراحة في كذا اتجاه.';
+      'خليك في مكان منوّر، اقلع نضارة الشمس أو الماسك، وامسك الموبايل قدام وشك.\n\n1. بص للكاميرا على طول واثبت لحد ما الدايرة تبدأ تتملي.\n2. لف راسك شوية لأي ناحية، زي ما تكون بتبص على كتفك، واثبت ثانيتين.\n3. لف للناحية التانية واثبت ثانيتين.\n\nالشاشة هتقولك تلف أكتر ولا تثبت. كله بياخد أقل من دقيقة.';
+
+  @override
+  String get faceTurnAnySide =>
+      'لف راسك شوية يمين أو شمال، زي ما تكون بتبص على كتفك، واثبت';
+
+  @override
+  String get faceTurnOtherSide => 'تمام! دلوقتي لف للناحية التانية واثبت';
+
+  @override
+  String get faceAdviceTurnMore => 'لف أكتر شوية…';
+
+  @override
+  String get faceAdviceTurnLess => 'كده كتير، ارجع شوية';
+
+  @override
+  String get faceAdviceOtherWay => 'لأ، الناحية التانية';
+
+  @override
+  String get faceAdviceHold => 'حلو كده، اثبت…';
 
   @override
   String get faceVerified => 'تم التحقق من وشك';

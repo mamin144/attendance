@@ -31,6 +31,9 @@ enum FacePose {
   down;
 
   static const _turn = 12.0;
+
+  /// How far a head turn must go to count as left/right.
+  static const turnDegrees = _turn;
   static const _tilt = 12.0;
   static const _tooFar = 40.0;
   static const _still = 10.0;

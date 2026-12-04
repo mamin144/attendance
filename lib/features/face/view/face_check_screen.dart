@@ -182,7 +182,25 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
     FaceHint.eyesClosed => l10n.faceHintEyesClosed,
   };
 
-  String _poseText(AppLocalizations l10n) => switch (_flow.targetPose) {
+  String? _adviceText(AppLocalizations l10n) => switch (_flow.advice) {
+    FaceAdvice.none => null,
+    FaceAdvice.turnMore => l10n.faceAdviceTurnMore,
+    FaceAdvice.turnLess => l10n.faceAdviceTurnLess,
+    FaceAdvice.otherWay => l10n.faceAdviceOtherWay,
+    FaceAdvice.holdStill => l10n.faceAdviceHold,
+  };
+
+  String _poseText(AppLocalizations l10n) {
+    if (_flow.anySide) return l10n.faceTurnAnySide;
+    if (_flow.sideStage == 2 &&
+        (_flow.targetPose == FacePose.left ||
+            _flow.targetPose == FacePose.right)) {
+      return l10n.faceTurnOtherSide;
+    }
+    return _plainPoseText(l10n);
+  }
+
+  String _plainPoseText(AppLocalizations l10n) => switch (_flow.targetPose) {
     FacePose.left => l10n.facePoseLeft,
     FacePose.right => l10n.facePoseRight,
     FacePose.up => l10n.facePoseUp,
@@ -203,7 +221,7 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
           null => l10n.faceLookAtCamera,
         };
       case FacePhase.posing:
-        return _hintText(l10n) ?? _poseText(l10n);
+        return _hintText(l10n) ?? _adviceText(l10n) ?? _poseText(l10n);
       case FacePhase.capturing:
         return _hintText(l10n) ?? l10n.faceHoldStill;
       case FacePhase.retry:

@@ -2692,8 +2692,44 @@ abstract class AppLocalizations {
   /// No description provided for @faceEnrollTips.
   ///
   /// In en, this message translates to:
-  /// **'Stand in good light, take off sunglasses or a mask, and hold the phone at eye level. You will turn your head slowly in a few directions.'**
+  /// **'Stand in good light, take off sunglasses or a mask, and hold the phone in front of your face.\n\n1. Look straight at the camera and hold still until the ring starts filling.\n2. Turn your head a little to either side, as if looking at your shoulder, and hold for two seconds.\n3. Turn to the other side and hold for two seconds.\n\nThe screen tells you to turn more or to hold. It all takes under a minute.'**
   String get faceEnrollTips;
+
+  /// No description provided for @faceTurnAnySide.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your head a little to either side, as if looking at your shoulder, and hold'**
+  String get faceTurnAnySide;
+
+  /// No description provided for @faceTurnOtherSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Good! Now turn to the other side and hold'**
+  String get faceTurnOtherSide;
+
+  /// No description provided for @faceAdviceTurnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn a bit more…'**
+  String get faceAdviceTurnMore;
+
+  /// No description provided for @faceAdviceTurnLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Too far, come back a little'**
+  String get faceAdviceTurnLess;
+
+  /// No description provided for @faceAdviceOtherWay.
+  ///
+  /// In en, this message translates to:
+  /// **'No, the other side'**
+  String get faceAdviceOtherWay;
+
+  /// No description provided for @faceAdviceHold.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s it, hold still…'**
+  String get faceAdviceHold;
 
   /// No description provided for @faceVerified.
   ///

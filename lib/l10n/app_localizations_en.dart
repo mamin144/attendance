@@ -1444,7 +1444,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faceEnrollTips =>
-      'Stand in good light, take off sunglasses or a mask, and hold the phone at eye level. You will turn your head slowly in a few directions.';
+      'Stand in good light, take off sunglasses or a mask, and hold the phone in front of your face.\n\n1. Look straight at the camera and hold still until the ring starts filling.\n2. Turn your head a little to either side, as if looking at your shoulder, and hold for two seconds.\n3. Turn to the other side and hold for two seconds.\n\nThe screen tells you to turn more or to hold. It all takes under a minute.';
+
+  @override
+  String get faceTurnAnySide =>
+      'Turn your head a little to either side, as if looking at your shoulder, and hold';
+
+  @override
+  String get faceTurnOtherSide => 'Good! Now turn to the other side and hold';
+
+  @override
+  String get faceAdviceTurnMore => 'Turn a bit more…';
+
+  @override
+  String get faceAdviceTurnLess => 'Too far, come back a little';
+
+  @override
+  String get faceAdviceOtherWay => 'No, the other side';
+
+  @override
+  String get faceAdviceHold => 'That\'s it, hold still…';
 
   @override
   String get faceVerified => 'Face verified';

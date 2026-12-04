@@ -48,19 +48,47 @@ void main() {
       expect(await f.enroll(), hasLength(12));
     });
 
-    test('the side directions come in a random order', () async {
-      Future<List<FacePose>> order(int seed) async {
-        final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
-        final f = flow(cam, rng: math.Random(seed));
-        await f.start();
-        final s = await f.enroll(
-          plan: const {FacePose.front: 1, FacePose.left: 1, FacePose.right: 1},
-        );
-        return [for (final x in s!) x.$1];
-      }
+    test('first turn to either side, then the other side', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
+      final f = flow(cam);
+      final stages = <(bool, FacePose?)>[];
+      f.addListener(() {
+        if (f.phase == FacePhase.posing) stages.add((f.anySide, f.targetPose));
+      });
+      await f.start();
+      final s = await f.enroll(
+        plan: const {FacePose.front: 1, FacePose.left: 1, FacePose.right: 1},
+      );
+      // The person picked their left first, so the second turn is right.
+      expect([for (final x in s!) x.$1], [
+        FacePose.front,
+        FacePose.left,
+        FacePose.right,
+      ]);
+      expect(stages, contains((true, null)));
+      expect(f.sideStage, 2);
+    });
 
-      final orders = {for (var i = 0; i < 8; i++) (await order(i)).join()};
-      expect(orders.length, greaterThan(1));
+    test('a turn that is too small is told to turn more', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)], turn: 7);
+      final f = flow(cam);
+      final advice = <FaceAdvice>{};
+      f.addListener(() => advice.add(f.advice));
+      await f.start();
+      await f.enroll(
+        plan: const {FacePose.front: 1, FacePose.left: 1, FacePose.right: 1},
+      );
+      expect(advice, contains(FaceAdvice.turnMore));
+    });
+
+    test('a good turn is told to hold still', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
+      final f = flow(cam);
+      final advice = <FaceAdvice>{};
+      f.addListener(() => advice.add(f.advice));
+      await f.start();
+      await f.enroll();
+      expect(advice, contains(FaceAdvice.holdStill));
     });
 
     test('a turn that is never seen is skipped, front is enough', () async {

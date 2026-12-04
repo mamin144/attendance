@@ -62,7 +62,11 @@ class FakeFaceCamera implements FaceCamera {
     this.blind = false,
     this.detectorThrows = false,
     this.restPitch = 0,
+    this.turn = 25,
   });
+
+  /// How far this person turns when asked to (degrees).
+  final double turn;
 
   /// The pitch this person's frontal face reads as (faces differ: the
   /// nose tip does not sit half-way between eyes and mouth for everyone).
@@ -124,9 +128,13 @@ class FakeFaceCamera implements FaceCamera {
         null => faceObs(_t, box: box),
       };
     }
+    if (f.phase == FacePhase.posing && f.anySide) {
+      // "Either side": this person always picks their left.
+      return faceObs(_t, yaw: turn, pitch: restPitch, box: box);
+    }
     final (yaw, pitch) = switch (f.targetPose) {
-      FacePose.left => (25.0, 0.0),
-      FacePose.right => (-25.0, 0.0),
+      FacePose.left => (turn, 0.0),
+      FacePose.right => (-turn, 0.0),
       FacePose.up => (0.0, 18.0),
       FacePose.down => (0.0, -18.0),
       FacePose.front || null => (0.0, 0.0),

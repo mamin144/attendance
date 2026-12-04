@@ -11,6 +11,9 @@ import '../core/face_pose.dart';
 import '../core/face_verifier.dart';
 import '../core/liveness.dart';
 
+/// What to tell a person who is turning their head at enrollment.
+enum FaceAdvice { none, turnMore, turnLess, otherWay, holdStill }
+
 /// Where a face session is, for the screen to show.
 enum FacePhase { starting, ready, liveness, posing, capturing, retry, done, failed }
 
@@ -59,6 +62,15 @@ class FaceFlowController extends ChangeNotifier {
   int challengeNumber = 0;
   FacePose? targetPose;
   FaceHint hint = FaceHint.ok;
+  FaceAdvice advice = FaceAdvice.none;
+
+  /// Enrollment's first turn: either side counts (left/right is easy to
+  /// mix up on a mirrored preview). Cleared, and [targetPose] set to the
+  /// side seen, as soon as a turn is caught.
+  bool anySide = false;
+
+  /// 1 for the first turn, 2 for "now the other side".
+  int sideStage = 0;
   int attempt = 0;
   int samplesTaken = 0;
   int samplesTotal = 0;
@@ -87,6 +99,12 @@ class FaceFlowController extends ChangeNotifier {
 
   void _notify() {
     if (!_closed) notifyListeners();
+  }
+
+  void _advise(FaceAdvice a) {
+    if (a == advice) return;
+    advice = a;
+    _notify();
   }
 
   void _hint(FaceHint h) {
@@ -181,7 +199,25 @@ class FaceFlowController extends ChangeNotifier {
     final pitch = _hasBaseline
         ? pitchDegrees(pitchRatio(points), baseline: _pitchBaseline)
         : 0.0;
-    return (FaceHint.ok, pose.matches(yaw: f.yawDegrees, pitch: pitch));
+    final yaw = f.yawDegrees;
+    if (pose != FacePose.left && pose != FacePose.right) {
+      return (FaceHint.ok, pose.matches(yaw: yaw, pitch: pitch));
+    }
+    final ok = anySide
+        ? FacePose.left.matches(yaw: yaw, pitch: pitch) ||
+              FacePose.right.matches(yaw: yaw, pitch: pitch)
+        : pose.matches(yaw: yaw, pitch: pitch);
+    final wantSign = pose == FacePose.left ? 1 : -1;
+    _advise(
+      ok
+          ? FaceAdvice.holdStill
+          : yaw.abs() > 40
+          ? FaceAdvice.turnLess
+          : !anySide && yaw * wantSign <= -FacePose.turnDegrees
+          ? FaceAdvice.otherWay
+          : FaceAdvice.turnMore,
+    );
+    return (FaceHint.ok, ok);
   }
 
   /// Waits for a steady, well-framed face in [pose], then embeds it.
@@ -207,6 +243,13 @@ class FaceFlowController extends ChangeNotifier {
             (b.top + b.height / 2) / hh,
           );
           if (isSteady) {
+            if (anySide) {
+              // The side this person chose becomes the side to sample.
+              anySide = false;
+              targetPose =
+                  o.frame.yawDegrees > 0 ? FacePose.left : FacePose.right;
+              _notify();
+            }
             final c = await _camera.captureCurrent(o);
             if (c.realScore < antiSpoofMinReal) {
               spoofSuspected = true;
@@ -256,10 +299,12 @@ class FaceFlowController extends ChangeNotifier {
     Map<FacePose, int> plan = defaultPlan,
     void Function(FacePose pose)? onSkip,
   }) async {
-    final rest = [...plan.keys]
-      ..remove(FacePose.front)
-      ..shuffle(_rng);
+    final rest = [...plan.keys]..remove(FacePose.front);
     final order = [if (plan.containsKey(FacePose.front)) FacePose.front, ...rest];
+    final bothSides =
+        plan.containsKey(FacePose.left) && plan.containsKey(FacePose.right);
+    FacePose? firstSide;
+    sideStage = 0;
     samplesTotal = plan.values.fold(0, (a, b) => a + b);
     samplesTaken = 0;
     spoofSuspected = false;
@@ -267,13 +312,32 @@ class FaceFlowController extends ChangeNotifier {
     _pitchBaseline = 0.5;
     _hasBaseline = false;
     final out = <(FacePose, List<double>)>[];
-    for (final pose in order) {
-      targetPose = pose;
+    for (final nominal in order) {
+      var pose = nominal;
+      final side = pose == FacePose.left || pose == FacePose.right;
+      if (side && bothSides) {
+        sideStage++;
+        if (firstSide == null) {
+          // First turn: whichever side the person goes to.
+          anySide = true;
+          targetPose = null;
+        } else {
+          pose = firstSide == FacePose.left ? FacePose.right : FacePose.left;
+          targetPose = pose;
+        }
+      } else {
+        targetPose = pose;
+      }
+      _advise(FaceAdvice.none);
       _set(FacePhase.posing);
-      final want = plan[pose]!;
+      final want = plan[nominal]!;
       for (var i = 0; i < want; i++) {
         if (i > 0) await Future<void>.delayed(sampleGap);
-        final e = await _sample(pose, poseTimeout);
+        final e = await _sample(targetPose ?? FacePose.left, poseTimeout);
+        if (side && bothSides && firstSide == null && !anySide) {
+          firstSide = targetPose;
+          pose = targetPose!;
+        }
         if (e == null) {
           final optional = pose != FacePose.front &&
               !spoofSuspected &&
@@ -285,7 +349,8 @@ class FaceFlowController extends ChangeNotifier {
           }
           // Not seen in time: count it as done so the ring still fills,
           // and move on.
-          onSkip?.call(pose);
+          anySide = false;
+          onSkip?.call(nominal);
           samplesTotal -= want - i;
           _notify();
           break;
@@ -302,6 +367,8 @@ class FaceFlowController extends ChangeNotifier {
       }
     }
     targetPose = null;
+    anySide = false;
+    _advise(FaceAdvice.none);
     _set(FacePhase.done);
     return out;
   }
