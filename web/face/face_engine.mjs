@@ -25,9 +25,12 @@ let video = null;
 let stream = null;
 let canvas = null;
 
-// MediaPipe mesh indices: iris centers, nose tip, mouth corners.
-const IRIS_A = 468;
-const IRIS_B = 473;
+// MediaPipe mesh indices: eye corners, nose tip, mouth corners.
+// Eye centres come from the corners, not the irises: the irises follow
+// the gaze, so a person who turns their head while still looking at the
+// screen would hardly register a turn.
+const EYE_A = [33, 133];
+const EYE_B = [362, 263];
 const NOSE = 1;
 const MOUTH_A = 61;
 const MOUTH_B = 291;
@@ -83,17 +86,33 @@ function blend(categories, name) {
 
 /// One detector pass on the current video frame. Points are pixels of
 /// the raw (unmirrored) frame.
+let lastMs = -1;
+
 function detect(nowMs) {
   if (!landmarker || !video || video.readyState < 2) return null;
   const w = video.videoWidth;
   const h = video.videoHeight;
-  const r = landmarker.detectForVideo(video, nowMs);
+  if (!w || !h) return null;
+  // MediaPipe refuses a timestamp that does not move forward.
+  const t = Math.max(nowMs, lastMs + 1);
+  lastMs = t;
+  let r;
+  try {
+    r = landmarker.detectForVideo(video, t);
+  } catch (e) {
+    console.warn('face detect failed', e);
+    return null;
+  }
   const faces = r.faceLandmarks?.length ?? 0;
   const out = { faces, width: w, height: h };
   if (faces >= 1) {
     const lm = r.faceLandmarks[0];
     const px = (i) => [lm[i].x * w, lm[i].y * h];
-    out.eyes = [px(IRIS_A), px(IRIS_B)];
+    const mid = ([a, b]) => {
+      const p = px(a), q = px(b);
+      return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    };
+    out.eyes = [mid(EYE_A), mid(EYE_B)];
     out.nose = px(NOSE);
     out.mouth = [px(MOUTH_A), px(MOUTH_B)];
     // Face box from the whole mesh (MiniFASNet crops around it).

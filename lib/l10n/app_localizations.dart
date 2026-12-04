@@ -2806,7 +2806,7 @@ abstract class AppLocalizations {
   /// No description provided for @faceStarting.
   ///
   /// In en, this message translates to:
-  /// **'Getting the camera ready…'**
+  /// **'Getting the camera ready and loading the face model (the first time can take a minute)…'**
   String get faceStarting;
 
   /// No description provided for @faceStartRetry.

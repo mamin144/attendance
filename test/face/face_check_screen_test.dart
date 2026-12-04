@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:attendance/features/face/core/face_check_result.dart';
+import 'package:attendance/features/face/core/antispoof.dart';
 import 'package:attendance/features/face/core/face_policy.dart';
 import 'package:attendance/features/face/core/face_pose.dart';
 import 'package:attendance/features/face/flow/face_flow_controller.dart';
@@ -37,11 +38,14 @@ class _HostState extends State<_Host> {
 }
 
 void main() {
-  FaceFlowController flowFor(FakeFaceCamera cam) {
+  FaceFlowController flowFor(
+    FakeFaceCamera cam, {
+    Duration tick = Duration.zero,
+  }) {
     final f = FaceFlowController(
       camera: cam,
       rng: math.Random(2),
-      tick: Duration.zero,
+      tick: tick,
       sampleGap: Duration.zero,
       poseTimeout: const Duration(milliseconds: 300),
       captureTimeout: const Duration(milliseconds: 300),
@@ -88,15 +92,18 @@ void main() {
     expect(find.text('Set up face check'), findsWidgets);
     await tester.tap(find.byKey(const Key('faceConsentAgree')));
     await settle(tester);
-    expect(saved, hasLength(15));
+    expect(saved, hasLength(12));
     expect(results, [true]);
     expect(cam.stopped, isTrue);
   });
 
-  testWidgets('enroll: someone who does not follow sees a retry', (
+  testWidgets('enroll: a face that is never framed sees a retry', (
     tester,
   ) async {
-    final cam = FakeFaceCamera(embeddings: [unitVector(0)], obedient: false);
+    final cam = FakeFaceCamera(
+      embeddings: [unitVector(0)],
+      box: const FaceBox(left: 0, top: 0, width: 60, height: 70),
+    );
     final results = await open(
       tester,
       FaceCheckScreen.enroll(
@@ -109,6 +116,51 @@ void main() {
     await settle(tester);
     expect(find.byKey(const Key('faceEnrollRetry')), findsOneWidget);
     expect(results, isEmpty);
+  });
+
+  testWidgets('enroll: shows what the camera sees, even when it sees nothing', (
+    tester,
+  ) async {
+    final cam = FakeFaceCamera(embeddings: [unitVector(0)], blind: true);
+    await open(
+      tester,
+      FaceCheckScreen.enroll(
+        onEnrolled: (_) async {},
+        cameraFactory: () => cam,
+        flowFactory: (_) => flowFor(cam, tick: const Duration(milliseconds: 10)),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('faceConsentAgree')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    expect(find.text('Put your face inside the circle'), findsOneWidget);
+    final readout = tester.widget<Text>(find.byKey(const Key('faceReadout')));
+    expect(readout.data, contains('0'));
+    await tester.tap(find.byKey(const Key('faceCancel')));
+    await settle(tester);
+  });
+
+  testWidgets('enroll: a camera that sees a face reports its angle', (
+    tester,
+  ) async {
+    final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
+    await open(
+      tester,
+      FaceCheckScreen.enroll(
+        onEnrolled: (_) async {},
+        cameraFactory: () => cam,
+        flowFactory: (_) => flowFor(cam, tick: const Duration(milliseconds: 10)),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('faceConsentAgree')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    final readout = tester.widget<Text>(find.byKey(const Key('faceReadout')));
+    expect(readout.data, contains('1'));
+    expect(readout.data, contains('°'));
+    await settle(tester);
   });
 
   testWidgets('verify: starts on its own and returns the match', (

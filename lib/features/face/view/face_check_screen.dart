@@ -130,7 +130,12 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
       _running = true;
       _error = null;
     });
-    final samples = await _flow.enroll();
+    List<(FacePose, List<double>)>? samples;
+    try {
+      samples = await _flow.enroll();
+    } catch (_) {
+      samples = null;
+    }
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     if (samples == null) {
@@ -226,6 +231,16 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
     return null;
   }
 
+  /// What the detector sees right now: faces, left/right and up/down
+  /// angle. Lets a person (and us) tell "not detected" from "not turned
+  /// far enough".
+  String _readout() {
+    final faces = _flow.lastFaces ?? 0;
+    final yaw = _flow.lastYaw, pitch = _flow.lastPitch;
+    if (faces != 1 || yaw == null || pitch == null) return '👤 $faces';
+    return '👤 1 · ↔ ${yaw.round()}° · ↕ ${pitch.round()}°';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -309,6 +324,16 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
                       color: Colors.white70,
                     ),
                   ),
+                  if (_running && !_success)
+                    Text(
+                      _readout(),
+                      key: const Key('faceReadout'),
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white38,
+                      ),
+                    ),
                 ],
                 if (widget.isEnroll &&
                     _consented &&

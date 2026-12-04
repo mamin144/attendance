@@ -25,19 +25,17 @@ void main() {
   const policy = FacePolicy(required: true);
 
   group('enroll', () {
-    test('front first, then every other direction, 3 samples each', () async {
+    test('front first (6), then left and right (3 each)', () async {
       final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
       final f = flow(cam);
       await f.start();
       final samples = await f.enroll();
-      expect(samples, hasLength(15));
-      expect(f.samplesTotal, 15);
-      expect(f.samplesTaken, 15);
-      expect(samples!.take(3).map((s) => s.$1), everyElement(FacePose.front));
-      expect(samples.map((s) => s.$1).toSet(), FacePose.values.toSet());
-      for (final p in FacePose.values) {
-        expect(samples.where((s) => s.$1 == p), hasLength(3));
-      }
+      expect(samples, hasLength(12));
+      expect(f.samplesTotal, 12);
+      expect(f.samplesTaken, 12);
+      expect(samples!.take(6).map((s) => s.$1), everyElement(FacePose.front));
+      expect(samples.where((s) => s.$1 == FacePose.left), hasLength(3));
+      expect(samples.where((s) => s.$1 == FacePose.right), hasLength(3));
       // Each sample was taken while the head held that pose.
       expect(cam.poses, [for (final s in samples) s.$1]);
       expect(f.phase, FacePhase.done);
@@ -48,7 +46,9 @@ void main() {
         final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
         final f = flow(cam, rng: math.Random(seed));
         await f.start();
-        final s = await f.enroll(perPose: 1);
+        final s = await f.enroll(
+          plan: const {FacePose.front: 1, FacePose.left: 1, FacePose.right: 1},
+        );
         return [for (final x in s!) x.$1];
       }
 
@@ -56,14 +56,58 @@ void main() {
       expect(orders.length, greaterThan(1));
     });
 
-    test('someone who never turns times out without samples', () async {
+    test('a turn that is never seen is skipped, front is enough', () async {
       final cam = FakeFaceCamera(embeddings: [unitVector(0)], obedient: false);
+      final f = flow(cam);
+      final skipped = <FacePose>[];
+      await f.start();
+      final samples = await f.enroll(onSkip: skipped.add);
+      expect(samples, hasLength(6));
+      expect(samples!.map((s) => s.$1), everyElement(FacePose.front));
+      expect(skipped.toSet(), {FacePose.left, FacePose.right});
+      expect(f.phase, FacePhase.done);
+    });
+
+    test('no steady frontal face: the enrollment fails', () async {
+      final cam = FakeFaceCamera(
+        embeddings: [unitVector(0)],
+        box: const FaceBox(left: 0, top: 0, width: 60, height: 70),
+      );
       final f = flow(cam);
       await f.start();
       expect(await f.enroll(), isNull);
       expect(f.phase, FacePhase.failed);
-      // The frontal samples were taken; the first turn never came.
-      expect(cam.embedCalls, 3);
+    });
+
+    test('the controller reports what the camera sees', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
+      final f = flow(cam);
+      await f.start();
+      await f.enroll();
+      expect(f.lastFaces, 1);
+      expect(f.lastYaw, isNotNull);
+    });
+
+    test('a detector that sees nothing says so instead of waiting', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)], blind: true);
+      final f = flow(cam);
+      final hints = <FaceHint>{};
+      f.addListener(() => hints.add(f.hint));
+      await f.start();
+      expect(await f.enroll(), isNull);
+      expect(hints, contains(FaceHint.noFace));
+      expect(f.lastFaces, isNull);
+    });
+
+    test('a detector that throws fails the enrollment cleanly', () async {
+      final cam = FakeFaceCamera(
+        embeddings: [unitVector(0)],
+        detectorThrows: true,
+      );
+      final f = flow(cam);
+      await f.start();
+      expect(await f.enroll(), isNull);
+      expect(f.phase, FacePhase.failed);
     });
 
     test('a face too far away is never sampled and gets a hint', () async {

@@ -1499,7 +1499,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get faceStarting => 'بنجهّز الكاميرا…';
+  String get faceStarting =>
+      'بنجهّز الكاميرا ونحمّل نموذج الوش (أول مرة ممكن تاخد دقيقة)…';
 
   @override
   String get faceStartRetry => 'جرّب الكاميرا تاني';

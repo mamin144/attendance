@@ -40,7 +40,7 @@ class LivenessChallenge {
   static const timeoutMs = 5000;
   static const openAbove = 0.7;
   static const closedBelow = 0.3;
-  static const turnDegrees = 20.0;
+  static const turnDegrees = 15.0;
   static const centerDegrees = 8.0;
 
   final LivenessKind kind;

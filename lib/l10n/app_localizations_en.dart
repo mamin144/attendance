@@ -1507,7 +1507,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get faceStarting => 'Getting the camera ready…';
+  String get faceStarting =>
+      'Getting the camera ready and loading the face model (the first time can take a minute)…';
 
   @override
   String get faceStartRetry => 'Try the camera again';

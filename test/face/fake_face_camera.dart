@@ -59,7 +59,15 @@ class FakeFaceCamera implements FaceCamera {
     this.obedient = true,
     this.box = _box,
     this.startFailures = 0,
+    this.blind = false,
+    this.detectorThrows = false,
   });
+
+  /// The detector never returns anything (models not ready, no frames).
+  final bool blind;
+
+  /// The detector throws on every frame.
+  final bool detectorThrows;
 
   /// How many start() calls throw before one works (camera refused).
   int startFailures;
@@ -95,6 +103,8 @@ class FakeFaceCamera implements FaceCamera {
   @override
   FaceObservation? observe() {
     _t += 100;
+    if (detectorThrows) throw StateError('detector failed');
+    if (blind) return null;
     final beat = _n++ % 3 == 1; // open/centre, ACTION, open/centre
     if (twoFaces) return faceObs(_t, faces: 2);
     final f = _flow;

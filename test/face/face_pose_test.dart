@@ -45,6 +45,11 @@ void main() {
       expect(FacePose.right.matches(yaw: 10, pitch: 0), isFalse);
     });
 
+    test('a modest 13 degree turn is enough', () {
+      expect(FacePose.left.matches(yaw: 13, pitch: 0), isTrue);
+      expect(FacePose.right.matches(yaw: -13, pitch: 0), isTrue);
+    });
+
     test('a turn that is too far is refused (bad embedding)', () {
       expect(FacePose.left.matches(yaw: 50, pitch: 0), isFalse);
     });

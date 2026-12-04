@@ -508,6 +508,6 @@
       }
     }
   },
-  "faceStarting": "Getting the camera ready…",
+  "faceStarting": "Getting the camera ready and loading the face model (the first time can take a minute)…",
   "faceStartRetry": "Try the camera again"
 }

@@ -102,6 +102,29 @@ class FaceFlowController extends ChangeNotifier {
 
   Future<void> _wait() => Future<void>.delayed(tick);
 
+  int _blindFrames = 0;
+
+  /// One detector pass. A detector error counts as "nothing seen", and a
+  /// run of empty passes is shown as "no face" so the person is never
+  /// left without a hint.
+  FaceObservation? _observe() {
+    FaceObservation? o;
+    try {
+      o = _camera.observe();
+    } catch (e) {
+      error = '$e';
+    }
+    if (o == null) {
+      if (++_blindFrames >= 5) {
+        lastFaces = lastYaw = lastPitch = null;
+        _hint(FaceHint.noFace);
+      }
+    } else {
+      _blindFrames = 0;
+    }
+    return o;
+  }
+
   /// [count] different random movements in a row. True when every one
   /// was performed live.
   Future<bool> passLiveness({int count = movementsPerAttempt}) async {
@@ -119,7 +142,7 @@ class FaceFlowController extends ChangeNotifier {
     final wall = Stopwatch()..start();
     LivenessChallenge? c;
     while (!_closed && wall.elapsed < _livenessWall) {
-      final o = _camera.observe();
+      final o = _observe();
       if (o != null) {
         c ??= LivenessChallenge(kind, startedAtMs: o.frame.atMs);
         final s = c.add(o.frame);
@@ -160,8 +183,9 @@ class FaceFlowController extends ChangeNotifier {
     final steady = SteadyTracker(frames: steadyFrames);
     final wall = Stopwatch()..start();
     while (!_closed && wall.elapsed < timeout) {
-      final o = _camera.observe();
+      final o = _observe();
       if (o != null) {
+        _seen(o);
         final (h, ready) = _judge(o, pose);
         _hint(h);
         if (h == FaceHint.manyFaces) return null;
@@ -193,29 +217,69 @@ class FaceFlowController extends ChangeNotifier {
 
   final _frontRatios = <double>[];
 
-  /// Guided enrollment: [perPose] samples for each [FacePose], front
-  /// first. Null when the person does not complete it.
+  /// What the camera saw last, for an on-screen readout while testing.
+  int? lastFaces;
+  double? lastYaw;
+  double? lastPitch;
+
+  void _seen(FaceObservation o) {
+    lastFaces = o.frame.faceCount;
+    final p = o.points;
+    lastYaw = p == null ? null : o.frame.yawDegrees;
+    lastPitch = p == null
+        ? null
+        : pitchDegrees(pitchRatio(p), baseline: _pitchBaseline);
+  }
+
+  /// Samples per head pose at enrollment: a steady frontal set, then a
+  /// slight turn each way. Up/down are left out: the 2-D pitch estimate
+  /// is too unreliable to guide people by.
+  static const defaultPlan = {
+    FacePose.front: 6,
+    FacePose.left: 3,
+    FacePose.right: 3,
+  };
+
+  /// Guided enrollment, front first, then the other poses of [plan] in a
+  /// random order. A turn that is not seen in time is skipped (reported
+  /// to [onSkip]); the frontal samples are required. Null when they
+  /// cannot be taken, or on a second face, photo or screen.
   Future<List<(FacePose, List<double>)>?> enroll({
-    int perPose = defaultPerPose,
+    Map<FacePose, int> plan = defaultPlan,
+    void Function(FacePose pose)? onSkip,
   }) async {
-    final rest = [...FacePose.values]
+    final rest = [...plan.keys]
       ..remove(FacePose.front)
       ..shuffle(_rng);
-    final order = [FacePose.front, ...rest];
-    samplesTotal = order.length * perPose;
+    final order = [if (plan.containsKey(FacePose.front)) FacePose.front, ...rest];
+    samplesTotal = plan.values.fold(0, (a, b) => a + b);
     samplesTaken = 0;
+    spoofSuspected = false;
     _frontRatios.clear();
     _pitchBaseline = 0.5;
     final out = <(FacePose, List<double>)>[];
     for (final pose in order) {
       targetPose = pose;
       _set(FacePhase.posing);
-      for (var i = 0; i < perPose; i++) {
+      final want = plan[pose]!;
+      for (var i = 0; i < want; i++) {
         if (i > 0) await Future<void>.delayed(sampleGap);
         final e = await _sample(pose, poseTimeout);
         if (e == null) {
-          _set(FacePhase.failed);
-          return null;
+          final optional = pose != FacePose.front &&
+              !spoofSuspected &&
+              hint != FaceHint.manyFaces &&
+              !_closed;
+          if (!optional) {
+            _set(FacePhase.failed);
+            return null;
+          }
+          // Not seen in time: count it as done so the ring still fills,
+          // and move on.
+          onSkip?.call(pose);
+          samplesTotal -= want - i;
+          _notify();
+          break;
         }
         out.add((pose, e));
         samplesTaken = out.length;
