@@ -5,6 +5,7 @@ import '../../../core/company/company_scope.dart';
 import '../../../core/widgets/app_feedback.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../attendance/offline/connectivity_probe.dart';
+import '../camera/face_camera.dart';
 import '../core/face_check_result.dart';
 import '../core/face_policy.dart';
 import '../data/face_profile_repository.dart';
@@ -36,7 +37,14 @@ class FacePunchStep implements PunchFaceStep {
     required this.enroll,
     required this.verify,
     this.notify = _snack,
+    this.warm,
   });
+
+  /// Loads the face models in the background while the attendance page
+  /// is open, so the face screen opens ready.
+  final Future<void> Function()? warm;
+
+  Future<void> warmUp() async => warm?.call();
 
   /// Production wiring: Firestore + on-device copy + the camera screens.
   factory FacePunchStep.production() {
@@ -44,6 +52,13 @@ class FacePunchStep implements PunchFaceStep {
     Future<FaceCache> cache() async =>
         FaceCache(await SharedPreferences.getInstance());
     return FacePunchStep(
+      warm: () async {
+        // Only for members of a company that asks for a face.
+        final id = CompanyScope.currentId;
+        if (id == null) return;
+        final policy = (await cache()).policy(id);
+        if (policy?.required == true) await warmUpFaceEngine();
+      },
       plan: (uid) async => FaceGate(
         repo: repo,
         cache: await cache(),

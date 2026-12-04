@@ -38,7 +38,19 @@ const EDGE_B = 454;
 const MOUTH_A = 61;
 const MOUTH_B = 291;
 
-async function init(modelUrl, fasV2Url, fasV1seUrl) {
+// One load at a time: a warm-up started on the attendance page and the
+// face screen's own start share it instead of loading the models twice.
+let initPromise = null;
+
+function init(modelUrl, fasV2Url, fasV1seUrl) {
+  initPromise ??= loadModels(modelUrl, fasV2Url, fasV1seUrl).catch((e) => {
+    initPromise = null;
+    throw e;
+  });
+  return initPromise;
+}
+
+async function loadModels(modelUrl, fasV2Url, fasV1seUrl) {
   if (!landmarker) {
     const fileset = await FilesetResolver.forVisionTasks(`${base}vendor/mediapipe`);
     landmarker = await FaceLandmarker.createFromOptions(fileset, {

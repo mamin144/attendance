@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:attendance/features/face/core/face_policy.dart';
 import 'package:attendance/features/face/core/face_pose.dart';
 import 'package:attendance/features/face/data/face_profile_repository.dart';
@@ -7,13 +9,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Repo extends FaceProfileRepository {
-  _Repo({this.policy = const FacePolicy(), this.template, this.fail = false});
+  _Repo({
+    this.policy = const FacePolicy(),
+    this.template,
+    this.fail = false,
+    this.hang = false,
+  });
   FacePolicy policy;
   FaceTemplate? template;
   bool fail;
 
+  /// A very slow network: the reads never answer.
+  bool hang;
+
   @override
   Future<FacePolicy> loadPolicy() async {
+    if (hang) await Completer<void>().future;
     if (fail) throw StateError('offline');
     return policy;
   }
@@ -78,6 +89,19 @@ void main() {
     await gate(_Repo(policy: on, template: tpl)).plan(uid: 'u', companyId: 'A');
     final plan = await gate(_Repo(fail: true)).plan(uid: 'u', companyId: 'A');
     expect(plan.step, FaceGateStep.verify);
+  });
+
+  test('a very slow network does not hold the punch: cache after a bound', () async {
+    await gate(_Repo(policy: on, template: tpl)).plan(uid: 'u', companyId: 'A');
+    final slow = FaceGate(
+      repo: _Repo(hang: true),
+      cache: cache,
+      isOnline: () async => true,
+      onlineTimeout: const Duration(milliseconds: 50),
+    );
+    final plan = await slow.plan(uid: 'u', companyId: 'A');
+    expect(plan.step, FaceGateStep.verify);
+    expect(plan.templates, tpl.all);
   });
 
   test('offline and required but nothing cached: unavailable', () async {

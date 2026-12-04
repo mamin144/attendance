@@ -33,6 +33,7 @@ class FaceGate {
     required FaceProfileRepository repo,
     required FaceCache cache,
     required Future<bool> Function() isOnline,
+    this.onlineTimeout = const Duration(seconds: 4),
   }) : _repo = repo,
        _cache = cache,
        _isOnline = isOnline;
@@ -41,13 +42,17 @@ class FaceGate {
   final FaceCache _cache;
   final Future<bool> Function() _isOnline;
 
+  /// A slow network falls back to the on-device copy after this long
+  /// instead of holding the punch.
+  final Duration onlineTimeout;
+
   Future<FaceGatePlan> plan({
     required String uid,
     required String companyId,
   }) async {
     if (await _isOnline()) {
       try {
-        return await _online(uid, companyId);
+        return await _online(uid, companyId).timeout(onlineTimeout);
       } catch (_) {
         // Fall through to the on-device copy.
       }

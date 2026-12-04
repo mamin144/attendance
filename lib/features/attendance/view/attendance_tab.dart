@@ -84,6 +84,9 @@ class _AttendanceTabContentState extends State<_AttendanceTabContent>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<AttendanceCubit>().syncIfDue();
+      // Have the face models ready before the first tap (web).
+      final step = widget.faceStep;
+      if (step is FacePunchStep) unawaited(step.warmUp());
     });
   }
 

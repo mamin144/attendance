@@ -264,3 +264,6 @@ RgbImage _toRgb((Uint8List, int, int, int) a) =>
     nv21ToRgbUpright(a.$1, a.$2, a.$3, a.$4);
 
 FaceCamera createFaceCamera() => AndroidFaceCamera();
+
+/// Android loads its models quickly from the APK; nothing to prepare.
+Future<void> warmUpFaceEngine() async {}

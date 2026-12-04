@@ -103,6 +103,28 @@ Future<void> _loadEngine() async {
 
 int _cameraCount = 0;
 
+Future<void> _initModels() async {
+  String url(String a) => ui_web.assetManager.getAssetUrl(a);
+  await _engine!
+      .init(
+        url(_modelAsset).toJS,
+        url(_fasV2Asset).toJS,
+        url(_fasV1seAsset).toJS,
+      )
+      .toDart;
+}
+
+/// Loads the face models in the background (no camera), so the face
+/// screen opens ready instead of loading for seconds after the tap.
+Future<void> warmUpFaceEngine() async {
+  try {
+    await _loadEngine();
+    await _initModels();
+  } catch (_) {
+    // The face screen loads (and reports) again when it opens.
+  }
+}
+
 class WebFaceCamera implements FaceCamera {
   final _runner = _WebRunner();
   final _clock = Stopwatch()..start();
@@ -131,15 +153,8 @@ class WebFaceCamera implements FaceCamera {
     // Camera first, so the browser asks for permission right away and a
     // camera problem is told apart from a model-loading problem.
     await _engine!.startCamera(video).toDart;
-    String url(String a) => ui_web.assetManager.getAssetUrl(a);
     try {
-      await _engine!
-          .init(
-            url(_modelAsset).toJS,
-            url(_fasV2Asset).toJS,
-            url(_fasV1seAsset).toJS,
-          )
-          .toDart;
+      await _initModels();
     } catch (_) {
       _engine?.stopCamera(video);
       rethrow;

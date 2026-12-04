@@ -59,6 +59,20 @@ void main() {
     notes = [];
   });
 
+  test('warmUp prepares the face models ahead of the tap', () async {
+    var warmed = 0;
+    final s = FacePunchStep(
+      plan: (_) async => const FaceGatePlan(FaceGateStep.skip, on),
+      enroll: (_, _) async => null,
+      verify: (_, _, _) async => null,
+      warm: () async => warmed++,
+    );
+    await s.warmUp();
+    expect(warmed, 1);
+    // Without a warm-up hook it is a no-op.
+    await step(const FaceGatePlan(FaceGateStep.skip, on)).warmUp();
+  });
+
   testWidgets('no face check in the company: punch as before', (tester) async {
     final r = await run(tester, step(const FaceGatePlan(FaceGateStep.skip, on)));
     expect(r, FaceCheckResult.none);

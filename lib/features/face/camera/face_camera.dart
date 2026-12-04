@@ -53,3 +53,6 @@ abstract class FaceCamera {
 }
 
 FaceCamera createFaceCamera() => impl.createFaceCamera();
+
+/// Prepares the face models ahead of the first face screen (web).
+Future<void> warmUpFaceEngine() => impl.warmUpFaceEngine();
