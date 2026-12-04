@@ -493,6 +493,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attendanceCheckInAction => 'تسجيل الحضور';
 
   @override
+  String get punchWaitDontLeave => 'استنى ومتقفلش الصفحة لحد ما نخلص';
+
+  @override
+  String get punchWaitPreparing => 'بنجهّز…';
+
+  @override
+  String get punchWaitLocation => 'بنحدد موقعك…';
+
+  @override
+  String get punchWaitSaving => 'بنسجّل الحضور…';
+
+  @override
+  String get punchWaitOffline => 'مفيش نت: بنحفظ على الموبايل…';
+
+  @override
+  String punchWaitSeconds(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
   String get attendanceCheckOutAction => 'تسجيل الانصراف';
 
   @override

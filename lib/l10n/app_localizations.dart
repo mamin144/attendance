@@ -1028,6 +1028,42 @@ abstract class AppLocalizations {
   /// **'Check in'**
   String get attendanceCheckInAction;
 
+  /// No description provided for @punchWaitDontLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait and keep this page open'**
+  String get punchWaitDontLeave;
+
+  /// No description provided for @punchWaitPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting ready…'**
+  String get punchWaitPreparing;
+
+  /// No description provided for @punchWaitLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get punchWaitLocation;
+
+  /// No description provided for @punchWaitSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your attendance…'**
+  String get punchWaitSaving;
+
+  /// No description provided for @punchWaitOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection: saving on this phone…'**
+  String get punchWaitOffline;
+
+  /// No description provided for @punchWaitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String punchWaitSeconds(int seconds);
+
   /// No description provided for @attendanceCheckOutAction.
   ///
   /// In en, this message translates to:

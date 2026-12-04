@@ -493,6 +493,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendanceCheckInAction => 'Check in';
 
   @override
+  String get punchWaitDontLeave => 'Please wait and keep this page open';
+
+  @override
+  String get punchWaitPreparing => 'Getting ready…';
+
+  @override
+  String get punchWaitLocation => 'Finding your location…';
+
+  @override
+  String get punchWaitSaving => 'Saving your attendance…';
+
+  @override
+  String get punchWaitOffline => 'No connection: saving on this phone…';
+
+  @override
+  String punchWaitSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
   String get attendanceCheckOutAction => 'Check out';
 
   @override

@@ -237,8 +237,13 @@ void main() {
       final button = find.widgetWithText(FilledButton, 'Check in');
       await tester.tap(button);
       await tester.pump();
-      // A loading screen covers the button at once.
+      // A loading screen covers the button at once, says what is going
+      // on and asks the person to wait.
       expect(find.byType(CircularProgressIndicator), findsWidgets);
+      expect(find.byKey(const Key('punchWaitStep')), findsOneWidget);
+      expect(find.text('Please wait and keep this page open'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.textContaining('3'), findsWidgets);
       await tester.tap(button, warnIfMissed: false);
       await tester.tap(button, warnIfMissed: false);
       await tester.pump();

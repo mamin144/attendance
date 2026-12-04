@@ -126,9 +126,9 @@ class _AttendanceTabContentState extends State<_AttendanceTabContent>
         context: context,
         useRootNavigator: false,
         barrierDismissible: false,
-        builder: (_) => const PopScope(
+        builder: (_) => PopScope(
           canPop: false,
-          child: _LoadingOverlay(),
+          child: _LoadingOverlay(cubit: cubit),
         ),
       ).whenComplete(() => overlayOpen = false),
     );
@@ -1014,20 +1014,85 @@ String? _rangeMessage(AppLocalizations l, AttendanceState state) {
 
 
 /// Full-screen loading overlay shown during check-in/check-out.
-class _LoadingOverlay extends StatelessWidget {
-  const _LoadingOverlay();
+/// Covers the screen for the whole punch: says which step is running,
+/// counts the seconds and asks the person to wait, so nobody taps away
+/// or closes the page thinking it froze.
+class _LoadingOverlay extends StatefulWidget {
+  const _LoadingOverlay({required this.cubit});
+  final AttendanceCubit cubit;
+
+  @override
+  State<_LoadingOverlay> createState() => _LoadingOverlayState();
+}
+
+class _LoadingOverlayState extends State<_LoadingOverlay> {
+  late final Timer _timer;
+  int _seconds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _seconds++);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  String _step(AppLocalizations l, AttendanceStatus s) => switch (s) {
+    AttendanceStatus.loadingLocation => l.punchWaitLocation,
+    AttendanceStatus.detecting => l.punchWaitSaving,
+    AttendanceStatus.savingOffline => l.punchWaitOffline,
+    _ => l.punchWaitPreparing,
+  };
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     return Material(
-      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
+      color: theme.colorScheme.surface.withValues(alpha: 0.95),
       child: Center(
-        child: SizedBox(
-          width: 64,
-          height: 64,
-          child: CircularProgressIndicator(
-            strokeWidth: 4,
-            color: Theme.of(context).colorScheme.primary,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 64,
+                height: 64,
+                child: CircularProgressIndicator(
+                  strokeWidth: 4,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              BlocBuilder<AttendanceCubit, AttendanceState>(
+                bloc: widget.cubit,
+                buildWhen: (a, b) => a.status != b.status,
+                builder: (_, state) => Text(
+                  _step(l, state.status),
+                  key: const Key('punchWaitStep'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l.punchWaitDontLeave,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l.punchWaitSeconds(_seconds),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
           ),
         ),
       ),
