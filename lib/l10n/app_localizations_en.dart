@@ -1146,7 +1146,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overtimeSubmitAction => 'Submit';
 
   @override
-  String get overtimeListTitle => 'My overtime sessions';
+  String get overtimeListTitle => 'Overtime sessions';
+
+  @override
+  String get overtimeNowTitle => 'On overtime right now';
 
   @override
   String get overtimeEmpty => 'No overtime sessions yet.';

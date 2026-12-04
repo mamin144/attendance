@@ -342,6 +342,7 @@
   "overtimeSubmitting": "جاري التقديم…",
   "overtimeSubmitAction": "تقديم",
   "overtimeListTitle": "جلسات العمل الإضافي",
+  "overtimeNowTitle": "شغالين وقت إضافي دلوقتي",
   "overtimeEmpty": "لا توجد جلسات بعد.",
   "overtimeApprove": "موافقة",
   "overtimeReject": "رفض",

@@ -79,6 +79,19 @@ class _OvertimeViewState extends State<OvertimeView> {
                 Text('${l.overtimeStartedAt}: ${active.startTime}', style: Theme.of(ctx).textTheme.bodySmall),
               ],
               const SizedBox(height: AppSpacing.lg),
+              // Reviewers: who is working overtime at this moment.
+              if (_cubit.othersInProgress.isNotEmpty) ...[
+                Text(
+                  l.overtimeNowTitle,
+                  key: const Key('overtimeNow'),
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                ..._cubit.othersInProgress.map(
+                  (s) => _OvertimeCard(session: s, cubit: _cubit, canReview: false),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
               Text(l.overtimeListTitle, style: Theme.of(ctx).textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
               if (st.status == OvertimeUiStatus.loading)

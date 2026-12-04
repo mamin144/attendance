@@ -2152,8 +2152,14 @@ abstract class AppLocalizations {
   /// No description provided for @overtimeListTitle.
   ///
   /// In en, this message translates to:
-  /// **'My overtime sessions'**
+  /// **'Overtime sessions'**
   String get overtimeListTitle;
+
+  /// No description provided for @overtimeNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On overtime right now'**
+  String get overtimeNowTitle;
 
   /// No description provided for @overtimeEmpty.
   ///

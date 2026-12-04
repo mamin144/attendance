@@ -114,18 +114,53 @@ class OvertimeCubit extends Cubit<OvertimeState> {
     return null;
   }
 
+  StreamSubscription<List<OvertimeSession>>? _sub;
+
+  /// Sessions other people are working right now, for a reviewer: every
+  /// one for an admin, the reviewer's own department for a manager.
+  /// Without this a reviewer only ever saw sessions once they had ended.
+  List<OvertimeSession> get othersInProgress {
+    if (!canReview) return const [];
+    return [
+      for (final s in state.items)
+        if (s.isActive &&
+            s.userId != user.uid &&
+            (user.isAdmin ||
+                (user.department.isNotEmpty &&
+                    s.department == user.department)))
+          s,
+    ];
+  }
+
+  /// Watches the sessions live (a reviewer sees a session start, end or
+  /// get decided without reopening the page).
   Future<void> load() async {
     emit(state.copyWith(status: OvertimeUiStatus.loading, clearError: true));
-    try {
-      final stream = canReview
-          ? _service.watchAll()
-          : _service.watchForUser(user.uid);
-      await for (final items in stream.take(1)) {
-        emit(state.copyWith(status: OvertimeUiStatus.loaded, items: items));
-      }
-    } catch (e) {
-      emit(state.copyWith(status: OvertimeUiStatus.error, errorMessage: e.toString()));
-    }
+    await _sub?.cancel();
+    final stream = canReview
+        ? _service.watchAll()
+        : _service.watchForUser(user.uid);
+    _sub = stream.listen(
+      (items) {
+        if (!isClosed) {
+          emit(state.copyWith(status: OvertimeUiStatus.loaded, items: items));
+        }
+      },
+      onError: (Object e) {
+        if (!isClosed) {
+          emit(state.copyWith(
+            status: OvertimeUiStatus.error,
+            errorMessage: e.toString(),
+          ));
+        }
+      },
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    await _sub?.cancel();
+    return super.close();
   }
 
   /// Punch in: capture GPS, validate nearest site, create in_progress session.

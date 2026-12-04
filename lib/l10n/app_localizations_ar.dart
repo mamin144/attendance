@@ -1146,6 +1146,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get overtimeListTitle => 'جلسات العمل الإضافي';
 
   @override
+  String get overtimeNowTitle => 'شغالين وقت إضافي دلوقتي';
+
+  @override
   String get overtimeEmpty => 'لا توجد جلسات بعد.';
 
   @override
