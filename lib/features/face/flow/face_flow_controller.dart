@@ -69,6 +69,12 @@ class FaceFlowController extends ChangeNotifier {
   bool _closed = false;
   double _pitchBaseline = 0.5;
 
+  /// Pitch is only judged once this person's own frontal face is known:
+  /// where the nose tip sits between eyes and mouth differs from face to
+  /// face (and between detectors), so a fixed 0.5 would read many people
+  /// as looking up or down.
+  bool _hasBaseline = false;
+
   FaceCamera get camera => _camera;
 
   /// Share of the enrollment done, 0..1, for the progress ring.
@@ -172,7 +178,9 @@ class FaceFlowController extends ChangeNotifier {
         f.rightEyeOpen < 0.4) {
       return (FaceHint.eyesClosed, false);
     }
-    final pitch = pitchDegrees(pitchRatio(points), baseline: _pitchBaseline);
+    final pitch = _hasBaseline
+        ? pitchDegrees(pitchRatio(points), baseline: _pitchBaseline)
+        : 0.0;
     return (FaceHint.ok, pose.matches(yaw: f.yawDegrees, pitch: pitch));
   }
 
@@ -257,6 +265,7 @@ class FaceFlowController extends ChangeNotifier {
     spoofSuspected = false;
     _frontRatios.clear();
     _pitchBaseline = 0.5;
+    _hasBaseline = false;
     final out = <(FacePose, List<double>)>[];
     for (final pose in order) {
       targetPose = pose;
@@ -289,6 +298,7 @@ class FaceFlowController extends ChangeNotifier {
         // Up/down are judged against this person's own frontal face.
         _pitchBaseline =
             _frontRatios.reduce((a, b) => a + b) / _frontRatios.length;
+        _hasBaseline = true;
       }
     }
     targetPose = null;
@@ -304,6 +314,7 @@ class FaceFlowController extends ChangeNotifier {
     required List<List<double>> templates,
   }) async {
     final verifier = FaceVerifier(policy: policy, templates: templates);
+    _hasBaseline = false;
     double? best;
     for (attempt = 1; attempt <= FacePolicy.maxAttempts; attempt++) {
       if (attempt > 1) _set(FacePhase.retry);

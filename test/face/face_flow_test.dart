@@ -41,6 +41,13 @@ void main() {
       expect(f.phase, FacePhase.done);
     });
 
+    test('a face whose nose sits low can still enroll fully', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)], restPitch: -14);
+      final f = flow(cam);
+      await f.start();
+      expect(await f.enroll(), hasLength(12));
+    });
+
     test('the side directions come in a random order', () async {
       Future<List<FacePose>> order(int seed) async {
         final cam = FakeFaceCamera(embeddings: [unitVector(0)]);
@@ -201,6 +208,14 @@ void main() {
       expect(cam.embedCalls, 0);
       expect(r!.verified, isFalse);
       expect(r.score, isNull);
+    });
+
+    test('a face whose nose sits low still counts as looking straight', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)], restPitch: -14);
+      final f = flow(cam);
+      await f.start();
+      final r = await f.verify(policy: policy, templates: [unitVector(0)]);
+      expect(r!.verified, isTrue);
     });
 
     test('a photo or screen (low real score) never verifies', () async {

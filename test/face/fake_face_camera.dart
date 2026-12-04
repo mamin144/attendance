@@ -61,7 +61,12 @@ class FakeFaceCamera implements FaceCamera {
     this.startFailures = 0,
     this.blind = false,
     this.detectorThrows = false,
+    this.restPitch = 0,
   });
+
+  /// The pitch this person's frontal face reads as (faces differ: the
+  /// nose tip does not sit half-way between eyes and mouth for everyone).
+  final double restPitch;
 
   /// The detector never returns anything (models not ready, no frames).
   final bool blind;
@@ -108,7 +113,9 @@ class FakeFaceCamera implements FaceCamera {
     final beat = _n++ % 3 == 1; // open/centre, ACTION, open/centre
     if (twoFaces) return faceObs(_t, faces: 2);
     final f = _flow;
-    if (!obedient || f == null) return faceObs(_t, box: box);
+    if (!obedient || f == null) {
+      return faceObs(_t, box: box, pitch: restPitch);
+    }
     if (f.phase == FacePhase.liveness) {
       return switch (f.challengeKind) {
         LivenessKind.blink => faceObs(_t, eyes: beat ? 0.05 : 0.95, box: box),
@@ -124,7 +131,7 @@ class FakeFaceCamera implements FaceCamera {
       FacePose.down => (0.0, -18.0),
       FacePose.front || null => (0.0, 0.0),
     };
-    return faceObs(_t, yaw: yaw, pitch: pitch, box: box);
+    return faceObs(_t, yaw: yaw, pitch: pitch + restPitch, box: box);
   }
 
   @override
