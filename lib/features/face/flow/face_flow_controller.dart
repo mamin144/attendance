@@ -46,7 +46,7 @@ class FaceFlowController extends ChangeNotifier {
 
   /// Wall-clock guard on top of the challenge's own 5 s frame clock, for
   /// a camera that stops delivering frames.
-  static const _livenessWall = Duration(seconds: 8);
+  static const _livenessWall = Duration(seconds: 11);
 
   /// Live movements asked for on each verification attempt.
   static const movementsPerAttempt = 2;

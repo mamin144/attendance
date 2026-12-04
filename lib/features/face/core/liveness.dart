@@ -37,9 +37,13 @@ enum LivenessState { waiting, passed, failed }
 /// A random challenge the person must perform live within [timeoutMs].
 /// A photo cannot blink or turn on request; a second face fails at once.
 class LivenessChallenge {
-  static const timeoutMs = 5000;
-  static const openAbove = 0.7;
-  static const closedBelow = 0.3;
+  /// Long enough for someone who reads the instruction first.
+  static const timeoutMs = 9000;
+
+  /// Loose on purpose: phone cameras at a few frames a second rarely
+  /// catch a blink fully shut (the web detector scores it ~0.5).
+  static const openAbove = 0.6;
+  static const closedBelow = 0.5;
   static const turnDegrees = 15.0;
   static const centerDegrees = 8.0;
 

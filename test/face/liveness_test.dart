@@ -25,6 +25,20 @@ void main() {
     expect(c.add(f(t: 300)), LivenessState.passed);
   });
 
+  test('a soft blink (eyes only partly shut on camera) counts', () {
+    final c = LivenessChallenge(LivenessKind.blink, startedAtMs: 0);
+    c.add(f(l: 0.65, r: 0.7, t: 100));
+    c.add(f(l: 0.4, r: 0.45, t: 200));
+    expect(c.add(f(l: 0.7, r: 0.7, t: 300)), LivenessState.passed);
+  });
+
+  test('a slow person still has time: a turn done after 7 s passes', () {
+    final c = LivenessChallenge(LivenessKind.turnRight, startedAtMs: 0);
+    c.add(f(yaw: 0, t: 100));
+    c.add(f(yaw: -17, t: 6500));
+    expect(c.add(f(yaw: -3, t: 7000)), LivenessState.passed);
+  });
+
   test('blink without opening first does not count', () {
     final c = LivenessChallenge(LivenessKind.blink, startedAtMs: 0);
     expect(c.add(f(l: 0.1, r: 0.1, t: 100)), LivenessState.waiting);
