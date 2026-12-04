@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:attendance/core/theme/app_theme.dart';
@@ -222,6 +224,32 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Checked in'), findsOneWidget);
     });
 
+    testWidgets('tapping again while the face step runs does nothing', (
+      tester,
+    ) async {
+      final service = FakeAttendanceService();
+      final cubit = buildCubit(service: service);
+      final gate = Completer<FaceCheckResult?>();
+      final step = _SlowFaceStep(gate.future);
+
+      await tester.pumpWidget(wrap(cubit, faceStep: step));
+      await settleShort(tester);
+      final button = find.widgetWithText(FilledButton, 'Check in');
+      await tester.tap(button);
+      await tester.pump();
+      // A loading screen covers the button at once.
+      expect(find.byType(CircularProgressIndicator), findsWidgets);
+      await tester.tap(button, warnIfMissed: false);
+      await tester.tap(button, warnIfMissed: false);
+      await tester.pump();
+      expect(step.calls, 1);
+
+      gate.complete(FaceCheckResult.none);
+      await settleShort(tester);
+      expect(step.calls, 1);
+      expect(find.widgetWithText(FilledButton, 'Checked in'), findsOneWidget);
+    });
+
     testWidgets('no face result: no check-in at all', (tester) async {
       final service = FakeAttendanceService();
       final cubit = buildCubit(service: service);
@@ -235,6 +263,18 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Check in'), findsOneWidget);
     });
   });
+}
+
+class _SlowFaceStep implements PunchFaceStep {
+  _SlowFaceStep(this.result);
+  final Future<FaceCheckResult?> result;
+  int calls = 0;
+
+  @override
+  Future<FaceCheckResult?> run(BuildContext context, {required String uid}) {
+    calls++;
+    return result;
+  }
 }
 
 class _FixedFaceStep implements PunchFaceStep {

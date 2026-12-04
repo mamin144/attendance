@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:attendance/core/theme/app_radius.dart';
@@ -106,35 +108,48 @@ class _AttendanceTabContentState extends State<_AttendanceTabContent>
     AttendanceCubit cubit,
     bool isCheckingIn,
   ) async {
-    // Identity first: a live face matching this member (when the
-    // company requires it). Location, mock-location and device checks
-    // follow inside the punch itself.
-    final face = await widget.faceStep.run(context, uid: widget.user.uid);
-    if (face == null || !context.mounted) return;
-    if (AttendanceService.requirePhoto) {
-      await _openCamera(context, cubit, isCheckingIn, face);
-      return;
-    }
-    // Show a full-screen loading animation while the request runs.
-    if (context.mounted) {
+    // One punch at a time: repeated taps while one runs do nothing.
+    if (_punching) return;
+    _punching = true;
+    // Full-screen loading from the first tap until the punch is done. It
+    // sits on the same navigator as the face screens, so they open above
+    // it and it covers the buttons the whole time.
+    final navigator = Navigator.of(context);
+    var overlayOpen = true;
+    unawaited(
       showDialog<void>(
         context: context,
+        useRootNavigator: false,
         barrierDismissible: false,
-        builder: (_) => const _LoadingOverlay(),
-      );
-    }
+        builder: (_) => const PopScope(
+          canPop: false,
+          child: _LoadingOverlay(),
+        ),
+      ).whenComplete(() => overlayOpen = false),
+    );
     try {
+      // Identity first: a live face matching this member (when the
+      // company requires it). Location, mock-location and device checks
+      // follow inside the punch itself.
+      final face = await widget.faceStep.run(context, uid: widget.user.uid);
+      if (face == null || !context.mounted) return;
+      if (AttendanceService.requirePhoto) {
+        if (overlayOpen) navigator.pop();
+        await _openCamera(context, cubit, isCheckingIn, face);
+        return;
+      }
       if (isCheckingIn) {
         await cubit.checkIn(face: face);
       } else {
         await cubit.checkOut(face: face);
       }
     } finally {
-      if (context.mounted) {
-        Navigator.of(context, rootNavigator: true).pop();
-      }
+      if (overlayOpen && navigator.mounted) navigator.pop();
+      _punching = false;
     }
   }
+
+  bool _punching = false;
 
   Future<void> _openCamera(
     BuildContext context,
