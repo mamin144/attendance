@@ -90,6 +90,7 @@ void main() {
       ),
     );
     expect(find.text('Set up face check'), findsWidgets);
+    expect(find.byKey(const Key('faceAvatarDemo')), findsOneWidget);
     await tester.tap(find.byKey(const Key('faceConsentAgree')));
     await settle(tester);
     expect(saved, hasLength(12));
@@ -135,6 +136,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     expect(find.text('Put your face inside the circle'), findsOneWidget);
+    expect(find.byKey(const Key('faceAvatarGuide')), findsOneWidget);
     final readout = tester.widget<Text>(find.byKey(const Key('faceReadout')));
     expect(readout.data, contains('0'));
     await tester.tap(find.byKey(const Key('faceCancel')));

@@ -2695,6 +2695,24 @@ abstract class AppLocalizations {
   /// **'Stand in good light, take off sunglasses or a mask, and hold the phone in front of your face.\n\n1. Look straight at the camera and hold still until the ring starts filling.\n2. Turn your head a little to either side, as if looking at your shoulder, and hold for two seconds.\n3. Turn to the other side and hold for two seconds.\n\nThe screen tells you to turn more or to hold. It all takes under a minute.'**
   String get faceEnrollTips;
 
+  /// No description provided for @faceDemoStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Look straight at the camera'**
+  String get faceDemoStraight;
+
+  /// No description provided for @faceDemoSide.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Turn your head a little to one side and hold'**
+  String get faceDemoSide;
+
+  /// No description provided for @faceDemoOther.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Then to the other side and hold'**
+  String get faceDemoOther;
+
   /// No description provided for @faceTurnAnySide.
   ///
   /// In en, this message translates to:

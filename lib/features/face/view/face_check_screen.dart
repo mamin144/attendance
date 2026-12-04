@@ -8,6 +8,7 @@ import '../core/face_policy.dart';
 import '../core/face_pose.dart';
 import '../core/liveness.dart';
 import '../flow/face_flow_controller.dart';
+import 'face_avatar.dart';
 import 'face_ring.dart';
 
 /// Face ID-style enrollment (consent, then the head turned slowly in
@@ -249,6 +250,14 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
     return null;
   }
 
+  /// The avatar shows the movement while one is asked for.
+  bool get _showGuide =>
+      !_success &&
+      _error == null &&
+      (_flow.phase == FacePhase.posing ||
+          _flow.phase == FacePhase.liveness ||
+          _flow.phase == FacePhase.capturing);
+
   /// What the detector sees right now: faces, left/right and up/down
   /// angle. Lets a person (and us) tell "not detected" from "not turned
   /// far enough".
@@ -322,6 +331,18 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
                     child: Text(l10n.faceConsentAgree),
                   ),
                 ] else ...[
+                  if (_showGuide)
+                    Center(
+                      child: FaceAvatar(
+                        key: const Key('faceAvatarGuide'),
+                        motion: AvatarMotion.forStep(
+                          phase: _flow.phase,
+                          pose: _flow.targetPose,
+                          anySide: _flow.anySide,
+                          challenge: _flow.challengeKind,
+                        ),
+                      ),
+                    ),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 200),
                     child: Text(
@@ -383,11 +404,15 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
     final style = Theme.of(context).textTheme;
     return ListView(
       children: [
-        SizedBox(
-          height: 180,
-          child: Lottie.asset(
-            'assets/lottie/face_scan.json',
-            errorBuilder: (_, _, _) => const Icon(Icons.face, size: 120),
+        // A head acting out each step, so nobody has to read first.
+        Center(
+          child: FaceAvatar.demo(
+            key: const Key('faceAvatarDemo'),
+            captions: [
+              l10n.faceDemoStraight,
+              l10n.faceDemoSide,
+              l10n.faceDemoOther,
+            ],
           ),
         ),
         const SizedBox(height: 16),

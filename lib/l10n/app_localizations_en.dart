@@ -1447,6 +1447,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stand in good light, take off sunglasses or a mask, and hold the phone in front of your face.\n\n1. Look straight at the camera and hold still until the ring starts filling.\n2. Turn your head a little to either side, as if looking at your shoulder, and hold for two seconds.\n3. Turn to the other side and hold for two seconds.\n\nThe screen tells you to turn more or to hold. It all takes under a minute.';
 
   @override
+  String get faceDemoStraight => '1. Look straight at the camera';
+
+  @override
+  String get faceDemoSide => '2. Turn your head a little to one side and hold';
+
+  @override
+  String get faceDemoOther => '3. Then to the other side and hold';
+
+  @override
   String get faceTurnAnySide =>
       'Turn your head a little to either side, as if looking at your shoulder, and hold';
 
