@@ -111,6 +111,8 @@ class _AttendanceTabContentState extends State<_AttendanceTabContent>
     // One punch at a time: repeated taps while one runs do nothing.
     if (_punching) return;
     _punching = true;
+    // GPS takes seconds; read it while the face check runs.
+    cubit.prefetchLocation();
     // Full-screen loading from the first tap until the punch is done. It
     // sits on the same navigator as the face screens, so they open above
     // it and it covers the buttons the whole time.

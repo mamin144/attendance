@@ -869,6 +869,40 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   /// injected provider cannot bypass it. A positively mocked fix emits
   /// [AttendanceStatus.mockLocationRejected] and returns null — no write
   /// of any kind follows.
+  Future<Position>? _prefetched;
+  DateTime? _prefetchedAt;
+
+  /// How old a prefetched fix may be when the punch uses it.
+  static const prefetchMaxAge = Duration(minutes: 2);
+
+  /// Starts reading the GPS now (when the punch button is tapped) so the
+  /// fix is ready by the time the face check ends. The punch still runs
+  /// every trust check on it.
+  void prefetchLocation() {
+    final f = _positionProvider();
+    // Mark handled: a failure is dealt with when (if) the punch reads it.
+    f.then((_) {}, onError: (Object _) {});
+    _prefetched = f;
+    _prefetchedAt = DateTime.now();
+  }
+
+  /// The prefetched fix when fresh and successful, else a new reading.
+  Future<Position> _readPosition() async {
+    final f = _prefetched, at = _prefetchedAt;
+    _prefetched = null;
+    _prefetchedAt = null;
+    if (f != null &&
+        at != null &&
+        DateTime.now().difference(at) < prefetchMaxAge) {
+      try {
+        return await f;
+      } catch (_) {
+        // e.g. permission granted only after the prefetch: read again.
+      }
+    }
+    return _positionProvider();
+  }
+
   Future<({GeoPoint location, double accuracy})?> _getCurrentLocation({
     required bool isCheckIn,
   }) async {
@@ -879,7 +913,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     Position? position;
     try {
       emit(state.copyWith(status: AttendanceStatus.loadingLocation));
-      position = await _positionProvider();
+      position = await _readPosition();
       final trust = _locationTrust.evaluate(position);
       if (trust.isPositivelyMocked) {
         throw MockLocationDetectedException();
