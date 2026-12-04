@@ -122,11 +122,22 @@ class WebFaceCamera implements FaceCamera {
       );
       _registered = true;
     }
-    String url(String a) => ui_web.assetManager.getAssetUrl(a);
-    await _engine!
-        .init(url(_modelAsset).toJS, url(_fasV2Asset).toJS, url(_fasV1seAsset).toJS)
-        .toDart;
+    // Camera first, so the browser asks for permission right away and a
+    // camera problem is told apart from a model-loading problem.
     await _engine!.startCamera(video).toDart;
+    String url(String a) => ui_web.assetManager.getAssetUrl(a);
+    try {
+      await _engine!
+          .init(
+            url(_modelAsset).toJS,
+            url(_fasV2Asset).toJS,
+            url(_fasV1seAsset).toJS,
+          )
+          .toDart;
+    } catch (_) {
+      _engine?.stopCamera();
+      rethrow;
+    }
   }
 
   @override
