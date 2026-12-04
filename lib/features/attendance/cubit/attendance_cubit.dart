@@ -1008,22 +1008,30 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     GeoPoint location, {
     double? accuracy,
   }) async {
-    try {
-      final match = await attendanceService
-          .previewNearestSite(
-            location,
-            accuracy: accuracy,
-            allowedSiteIds: _allowedSiteIds,
-          )
-          .timeout(const Duration(seconds: 10));
-      return (match: match, networkUnreachable: false);
-    } catch (e) {
-      if (e is TimeoutException || isNetworkFailure(e)) {
-        return (match: null, networkUnreachable: true);
+    // Two tries before calling the network unreachable: a phone browser
+    // that was in the background (or busy with the face check) often
+    // drops its first request on a stale connection while the network
+    // itself is fine, and that alone used to send an online punch to the
+    // offline queue.
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final match = await attendanceService
+            .previewNearestSite(
+              location,
+              accuracy: accuracy,
+              allowedSiteIds: _allowedSiteIds,
+            )
+            .timeout(const Duration(seconds: 8));
+        return (match: match, networkUnreachable: false);
+      } catch (e) {
+        if (e is TimeoutException || isNetworkFailure(e)) {
+          if (attempt < 2) continue;
+          return (match: null, networkUnreachable: true);
+        }
+        // Swallowed like the old preview: the online call below
+        // reproduces today's exact behavior and messages.
+        return (match: null, networkUnreachable: false);
       }
-      // Swallowed like the old preview: the online call below
-      // reproduces today's exact behavior and messages.
-      return (match: null, networkUnreachable: false);
     }
   }
 

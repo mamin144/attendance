@@ -16,6 +16,7 @@ import 'package:attendance/features/attendance/offline/offline_event.dart';
 import 'package:attendance/features/attendance/offline/offline_queue.dart';
 import 'package:attendance/features/attendance/service/mock_geolocator.dart';
 import 'package:attendance/features/attendance/sites/model/site_model.dart';
+import 'package:attendance/features/attendance/sites/model/site_match.dart';
 import 'package:attendance/features/attendance/sites/service/site_service.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
 import 'package:attendance/features/auth/service/device_identity.dart';
@@ -160,6 +161,23 @@ void main() {
       await c.close();
     });
 
+    test('one dropped connection is retried before going offline', () async {
+      final path = dbPath();
+      await seed(path: path);
+      final svc = _FlakyService();
+      final c = cubit(
+        service: svc,
+        connectivity: _FakeProbe(true),
+        capture: realCapture(path: path),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      svc.failuresLeft = 1;
+      await c.checkIn();
+      expect(c.state.status, AttendanceStatus.success);
+      expect(await rows(path), isEmpty);
+      await c.close();
+    });
+
     test('permission-denied never falls back offline', () async {
       final path = dbPath();
       await seed(path: path);
@@ -265,5 +283,27 @@ class _TimeoutService extends FakeAttendanceService {
     FaceCheckResult face = FaceCheckResult.none,
   }) async {
     throw TimeoutException('hung commit');
+  }
+}
+
+/// Reaches Firebase after [failuresLeft] dropped connections.
+class _FlakyService extends FakeAttendanceService {
+  int failuresLeft = 0;
+
+  @override
+  Future<SiteMatch> previewNearestSite(
+    GeoPoint location, {
+    double? accuracy,
+    List<String> allowedSiteIds = const [],
+  }) async {
+    if (failuresLeft > 0) {
+      failuresLeft--;
+      throw const SocketException('connection reset');
+    }
+    return super.previewNearestSite(
+      location,
+      accuracy: accuracy,
+      allowedSiteIds: allowedSiteIds,
+    );
   }
 }
