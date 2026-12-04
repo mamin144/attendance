@@ -1,11 +1,10 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:convert';
 import 'package:bloc/bloc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart'
-    show kIsWeb, debugPrint, listEquals;
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint, listEquals;
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:attendance/core/utils/app_exceptions.dart';
@@ -1056,6 +1055,47 @@ class AttendanceCubit extends Cubit<AttendanceState> {
     }
   }
 
+  /// Extra readings when the first fix straddles the site edge.
+  static const boundaryRefineWindow = Duration(seconds: 10);
+  static const boundaryRefineReads = 3;
+
+  /// The first fix left the person "on the boundary" (its error circle
+  /// crosses the site edge): read the GPS a few more times, up to
+  /// [boundaryRefineWindow], and keep a more precise fix that settles
+  /// it. Someone standing inside near the edge then checks in instead of
+  /// being told to try again. Every reading passes the same trust checks
+  /// ([abort] when one fails; the error is already shown).
+  Future<({bool abort, GeoPoint? location, double? accuracy, SiteMatch? match})>
+  _refineNearBoundary({required bool isCheckIn, double? accuracy}) async {
+    final watch = Stopwatch()..start();
+    var best = accuracy ?? double.infinity;
+    ({bool abort, GeoPoint? location, double? accuracy, SiteMatch? match})
+    result = (abort: false, location: null, accuracy: null, match: null);
+    for (
+      var i = 0;
+      i < boundaryRefineReads && watch.elapsed < boundaryRefineWindow;
+      i++
+    ) {
+      final fix = await _getCurrentLocation(isCheckIn: isCheckIn);
+      if (fix == null) {
+        return (abort: true, location: null, accuracy: null, match: null);
+      }
+      if (fix.accuracy >= best) continue;
+      best = fix.accuracy;
+      final probe = await _probeSites(fix.location, accuracy: fix.accuracy);
+      final m = probe.match;
+      if (m == null) continue;
+      result = (
+        abort: false,
+        location: fix.location,
+        accuracy: fix.accuracy,
+        match: m,
+      );
+      if (m.rangeVerdict != SiteRangeVerdict.boundary) break;
+    }
+    return result;
+  }
+
   /// Local capture branch (P2): records the event in SQLite after full
   /// eligibility + GPS checks. Never touches the network. Emits
   /// [AttendanceStatus.savingOffline], then `savedOffline` (message
@@ -1287,6 +1327,18 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       }
       match = probe.match;
       if (isClosed) return;
+      if (match?.rangeVerdict == SiteRangeVerdict.boundary) {
+        final better = await _refineNearBoundary(
+          isCheckIn: true,
+          accuracy: accuracy,
+        );
+        if (isClosed || better.abort) return;
+        if (better.match != null) {
+          location = better.location!;
+          accuracy = better.accuracy;
+          match = better.match;
+        }
+      }
 
       emit(
         state.copyWith(
@@ -1443,6 +1495,18 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       }
       match = probe.match;
       if (isClosed) return;
+      if (match?.rangeVerdict == SiteRangeVerdict.boundary) {
+        final better = await _refineNearBoundary(
+          isCheckIn: false,
+          accuracy: accuracy,
+        );
+        if (isClosed || better.abort) return;
+        if (better.match != null) {
+          location = better.location!;
+          accuracy = better.accuracy;
+          match = better.match;
+        }
+      }
 
       emit(
         state.copyWith(

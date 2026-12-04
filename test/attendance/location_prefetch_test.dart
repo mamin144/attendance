@@ -27,6 +27,45 @@ void main() {
     await cubit.close();
   });
 
+  test('inside near the edge with a coarse first fix: read again, then '
+      'check in', () async {
+    // 80 m north of a 100 m site: a 40 m fix straddles the edge, a 10 m
+    // fix is clearly inside.
+    const lat = 30.0507 + 80 / 111320;
+    var coarseLeft = 0;
+    final cubit = TestAttendanceCubit(
+      attendanceService: FakeAttendanceService(),
+      currentUser: testEmployee(),
+      positionProvider: () async {
+        if (coarseLeft > 0) {
+          coarseLeft--;
+          return MockGeolocator.positionAt(lat, 31.2489, accuracy: 40);
+        }
+        return MockGeolocator.positionAt(lat, 31.2489, accuracy: 10);
+      },
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    coarseLeft = 1;
+    await cubit.checkIn();
+    expect(cubit.state.status, AttendanceStatus.success);
+    await cubit.close();
+  });
+
+  test('still on the edge after reading again: the boundary answer stays',
+      () async {
+    const lat = 30.0507 + 80 / 111320;
+    final cubit = TestAttendanceCubit(
+      attendanceService: FakeAttendanceService(),
+      currentUser: testEmployee(),
+      positionProvider: () async =>
+          MockGeolocator.positionAt(lat, 31.2489, accuracy: 40),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await cubit.checkIn();
+    expect(cubit.state.status, isNot(AttendanceStatus.success));
+    await cubit.close();
+  });
+
   test('a prefetch that failed is read again at the punch', () async {
     var reads = 0;
     var fail = false;
