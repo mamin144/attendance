@@ -470,5 +470,41 @@
   "faceEnrollTitle": "تسجيل بصمة الوش",
   "faceEnrollTips": "خليك في مكان منوّر، اقلع نضارة الشمس أو الماسك، وامسك الموبايل في مستوى عينك. هتلف وشك بالراحة في كذا اتجاه.",
   "faceVerified": "تم التحقق من وشك",
-  "faceUnavailableBlocked": "مفيش بصمة وش محفوظة على الجهاز ده وإنت مش متصل بالنت. اتصل وجرّب تاني."
+  "faceUnavailableBlocked": "مفيش بصمة وش محفوظة على الجهاز ده وإنت مش متصل بالنت. اتصل وجرّب تاني.",
+  "faceSettingsTitle": "إعدادات بصمة الوش",
+  "faceSettingsSubtitle": "التحقق بالوش في الحضور والانصراف",
+  "faceRequiredLabel": "اطلب بصمة الوش في كل حضور وانصراف",
+  "faceThresholdLabel": "درجة صرامة المطابقة",
+  "faceThresholdHelp": "كل ما تعلّيها المطابقة تبقى أصعب: الشبيه ميعديش، بس الموظف ممكن يعيد أكتر.",
+  "faceFailModeLabel": "بعد 3 محاولات فاشلة",
+  "faceFailReview": "يتسجل الحضور ويتعلّم للمراجعة",
+  "faceFailBlock": "يترفض الحضور ومايتسجلش",
+  "faceSettingsSave": "حفظ",
+  "faceSettingsSaved": "اتحفظ",
+  "myFaceTitle": "بصمة وشي",
+  "myFaceSubtitle": "سجّل وشك أو جرّبه",
+  "myFaceNotEnrolled": "وشك لسه متسجلش.",
+  "myFaceEnrolled": "وشك متسجّل.",
+  "myFaceEnrollAction": "سجّل وشي",
+  "myFaceVerifyAction": "جرّب التحقق",
+  "myFaceDeleteAction": "امسح وسجّل من جديد",
+  "myFaceDeleteConfirm": "امسح",
+  "myFaceDeleteBody": "بصمة وشك هتتمسح، وتقدر تسجّل تاني على طول.",
+  "myFaceAskAdmin": "لو عايز تسجّل من جديد، اطلب من الأدمن يمسح بصمتك.",
+  "myFaceMatch": "مطابق (النتيجة {score})",
+  "@myFaceMatch": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "myFaceNoMatch": "مش مطابق (النتيجة {score})",
+  "@myFaceNoMatch": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  }
 }

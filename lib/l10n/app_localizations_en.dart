@@ -1432,4 +1432,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get faceUnavailableBlocked =>
       'No saved face on this device and you are offline. Connect to the internet and try again.';
+
+  @override
+  String get faceSettingsTitle => 'Face check settings';
+
+  @override
+  String get faceSettingsSubtitle => 'Face check on check-in and check-out';
+
+  @override
+  String get faceRequiredLabel => 'Require face check on every punch';
+
+  @override
+  String get faceThresholdLabel => 'Match strictness';
+
+  @override
+  String get faceThresholdHelp =>
+      'Higher is stricter: look-alikes do not pass, but people may need to retry more.';
+
+  @override
+  String get faceFailModeLabel => 'After 3 failed tries';
+
+  @override
+  String get faceFailReview => 'Record the punch for admin review';
+
+  @override
+  String get faceFailBlock => 'Refuse the punch';
+
+  @override
+  String get faceSettingsSave => 'Save';
+
+  @override
+  String get faceSettingsSaved => 'Saved';
+
+  @override
+  String get myFaceTitle => 'My face';
+
+  @override
+  String get myFaceSubtitle => 'Register or test your face';
+
+  @override
+  String get myFaceNotEnrolled => 'Your face is not registered yet.';
+
+  @override
+  String get myFaceEnrolled => 'Your face is registered.';
+
+  @override
+  String get myFaceEnrollAction => 'Register my face';
+
+  @override
+  String get myFaceVerifyAction => 'Test face check';
+
+  @override
+  String get myFaceDeleteAction => 'Delete and register again';
+
+  @override
+  String get myFaceDeleteConfirm => 'Delete';
+
+  @override
+  String get myFaceDeleteBody =>
+      'Your saved face will be deleted. You can register again right away.';
+
+  @override
+  String get myFaceAskAdmin =>
+      'To register again, ask your admin to delete your saved face.';
+
+  @override
+  String myFaceMatch(String score) {
+    return 'Match (score $score)';
+  }
+
+  @override
+  String myFaceNoMatch(String score) {
+    return 'No match (score $score)';
+  }
 }

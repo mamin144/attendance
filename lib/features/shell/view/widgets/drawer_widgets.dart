@@ -15,6 +15,8 @@ import 'package:attendance/core/widgets/app_feedback.dart';
 import 'package:attendance/core/widgets/section_header.dart';
 import 'package:attendance/core/widgets/status_badge.dart';
 import 'package:attendance/features/auth/model/user_model.dart';
+import 'package:attendance/features/face/view/face_settings_view.dart';
+import 'package:attendance/features/face/view/my_face_view.dart';
 import 'package:attendance/features/attendance/offline/offline_bootstrap.dart';
 import 'package:attendance/main.dart';
 import 'package:attendance/features/chat/cubit/groups_cubit.dart';
@@ -168,6 +170,22 @@ Widget buildDrawer(
                           );
                         },
                       ),
+                    // Face check: company switch, strictness, fail mode.
+                    if (!offlineMode && user.isAdmin)
+                      _NavRow(
+                        icon: Icons.face_retouching_natural,
+                        title: l.faceSettingsTitle,
+                        subtitle: l.faceSettingsSubtitle,
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => FaceSettingsView(),
+                            ),
+                          );
+                        },
+                      ),
                     // Item 3: admin entry point for mock-location fraud
                     // alerts. Visible to admins only; rules enforce
                     // server-side. Hidden in offline mode (live Firestore).
@@ -219,6 +237,25 @@ Widget buildDrawer(
                             context,
                             RouteName.tracking,
                             arguments: TrackingArgs(user: user),
+                          );
+                        },
+                      ),
+                    // Every member: register or test their own face.
+                    if (!offlineMode)
+                      _NavRow(
+                        icon: Icons.face,
+                        title: l.myFaceTitle,
+                        subtitle: l.myFaceSubtitle,
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => MyFaceView(
+                                uid: user.uid,
+                                isAdmin: user.isAdmin,
+                              ),
+                            ),
                           );
                         },
                       ),

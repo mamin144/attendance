@@ -471,5 +471,41 @@
   "faceEnrollTitle": "Set up face check",
   "faceEnrollTips": "Stand in good light, take off sunglasses or a mask, and hold the phone at eye level. You will turn your head slowly in a few directions.",
   "faceVerified": "Face verified",
-  "faceUnavailableBlocked": "No saved face on this device and you are offline. Connect to the internet and try again."
+  "faceUnavailableBlocked": "No saved face on this device and you are offline. Connect to the internet and try again.",
+  "faceSettingsTitle": "Face check settings",
+  "faceSettingsSubtitle": "Face check on check-in and check-out",
+  "faceRequiredLabel": "Require face check on every punch",
+  "faceThresholdLabel": "Match strictness",
+  "faceThresholdHelp": "Higher is stricter: look-alikes do not pass, but people may need to retry more.",
+  "faceFailModeLabel": "After 3 failed tries",
+  "faceFailReview": "Record the punch for admin review",
+  "faceFailBlock": "Refuse the punch",
+  "faceSettingsSave": "Save",
+  "faceSettingsSaved": "Saved",
+  "myFaceTitle": "My face",
+  "myFaceSubtitle": "Register or test your face",
+  "myFaceNotEnrolled": "Your face is not registered yet.",
+  "myFaceEnrolled": "Your face is registered.",
+  "myFaceEnrollAction": "Register my face",
+  "myFaceVerifyAction": "Test face check",
+  "myFaceDeleteAction": "Delete and register again",
+  "myFaceDeleteConfirm": "Delete",
+  "myFaceDeleteBody": "Your saved face will be deleted. You can register again right away.",
+  "myFaceAskAdmin": "To register again, ask your admin to delete your saved face.",
+  "myFaceMatch": "Match (score {score})",
+  "@myFaceMatch": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "myFaceNoMatch": "No match (score {score})",
+  "@myFaceNoMatch": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  }
 }

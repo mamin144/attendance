@@ -2670,6 +2670,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No saved face on this device and you are offline. Connect to the internet and try again.'**
   String get faceUnavailableBlocked;
+
+  /// No description provided for @faceSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Face check settings'**
+  String get faceSettingsTitle;
+
+  /// No description provided for @faceSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Face check on check-in and check-out'**
+  String get faceSettingsSubtitle;
+
+  /// No description provided for @faceRequiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Require face check on every punch'**
+  String get faceRequiredLabel;
+
+  /// No description provided for @faceThresholdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Match strictness'**
+  String get faceThresholdLabel;
+
+  /// No description provided for @faceThresholdHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher is stricter: look-alikes do not pass, but people may need to retry more.'**
+  String get faceThresholdHelp;
+
+  /// No description provided for @faceFailModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'After 3 failed tries'**
+  String get faceFailModeLabel;
+
+  /// No description provided for @faceFailReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the punch for admin review'**
+  String get faceFailReview;
+
+  /// No description provided for @faceFailBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse the punch'**
+  String get faceFailBlock;
+
+  /// No description provided for @faceSettingsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get faceSettingsSave;
+
+  /// No description provided for @faceSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get faceSettingsSaved;
+
+  /// No description provided for @myFaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My face'**
+  String get myFaceTitle;
+
+  /// No description provided for @myFaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register or test your face'**
+  String get myFaceSubtitle;
+
+  /// No description provided for @myFaceNotEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face is not registered yet.'**
+  String get myFaceNotEnrolled;
+
+  /// No description provided for @myFaceEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face is registered.'**
+  String get myFaceEnrolled;
+
+  /// No description provided for @myFaceEnrollAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Register my face'**
+  String get myFaceEnrollAction;
+
+  /// No description provided for @myFaceVerifyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Test face check'**
+  String get myFaceVerifyAction;
+
+  /// No description provided for @myFaceDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete and register again'**
+  String get myFaceDeleteAction;
+
+  /// No description provided for @myFaceDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get myFaceDeleteConfirm;
+
+  /// No description provided for @myFaceDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved face will be deleted. You can register again right away.'**
+  String get myFaceDeleteBody;
+
+  /// No description provided for @myFaceAskAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'To register again, ask your admin to delete your saved face.'**
+  String get myFaceAskAdmin;
+
+  /// No description provided for @myFaceMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Match (score {score})'**
+  String myFaceMatch(String score);
+
+  /// No description provided for @myFaceNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No match (score {score})'**
+  String myFaceNoMatch(String score);
 }
 
 class _AppLocalizationsDelegate

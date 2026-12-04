@@ -1425,4 +1425,76 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get faceUnavailableBlocked =>
       'مفيش بصمة وش محفوظة على الجهاز ده وإنت مش متصل بالنت. اتصل وجرّب تاني.';
+
+  @override
+  String get faceSettingsTitle => 'إعدادات بصمة الوش';
+
+  @override
+  String get faceSettingsSubtitle => 'التحقق بالوش في الحضور والانصراف';
+
+  @override
+  String get faceRequiredLabel => 'اطلب بصمة الوش في كل حضور وانصراف';
+
+  @override
+  String get faceThresholdLabel => 'درجة صرامة المطابقة';
+
+  @override
+  String get faceThresholdHelp =>
+      'كل ما تعلّيها المطابقة تبقى أصعب: الشبيه ميعديش، بس الموظف ممكن يعيد أكتر.';
+
+  @override
+  String get faceFailModeLabel => 'بعد 3 محاولات فاشلة';
+
+  @override
+  String get faceFailReview => 'يتسجل الحضور ويتعلّم للمراجعة';
+
+  @override
+  String get faceFailBlock => 'يترفض الحضور ومايتسجلش';
+
+  @override
+  String get faceSettingsSave => 'حفظ';
+
+  @override
+  String get faceSettingsSaved => 'اتحفظ';
+
+  @override
+  String get myFaceTitle => 'بصمة وشي';
+
+  @override
+  String get myFaceSubtitle => 'سجّل وشك أو جرّبه';
+
+  @override
+  String get myFaceNotEnrolled => 'وشك لسه متسجلش.';
+
+  @override
+  String get myFaceEnrolled => 'وشك متسجّل.';
+
+  @override
+  String get myFaceEnrollAction => 'سجّل وشي';
+
+  @override
+  String get myFaceVerifyAction => 'جرّب التحقق';
+
+  @override
+  String get myFaceDeleteAction => 'امسح وسجّل من جديد';
+
+  @override
+  String get myFaceDeleteConfirm => 'امسح';
+
+  @override
+  String get myFaceDeleteBody => 'بصمة وشك هتتمسح، وتقدر تسجّل تاني على طول.';
+
+  @override
+  String get myFaceAskAdmin =>
+      'لو عايز تسجّل من جديد، اطلب من الأدمن يمسح بصمتك.';
+
+  @override
+  String myFaceMatch(String score) {
+    return 'مطابق (النتيجة $score)';
+  }
+
+  @override
+  String myFaceNoMatch(String score) {
+    return 'مش مطابق (النتيجة $score)';
+  }
 }
