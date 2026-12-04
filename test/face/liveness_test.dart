@@ -59,11 +59,36 @@ void main() {
     expect(c.add(f(yaw: 2, t: 300)), LivenessState.passed);
   });
 
-  test('turning the wrong way does not pass', () {
+  test('a turn to either side counts (left/right is easy to mix up '
+      'on a mirrored preview)', () {
     final c = LivenessChallenge(LivenessKind.turnLeft, startedAtMs: 0);
     c.add(f(yaw: 0, t: 100));
     c.add(f(yaw: -30, t: 200));
-    expect(c.add(f(yaw: 0, t: 300)), LivenessState.waiting);
+    expect(c.add(f(yaw: 0, t: 300)), LivenessState.passed);
+  });
+
+  test('a turn is measured from where the head started, not from 0', () {
+    // Phone held a little to the side: "straight" reads as 11 degrees.
+    final c = LivenessChallenge(LivenessKind.turnRight, startedAtMs: 0);
+    c.add(f(yaw: 11, t: 100));
+    c.add(f(yaw: -6, t: 200));
+    expect(c.add(f(yaw: 12, t: 300)), LivenessState.passed);
+  });
+
+  test('a small wobble is not a turn', () {
+    final c = LivenessChallenge(LivenessKind.turnRight, startedAtMs: 0);
+    c.add(f(yaw: 2, t: 100));
+    c.add(f(yaw: -8, t: 200));
+    expect(c.add(f(yaw: 1, t: 300)), LivenessState.waiting);
+  });
+
+  test('a blink is judged against the person own open eyes', () {
+    // Narrow eyes read 0.55 open; a blink drops them to 0.3.
+    final c = LivenessChallenge(LivenessKind.blink, startedAtMs: 0);
+    c.add(f(l: 0.55, r: 0.55, t: 100));
+    c.add(f(l: 0.56, r: 0.54, t: 200));
+    c.add(f(l: 0.3, r: 0.32, t: 300));
+    expect(c.add(f(l: 0.52, r: 0.55, t: 400)), LivenessState.passed);
   });
 
   test('a second face fails the challenge', () {

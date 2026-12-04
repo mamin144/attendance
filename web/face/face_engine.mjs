@@ -158,8 +158,22 @@ function detect(nowMs) {
       out.yaw = Math.atan((n - (a + b) / 2) / half) * 180 / Math.PI;
     }
     const bs = r.faceBlendshapes?.[0]?.categories ?? [];
-    out.blinkLeft = blend(bs, 'eyeBlinkLeft');
-    out.blinkRight = blend(bs, 'eyeBlinkRight');
+    // Eye closure from two sources, whichever sees more of it: the
+    // blink blendshapes (often weak on phones) and the lid gap over the
+    // eye width (eye aspect ratio, ~0.3 open, ~0.1 shut).
+    const shut = (up, down, a, b) => {
+      const [ux, uy] = px(up), [dx, dy] = px(down);
+      const [ax, ay] = px(a), [bx, by] = px(b);
+      const width = Math.hypot(bx - ax, by - ay);
+      if (width < 1) return 0;
+      const ear = Math.hypot(dx - ux, dy - uy) / width;
+      return Math.min(1, Math.max(0, 1 - ear / 0.3));
+    };
+    // Mesh 159/145 lids of the eye at 33-133; 386/374 of the one at 362-263.
+    const shutA = shut(159, 145, 33, 133);
+    const shutB = shut(386, 374, 362, 263);
+    out.blinkLeft = Math.max(blend(bs, 'eyeBlinkLeft'), shutB);
+    out.blinkRight = Math.max(blend(bs, 'eyeBlinkRight'), shutA);
   }
   return out;
 }
