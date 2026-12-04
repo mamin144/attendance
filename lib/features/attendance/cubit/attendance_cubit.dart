@@ -498,9 +498,11 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   static Future<Position> _defaultPositionProvider() async {
     const maxReadings = 5;
     const spacing = Duration(milliseconds: 700);
-    const window = Duration(seconds: 10);
+    // A phone browser indoors rarely gets under 15 m, so it used to sit
+    // the whole window every time: shorter there, and "good" is looser.
+    const window = kIsWeb ? Duration(seconds: 6) : Duration(seconds: 10);
     const perReadTimeout = Duration(seconds: 6);
-    const goodAccuracyMeters = 15.0;
+    const goodAccuracyMeters = kIsWeb ? 30.0 : 15.0;
 
     final readings = <Position>[];
     final startedAt = DateTime.now();
