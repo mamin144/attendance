@@ -28,7 +28,7 @@ extension type _Engine._(JSObject _) implements JSObject {
     JSString fasV1seUrl,
   );
   external JSPromise<JSAny?> startCamera(web.HTMLVideoElement video);
-  external void stopCamera();
+  external void stopCamera(web.HTMLVideoElement video);
   external _Detection? detect(JSNumber nowMs);
   external _Frame? grabFrame();
   external JSPromise<JSFloat32Array> embed(JSFloat32Array input);
@@ -48,6 +48,7 @@ extension type _Detection._(JSObject _) implements JSObject {
   external JSArray<JSNumber>? get box;
   external double? get blinkLeft;
   external double? get blinkRight;
+  external double? get yaw;
 }
 
 extension type _Frame._(JSObject _) implements JSObject {
@@ -100,12 +101,17 @@ Future<void> _loadEngine() async {
   }
 }
 
-bool _registered = false;
-web.HTMLVideoElement? _video;
+int _cameraCount = 0;
 
 class WebFaceCamera implements FaceCamera {
   final _runner = _WebRunner();
   final _clock = Stopwatch()..start();
+
+  /// Each screen gets its own <video> and platform view: a shared one
+  /// went black when the next screen opened while the last one closed.
+  final _id = '$_viewType-${_cameraCount++}';
+  web.HTMLVideoElement? _video;
+  bool _registered = false;
 
   @override
   Future<void> start() async {
@@ -117,8 +123,8 @@ class WebFaceCamera implements FaceCamera {
       ..style.transform = 'scaleX(-1)';
     if (!_registered) {
       ui_web.platformViewRegistry.registerViewFactory(
-        _viewType,
-        (int _) => _video!,
+        _id,
+        (int _) => video,
       );
       _registered = true;
     }
@@ -135,13 +141,13 @@ class WebFaceCamera implements FaceCamera {
           )
           .toDart;
     } catch (_) {
-      _engine?.stopCamera();
+      _engine?.stopCamera(video);
       rethrow;
     }
   }
 
   @override
-  Widget preview() => const HtmlElementView(viewType: _viewType);
+  Widget preview() => HtmlElementView(viewType: _id);
 
   @override
   FaceObservation? observe() {
@@ -176,7 +182,7 @@ class WebFaceCamera implements FaceCamera {
         faceCount: 1,
         leftEyeOpen: 1 - (d.blinkLeft ?? 0),
         rightEyeOpen: 1 - (d.blinkRight ?? 0),
-        yawDegrees: estimateYawDegrees(points),
+        yawDegrees: d.yaw ?? estimateYawDegrees(points),
         atMs: now,
       ),
       points,
@@ -218,7 +224,10 @@ class WebFaceCamera implements FaceCamera {
   }
 
   @override
-  Future<void> stop() async => _engine?.stopCamera();
+  Future<void> stop() async {
+    final v = _video;
+    if (v != null) _engine?.stopCamera(v);
+  }
 }
 
 FaceCamera createFaceCamera() => WebFaceCamera();

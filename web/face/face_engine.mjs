@@ -32,6 +32,9 @@ let canvas = null;
 const EYE_A = [33, 133];
 const EYE_B = [362, 263];
 const NOSE = 1;
+// Outer face edges (cheek/ear line) for the head turn.
+const EDGE_A = 234;
+const EDGE_B = 454;
 const MOUTH_A = 61;
 const MOUTH_B = 291;
 
@@ -60,23 +63,35 @@ async function init(modelUrl, fasV2Url, fasV1seUrl) {
   }
 }
 
-/// Starts the front camera into a <video> the Dart side created.
+/// Starts the front camera into a <video> the Dart side created. Each
+/// screen has its own <video>; stopping one never touches another (the
+/// next screen may already be starting while the last one closes).
 async function startCamera(videoEl) {
-  video = videoEl;
-  stream = await navigator.mediaDevices.getUserMedia({
+  const s = await navigator.mediaDevices.getUserMedia({
     video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
     audio: false,
   });
-  video.srcObject = stream;
-  video.muted = true;
-  video.playsInline = true;
-  await video.play();
+  videoEl._faceStream = s;
+  videoEl.muted = true;
+  videoEl.playsInline = true;
+  videoEl.setAttribute('playsinline', '');
+  videoEl.setAttribute('autoplay', '');
+  videoEl.srcObject = s;
+  await videoEl.play();
+  video = videoEl;
+  stream = s;
 }
 
-function stopCamera() {
-  stream?.getTracks().forEach((t) => t.stop());
-  stream = null;
-  if (video) video.srcObject = null;
+function stopCamera(videoEl) {
+  const el = videoEl ?? video;
+  if (!el) return;
+  el._faceStream?.getTracks().forEach((t) => t.stop());
+  el._faceStream = null;
+  el.srcObject = null;
+  if (el === video) {
+    video = null;
+    stream = null;
+  }
 }
 
 function blend(categories, name) {
@@ -122,6 +137,14 @@ function detect(nowMs) {
       x2 = Math.max(x2, p.x); y2 = Math.max(y2, p.y);
     }
     out.box = [x1 * w, y1 * h, (x2 - x1) * w, (y2 - y1) * h];
+    // Head turn from where the nose sits between the two face edges:
+    // about tan(yaw), and far more sensitive than the eyes. Positive =
+    // nose toward image-right = the subject's own left.
+    const a = lm[EDGE_A].x * w, b = lm[EDGE_B].x * w, n = lm[NOSE].x * w;
+    const half = Math.abs(b - a) / 2;
+    if (half > 1) {
+      out.yaw = Math.atan((n - (a + b) / 2) / half) * 180 / Math.PI;
+    }
     const bs = r.faceBlendshapes?.[0]?.categories ?? [];
     out.blinkLeft = blend(bs, 'eyeBlinkLeft');
     out.blinkRight = blend(bs, 'eyeBlinkRight');
