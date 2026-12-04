@@ -571,6 +571,14 @@ class AttendanceCubit extends Cubit<AttendanceState> {
   /// degrades to `unableToDetermine` and the flow proceeds, so the
   /// browser prompts for permission in direct response to this user
   /// gesture when the real position call runs.
+  /// On the web the permission query says "denied" for "not asked yet"
+  /// (prompt); only a real refusal ([LocationPermission.deniedForever])
+  /// stops the punch.
+  static LocationPermission webPermission(LocationPermission checked) =>
+      checked == LocationPermission.denied
+      ? LocationPermission.unableToDetermine
+      : checked;
+
   Future<bool> ensureLocationReady() async {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -588,9 +596,20 @@ class AttendanceCubit extends Cubit<AttendanceState> {
 
       var permission = LocationPermission.unableToDetermine;
       try {
-        permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
+        if (kIsWeb) {
+          // Never the plugin's requestPermission on the web: it is a
+          // position read with no time limit (minutes indoors on an
+          // iPhone). The punch's own bounded read makes the browser ask.
+          permission = webPermission(
+            await Geolocator.checkPermission().timeout(
+              const Duration(seconds: 3),
+            ),
+          );
+        } else {
+          permission = await Geolocator.checkPermission();
+          if (permission == LocationPermission.denied) {
+            permission = await Geolocator.requestPermission();
+          }
         }
       } catch (e) {
         // Native keeps the strict behavior: an unexpected failure is a

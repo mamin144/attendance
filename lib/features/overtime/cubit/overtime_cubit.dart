@@ -77,14 +77,18 @@ class OvertimeCubit extends Cubit<OvertimeState> {
     }
     LocationPermission perm = await Geolocator.checkPermission();
     if (perm == LocationPermission.denied) {
-      perm = await Geolocator.requestPermission();
+      // Bounded: on the web this is a position read with no limit.
+      perm = await Geolocator.requestPermission().timeout(
+        const Duration(seconds: 15),
+      );
     }
     if (perm == LocationPermission.denied ||
         perm == LocationPermission.deniedForever) {
       throw PermissionDeniedException('Location permission denied');
     }
     return Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high);
+      desiredAccuracy: LocationAccuracy.high,
+    ).timeout(const Duration(seconds: 15));
   }
 
   bool get canReview => user.isAdmin || user.isManager;

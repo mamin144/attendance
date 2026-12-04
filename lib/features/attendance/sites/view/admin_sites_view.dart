@@ -515,7 +515,10 @@ class _SiteFormSheetState extends State<_SiteFormSheet> {
 
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
+        // Bounded: on the web this is a position read with no limit.
+        permission = await Geolocator.requestPermission().timeout(
+          const Duration(seconds: 15),
+        );
       }
       if (permission == LocationPermission.denied) {
         _notify(l.sitesPermissionDenied);
