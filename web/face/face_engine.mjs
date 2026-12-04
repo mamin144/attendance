@@ -11,7 +11,9 @@
 // Dart so every platform shares the same preprocessing.
 
 import { FaceLandmarker, FilesetResolver } from './vendor/mediapipe/vision_bundle.mjs';
-import * as ort from './vendor/ort/ort.wasm.min.mjs';
+// onnxruntime-web 1.17.3, wasm core without threads: newer builds ask
+// for more memory than iPhone Safari gives (RangeError: Out of memory).
+import * as ort from './vendor/ort/ort.wasm-core.min.mjs';
 
 const base = new URL('.', import.meta.url).href;
 
@@ -42,8 +44,9 @@ async function init(modelUrl, fasV2Url, fasV1seUrl) {
   }
   if (!session) {
     ort.env.wasm.wasmPaths = `${base}vendor/ort/`;
-    // Threads need cross-origin isolation, which GitHub Pages lacks.
+    // Single thread: no cross-origin isolation needed, least memory.
     ort.env.wasm.numThreads = 1;
+    ort.env.wasm.proxy = false;
     session = await ort.InferenceSession.create(modelUrl, {
       executionProviders: ['wasm'],
     });
