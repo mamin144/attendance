@@ -26,14 +26,14 @@ class AppConstants {
 
   // Mandatory-update configuration.
   //
-  // These mirror pubspec `version: 1.0.4+5`. They are only a FALLBACK: the
+  // These mirror pubspec `version: 1.0.6+7`. They are only a FALLBACK: the
   // authoritative values come from `PackageInfo.fromPlatform()`, which reads
   // the real APK manifest. Keeping them here means a platform plugin failure
   // degrades to "unknown-ish but plausible" instead of crashing the gate.
-  static const String appVersion = '1.0.4';
+  static const String appVersion = '1.0.6';
   /// Also the fallback build stamped on writes by `ClientBuild` when
   /// `PackageInfo` fails. Bump it together with pubspec's `+N`.
-  static const int appBuildNumber = 5;
+  static const int appBuildNumber = 7;
 
   /// Stable landing page for Firebase App Distribution testers.
   ///
