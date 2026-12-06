@@ -167,6 +167,33 @@ void main() {
       expect(f.spoofSuspected, isTrue);
     });
 
+    test('one capture that reads low does not stop a real person', () async {
+      // MiniFASNet swings from frame to frame (light, blur, distance).
+      final cam = FakeFaceCamera(
+        embeddings: [unitVector(0)],
+        realScores: [0.3, 0.99],
+      );
+      final f = flow(cam);
+      await f.start();
+      expect(await f.enroll(), isNotNull);
+      expect(f.spoofSuspected, isFalse);
+    });
+
+    test('a real face reading a bit under 0.7 still enrolls', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)], realScore: 0.6);
+      final f = flow(cam);
+      await f.start();
+      expect(await f.enroll(), isNotNull);
+    });
+
+    test('the last real-face score is kept for the error readout', () async {
+      final cam = FakeFaceCamera(embeddings: [unitVector(0)], realScore: 0.2);
+      final f = flow(cam);
+      await f.start();
+      await f.enroll();
+      expect(f.lastRealScore, closeTo(0.2, 1e-9));
+    });
+
     test('a second face stops the enrollment', () async {
       final cam = FakeFaceCamera(embeddings: [unitVector(0)], twoFaces: true);
       final f = flow(cam);

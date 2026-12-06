@@ -56,6 +56,7 @@ class FakeFaceCamera implements FaceCamera {
     this.embeddings = const [],
     this.twoFaces = false,
     this.realScore = 0.99,
+    this.realScores,
     this.obedient = true,
     this.box = _box,
     this.startFailures = 0,
@@ -83,6 +84,11 @@ class FakeFaceCamera implements FaceCamera {
   final List<List<double>> embeddings;
   final bool twoFaces;
   final double realScore;
+
+  /// Scripted per capture, in order (the last one repeats); overrides
+  /// [realScore].
+  final List<double>? realScores;
+  int _captures = 0;
   final bool obedient;
   final FaceBox box;
 
@@ -147,7 +153,9 @@ class FakeFaceCamera implements FaceCamera {
     poses.add(_flow?.targetPose);
     return FaceCapture(
       embedding: embeddings[embedCalls++ % embeddings.length],
-      realScore: realScore,
+      realScore: realScores == null
+          ? realScore
+          : realScores![(_captures++).clamp(0, realScores!.length - 1)],
     );
   }
 

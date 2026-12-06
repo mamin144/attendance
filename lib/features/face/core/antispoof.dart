@@ -41,7 +41,14 @@ const antiSpoofScaleV2 = 2.7;
 const antiSpoofScaleV1se = 4.0;
 
 /// A capture passes when the averaged "real" probability reaches this.
-const antiSpoofMinReal = 0.70;
+/// Upstream calls a face real when "real" is the likeliest of the three
+/// classes; 0.5 of the two-model mean keeps that while leaving room for
+/// phone cameras (0.7 turned real faces away).
+const antiSpoofMinReal = 0.5;
+
+/// Captures that may read low before a sample counts as a photo or
+/// screen: one frame swings with light, blur and distance.
+const antiSpoofTries = 3;
 
 /// Model input for one MiniFASNet: the box grown by [scale] around its
 /// centre (shrunk to stay inside the frame), resized to 80x80 with

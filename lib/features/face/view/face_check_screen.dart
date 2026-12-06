@@ -142,7 +142,9 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
     if (samples == null) {
       setState(() {
         _running = false;
-        _error = _flow.spoofSuspected ? l10n.faceSpoof : l10n.faceEnrollFailed;
+        _error = _flow.spoofSuspected
+            ? spoofMessage(l10n.faceSpoof, _flow.lastRealScore)
+            : l10n.faceEnrollFailed;
       });
       return;
     }
@@ -502,3 +504,8 @@ class _FaceCheckScreenState extends State<FaceCheckScreen>
     );
   }
 }
+
+/// The photo/screen error with the last "real face" score, so a wrong
+/// rejection can be reported with a number to tune by.
+String spoofMessage(String base, double? score) =>
+    score == null ? base : '$base (${(score * 100).round()}%)';

@@ -78,6 +78,9 @@ class FaceFlowController extends ChangeNotifier {
 
   /// Set when a capture looked like a photo, a screen or a mask.
   bool spoofSuspected = false;
+
+  /// The last "real face" score a capture got (0..1), for the readout.
+  double? lastRealScore;
   bool _closed = false;
   double _pitchBaseline = 0.5;
 
@@ -226,6 +229,7 @@ class FaceFlowController extends ChangeNotifier {
   Future<List<double>?> _sample(FacePose pose, Duration timeout) async {
     final steady = SteadyTracker(frames: steadyFrames);
     final wall = Stopwatch()..start();
+    var lowReads = 0;
     while (!_closed && wall.elapsed < timeout) {
       final o = _observe();
       if (o != null) {
@@ -251,7 +255,14 @@ class FaceFlowController extends ChangeNotifier {
               _notify();
             }
             final c = await _camera.captureCurrent(o);
+            lastRealScore = c.realScore;
             if (c.realScore < antiSpoofMinReal) {
+              if (++lowReads < antiSpoofTries) {
+                // One frame can read low on a real face: look again.
+                steady.reset();
+                await _wait();
+                continue;
+              }
               spoofSuspected = true;
               _notify();
               return null;
