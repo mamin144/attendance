@@ -50,3 +50,12 @@
 # Keep image picker
 -keep class io.flutter.plugins.imagepicker.** { *; }
 -dontwarn io.flutter.plugins.imagepicker.**
+
+# ONNX Runtime: the native library finds these classes by name over JNI,
+# so R8 must not rename or strip them (renaming crashes on first use).
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
+
+# ML Kit face detection (camera frames go through these).
+-keep class com.google.mlkit.** { *; }
+-dontwarn com.google.mlkit.**
