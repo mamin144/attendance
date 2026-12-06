@@ -62,6 +62,16 @@ android {
         }
     }
 
+    // Ship for 64-bit ARM phones only: Shorebird builds one APK for every
+    // ABI, and the face libraries (ONNX Runtime, ML Kit) add ~45 MB per
+    // extra ABI. Flutter overrides build-type abiFilters, so the other
+    // ABIs' native libraries are dropped at packaging instead.
+    packaging {
+        jniLibs {
+            excludes += listOf("lib/x86_64/**", "lib/armeabi-v7a/**", "lib/x86/**")
+        }
+    }
+
     defaultConfig {
         // Production identity approved in Phase 1 (was: com.example.attendance).
         applicationId = "com.example.attendance"
@@ -97,14 +107,6 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
             
-            // Release ships for 64-bit ARM phones only: Shorebird builds one
-            // APK for every ABI, and the face libraries (ONNX Runtime, ML
-            // Kit) add ~45 MB per extra ABI (x86_64 is emulators only).
-            ndk {
-                abiFilters.clear()
-                abiFilters += listOf("arm64-v8a")
-            }
-
             // Enable minification for smaller APK
             isMinifyEnabled = true
             isShrinkResources = true
